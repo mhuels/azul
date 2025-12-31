@@ -13,8 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-from advance_model import *
-from utils import *
+from advance_model import AdvancePlayer
 
 
 class myPlayer(AdvancePlayer):
@@ -41,8 +40,7 @@ class myPlayer(AdvancePlayer):
                 best_move = (mid, fid, tgrab)
                 most_to_line = tgrab.num_to_pattern_line
                 corr_to_floor = tgrab.num_to_floor_line
-            elif tgrab.num_to_pattern_line == most_to_line and \
-                tgrab.num_to_pattern_line < corr_to_floor:
+            elif tgrab.num_to_pattern_line == most_to_line and tgrab.num_to_pattern_line < corr_to_floor:
                 best_move = (mid, fid, tgrab)
                 most_to_line = tgrab.num_to_pattern_line
                 corr_to_floor = tgrab.num_to_floor_line

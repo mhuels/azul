@@ -26,7 +26,7 @@ class Tile(IntEnum):
 
 
 # There are 2 types of moves a player can perform in the game
-class Move(IntEnum):
+class MoveType(IntEnum):
     TAKE_FROM_FACTORY = 1
     TAKE_FROM_CENTRE = 2
 
@@ -132,7 +132,7 @@ def B2S(binary):
 def MoveToString(player_id, move):
     tg = move[2]
 
-    if move[0] == Move.TAKE_FROM_FACTORY:
+    if move[0] == MoveType.TAKE_FROM_FACTORY:
         desc1 = "Player {} takes {} {} tiles from factory {}".format(player_id, tg.number, TileToString(tg.tile_type),
                                                                      move[1] + 1)
 
@@ -145,7 +145,7 @@ def MoveToString(player_id, move):
             desc1 += "\n   {} {} placed in floor line".format(tg.num_to_floor_line, TileToShortString(tg.tile_type))
         return desc1
 
-    elif move[0] == Move.TAKE_FROM_CENTRE:
+    elif move[0] == MoveType.TAKE_FROM_CENTRE:
         desc1 = "Player {} takes {} {} tiles from centre".format(player_id, tg.number, TileToString(tg.tile_type))
 
         if tg.num_to_pattern_line > 0:

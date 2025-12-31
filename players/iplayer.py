@@ -13,8 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-from advance_model import *
-from utils import *
+from advance_model import AdvancePlayer
+from utils import (BoardToString, MoveToString, MoveType, PlayerToString, SameTG, Tile, TileGrab, TileToShortString)
 
 
 class myPlayer(AdvancePlayer):
@@ -149,9 +149,8 @@ class myPlayer(AdvancePlayer):
                                 # pattern line
                                 continue
 
-                            if (plr_state.lines_tile[i] == -1 or  \
-                                plr_state.lines_tile[i] == tile_type) and \
-                                plr_state.lines_number[i] < i+1:
+                            if (plr_state.lines_tile[i] == -1
+                                    or plr_state.lines_tile[i] == tile_type) and plr_state.lines_number[i] < i + 1:
                                 dests += " ({}) Pattern line {}\n".format(i + 1, i + 1)
                                 doptions.append(i + 1)
 
@@ -192,7 +191,7 @@ class myPlayer(AdvancePlayer):
                         tgrab.num_to_pattern_line = toline
                         tgrab.num_to_floor_line = number - toline
 
-                    move = (Move.TAKE_FROM_FACTORY, ifid - 1, tgrab)
+                    move = (MoveType.TAKE_FROM_FACTORY, ifid - 1, tgrab)
                     break
 
                 if cont:
@@ -263,9 +262,8 @@ class myPlayer(AdvancePlayer):
                             # pattern line
                             continue
 
-                        if (plr_state.lines_tile[i] == -1 or
-                            plr_state.lines_tile[i] == tile_type) and \
-                            plr_state.lines_number[i] < i+1:
+                        if (plr_state.lines_tile[i] == -1
+                                or plr_state.lines_tile[i] == tile_type) and plr_state.lines_number[i] < i + 1:
                             dests += " ({}) Pattern line {}\n".format(i + 1, i + 1)
                             doptions.append(i + 1)
 
@@ -306,7 +304,7 @@ class myPlayer(AdvancePlayer):
                     tgrab.num_to_pattern_line = toline
                     tgrab.num_to_floor_line = number - toline
 
-                move = (Move.TAKE_FROM_CENTRE, -1, tgrab)
+                move = (MoveType.TAKE_FROM_CENTRE, -1, tgrab)
                 break
 
             else:

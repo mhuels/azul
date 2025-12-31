@@ -13,12 +13,15 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-import abc
 import copy
 import random
 
 import numpy
-from utils import *
+
+from utils import (MoveToString, MoveType, PlayerToString, PlayerTrace, Tile, TileGrab, ValidMove)
+
+FactoryID = int
+Move = tuple[MoveType, FactoryID, TileGrab]
 
 
 # We use the tile display class to represent both factory displays and
@@ -73,13 +76,11 @@ class PlayerState:
 
         self.player_trace = PlayerTrace(_id)
 
-        #self.grid_scheme = [
-        #    [Tile.BLUE,Tile.YELLOW,Tile.RED,Tile.BLACK,Tile.WHITE],
-        #    [Tile.WHITE,Tile.BLUE,Tile.YELLOW,Tile.RED,Tile.BLACK],
-        #    [Tile.BLACK,Tile.WHITE,Tile.BLUE,Tile.YELLOW,Tile.RED],
-        #    [Tile.RED,Tile.BLACK,Tile.WHITE,Tile.BLUE,Tile.YELLOW],
-        #    [Tile.YELLOW,Tile.RED,Tile.BLACK,Tile.WHITE,Tile.BLUE]
-        #]
+        # self.grid_scheme = [[Tile.BLUE, Tile.YELLOW, Tile.RED, Tile.BLACK, Tile.WHITE],
+        #                     [Tile.WHITE, Tile.BLUE, Tile.YELLOW, Tile.RED, Tile.BLACK],
+        #                     [Tile.BLACK, Tile.WHITE, Tile.BLUE, Tile.YELLOW, Tile.RED],
+        #                     [Tile.RED, Tile.BLACK, Tile.WHITE, Tile.BLUE, Tile.YELLOW],
+        #                     [Tile.YELLOW, Tile.RED, Tile.BLACK, Tile.WHITE, Tile.BLUE]]
         self.grid_scheme = numpy.zeros((self.GRID_SIZE, self.GRID_SIZE))
         self.grid_scheme[0][Tile.BLUE] = 0
         self.grid_scheme[1][Tile.BLUE] = 1
@@ -194,7 +195,7 @@ class PlayerState:
 
     # Return the set of moves available to this player given the
     # current game state.
-    def GetAvailableMoves(self, game_state):
+    def GetAvailableMoves(self, game_state: "GameState") -> list[Move]:
         moves = []
 
         # Look at each factory display with available tiles
@@ -216,8 +217,7 @@ class PlayerState:
                 # those that cannot be placed added to the floor line).
                 for i in range(self.GRID_SIZE):
                     # Can tiles be added to pattern line i?
-                    if self.lines_tile[i] != -1 and \
-                        self.lines_tile[i] != tile:
+                    if self.lines_tile[i] != -1 and self.lines_tile[i] != tile:
                         # these tiles cannot be added to this pattern line
                         continue
 
@@ -237,14 +237,14 @@ class PlayerState:
                     tg.num_to_pattern_line = min(num_avail, slots_free)
                     tg.num_to_floor_line = tg.number - tg.num_to_pattern_line
 
-                    moves.append((Move.TAKE_FROM_FACTORY, fid, tg))
+                    moves.append((MoveType.TAKE_FROM_FACTORY, fid, tg))
 
                 # Default move is to place all the tiles in the floor line
                 tg = TileGrab()
                 tg.number = num_avail
                 tg.tile_type = tile
                 tg.num_to_floor_line = tg.number
-                moves.append((Move.TAKE_FROM_FACTORY, fid, tg))
+                moves.append((MoveType.TAKE_FROM_FACTORY, fid, tg))
 
             fid += 1
 
@@ -264,8 +264,7 @@ class PlayerState:
             # those that cannot be placed added to the floor line).
             for i in range(self.GRID_SIZE):
                 # Can tiles be added to pattern line i?
-                if self.lines_tile[i] != -1 and \
-                    self.lines_tile[i] != tile:
+                if self.lines_tile[i] != -1 and self.lines_tile[i] != tile:
                     # these tiles cannot be added to this pattern line
                     continue
 
@@ -285,14 +284,14 @@ class PlayerState:
                 tg.num_to_pattern_line = min(num_avail, slots_free)
                 tg.num_to_floor_line = tg.number - tg.num_to_pattern_line
 
-                moves.append((Move.TAKE_FROM_CENTRE, -1, tg))
+                moves.append((MoveType.TAKE_FROM_CENTRE, -1, tg))
 
             # Default move is to place all the tiles in the floor line
             tg = TileGrab()
             tg.number = num_avail
             tg.tile_type = tile
             tg.num_to_floor_line = tg.number
-            moves.append((Move.TAKE_FROM_CENTRE, -1, tg))
+            moves.append((MoveType.TAKE_FROM_CENTRE, -1, tg))
 
         return moves
 
@@ -377,8 +376,7 @@ class PlayerState:
 
                 # If the tile is not next to any already placed tiles
                 # on the grid, it is worth 1 point.
-                if above == 0 and below == 0 and left == 0 \
-                    and right == 0:
+                if above == 0 and below == 0 and left == 0 and right == 0:
                     score_inc += 1
 
         # Score penalties for tiles in floor line
@@ -524,7 +522,7 @@ class GameState:
         plr_state.player_trace.moves[-1].append(move)
 
         # The player is taking tiles from the centre
-        if move[0] == Move.TAKE_FROM_CENTRE:
+        if move[0] == MoveType.TAKE_FROM_CENTRE:
             tg = move[2]
 
             if not self.first_player_taken:
@@ -545,7 +543,7 @@ class GameState:
             # Remove tiles from the centre
             self.centre_pool.RemoveTiles(tg.number, tg.tile_type)
 
-        elif move[0] == Move.TAKE_FROM_FACTORY:
+        elif move[0] == MoveType.TAKE_FROM_FACTORY:
             tg = move[2]
             if tg.num_to_floor_line > 0:
                 ttf = []

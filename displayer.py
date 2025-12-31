@@ -1,10 +1,9 @@
 import copy
-import os
 import time
 import tkinter
 
 import display_utils
-from utils import *
+from utils import MoveToString, PlayerToString
 
 
 class GameDisplayer:
@@ -57,7 +56,7 @@ class GUIGameDisplayer(GameDisplayer):
         self.player_borad_img = tkinter.PhotoImage(file="resources/player_board_mini.gif")
         self.m_img = tkinter.PhotoImage(file="resources/multiplication_mini.gif")
 
-        #factory
+        # factory
         self.fb_frame = tkinter.Frame(self.root)
         self.fb_frame.grid(row=0, column=0, sticky=tkinter.W + tkinter.E)
 
@@ -78,7 +77,7 @@ class GUIGameDisplayer(GameDisplayer):
                                                       highlightthickness=3,
                                                       borderwidth=2)
             factory.factory_displayer.grid(row=i, column=0)
-            #factory.factory_displayer.grid_propagate(False)
+            # factory.factory_displayer.grid_propagate(False)
             self._GenerateFactory(factory, i, 5)
             self.board_factories.append(factory)
         self.cf_board = display_utils.BoardFactory(6)
@@ -89,7 +88,7 @@ class GUIGameDisplayer(GameDisplayer):
         self.cf_board.factory_displayer.grid(row=5, column=0)
         self._GenerateFactory(self.cf_board, 5, 6)
 
-        #player board
+        # player board
         self.pb_frame = tkinter.Frame(self.root)
         self.pb_frame.grid(row=0, column=1, sticky=tkinter.W + tkinter.E)
 
@@ -106,7 +105,7 @@ class GUIGameDisplayer(GameDisplayer):
 
             self.player_board.append(pb1)
 
-        #scoreboard
+        # scoreboard
         self.sb_frame = tkinter.Frame(self.root)
         self.sb_frame.grid(row=0, column=2, sticky=tkinter.N + tkinter.E)
 
@@ -127,8 +126,8 @@ class GUIGameDisplayer(GameDisplayer):
 
         # self.move_box.grid(row=0, column=3, rowspan=3, sticky=tkinter.N+tkinter.E)
 
-        #self.fb_frame.grid_propagate(0)
-        #self.root.grid_propagate(0)
+        # self.fb_frame.grid_propagate(0)
+        # self.root.grid_propagate(0)
 
         self.game_state_history = []
         self.round_num = 0
@@ -163,7 +162,7 @@ class GUIGameDisplayer(GameDisplayer):
     def _UpdateFactory(self, game_state):
         inuses = [False] * 6
 
-        #color
+        # color
         for i in range(5):
             # tile num by factory
             for j in range(5):
@@ -206,8 +205,8 @@ class GUIGameDisplayer(GameDisplayer):
 
     def _UpdateScoringLine(self, play_board, index, cells):
         tt = 0
-        cc = 17  #circle center
-        cs = 10  #circle size
+        cc = 17  # circle center
+        cs = 10  # circle size
 
         for x, (t, c) in enumerate(zip(play_board.scoring_board[index].tiles, cells)):
             if not t.empty:
@@ -268,7 +267,7 @@ class GUIGameDisplayer(GameDisplayer):
     def ExcuteMove(self, player_id, move, game_state):
 
         movement = move[2]
-        #print(movement.num_to_pattern_line)
+        # print(movement.num_to_pattern_line)
         if movement.num_to_pattern_line > 0:
             self._UpdateLine(movement.num_to_pattern_line, self.player_board[player_id], movement.pattern_line_dest,
                              movement.tile_type)
@@ -369,7 +368,7 @@ class TextGameDisplayer(GameDisplayer):
         print("--------------------------------------------------------------------")
 
     def TimeOutWarning(self, runner, id):
-        print("Player {} Time Out, {} out of {}.".format(id, runner.warnings[i], runner.warning_limit))
+        print("Player {} Time Out, {} out of {}.".format(id, runner.warnings[id], runner.warning_limit))
 
     def EndRound(self, state):
         print("ROUND HAS ENDED")

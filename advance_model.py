@@ -1,16 +1,18 @@
-#- args player_list, list of players
-#- args seed, random seed used
-#- args time_limit, time limit for each step, None for inf time
-#- args warning_limit, timeout warnings
-#- args displayer, TextGameDisplayer, GUIDisplayer or None
-#- args players_namelist, name to display
-#- return replay, a dict
+# - args player_list, list of players
+# - args seed, random seed used
+# - args time_limit, time limit for each step, None for inf time
+# - args warning_limit, timeout warnings
+# - args displayer, TextGameDisplayer, GUIDisplayer or None
+# - args players_namelist, name to display
+# - return replay, a dict
 
-import time
+import copy
+import random
 
-from displayer import *
 from func_timeout import FunctionTimedOut, func_timeout
-from model import *
+
+from model import GameState, Player
+from utils import ValidMove
 
 
 class AdvancePlayer(Player):

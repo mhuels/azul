@@ -1,4 +1,5 @@
 from advance_model import AdvancePlayer
+from model import GameState
 
 
 class myPlayer(AdvancePlayer):
@@ -6,7 +7,7 @@ class myPlayer(AdvancePlayer):
     def __init__(self, _id):
         super().__init__(_id)
 
-    def SelectMove(self, moves, game_state):
+    def SelectMove(self, moves, game_state: GameState):
         # Select move that involves placing the most number of tiles
         # in a pattern line. Tie break on number placed in floor line.
         most_to_line = -1

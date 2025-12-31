@@ -1,8 +1,6 @@
 import random
-import time
 
-from advance_model import *
-from utils import *
+from advance_model import AdvancePlayer
 
 
 class myPlayer(AdvancePlayer):

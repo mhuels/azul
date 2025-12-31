@@ -42,7 +42,7 @@ def loadAgent(file_list, name_list):
             print('Error: The team "' + player_file_path + '" could not be loaded! ', file=sys.stderr)
             traceback.print_exc()
 
-        if player_temp != None:
+        if player_temp is not None:
             players[i] = player_temp
             if not options.superQuiet:
                 print('Player {} team {} agent {} loaded'.format(i, name_list[i], file_list[i]))
@@ -101,7 +101,7 @@ def run(options):
     num_of_warning = options.numOfWarnings
     file_path = options.output
 
-    if options.replay != None:
+    if options.replay is not None:
         if not options.superQuiet:
             print('Replaying recorded game %s.' % options.replay)
         replay_dir = options.replay
@@ -150,7 +150,8 @@ def run(options):
             games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
 
             if options.saveGameRecord:
-                # f_name = file_path+"/replay-"+players_names[0]+'-vs-'+players_names[1]+datetime.datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f")+'.replay'
+                # f_name = (file_path + "/replay-" + players_names[0] + '-vs-' + players_names[1] +
+                #           datetime.datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f") + '.replay')
                 if not os.path.exists(file_path):
                     os.makedirs(file_path)
                 if not options.superQuiet:
@@ -165,7 +166,7 @@ def run(options):
         b_win_rate = b_win / options.multipleGames * 100
         if not options.superQuiet:
             print(
-                "Over {} games: \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."
+                "Over {} games: \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
                 .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
                         b_win, b_win_rate, tie))
 
