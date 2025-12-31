@@ -1,17 +1,20 @@
 import importlib
 import os
 import pickle
-import random
 import sys
 import traceback
 
 import players.naive_player
+import players.rl_player
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
-from utils import *
 
 players_names = []
-players = [players.naive_player.myPlayer(0), players.naive_player.myPlayer(1)]
+players = [
+    # players.naive_player.myPlayer(0),
+    players.rl_player.myPlayer(0),
+    players.naive_player.myPlayer(1),
+]
 random_seed = 90054
 warnning_time = 1
 num_of_warning = 3
