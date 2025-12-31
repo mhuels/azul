@@ -8,6 +8,11 @@ class myPlayer(AdvancePlayer):
         super().__init__(_id)
 
     def SelectMove(self, moves: list[Move], game_state: GameState):
+        obs = encode_state(game_state)
+        mask = encode_legal_mask(moves)
+        a = policy(obs, mask)
+        rl_best_move = decode_action(a, moves)
+
         # Select move that involves placing the most number of tiles
         # in a pattern line. Tie break on number placed in floor line.
         most_to_line = -1
@@ -32,3 +37,23 @@ class myPlayer(AdvancePlayer):
                 corr_to_floor = tgrab.num_to_floor_line
 
         return best_move
+
+
+def encode_state(game_state: GameState):
+    # Placeholder for state encoding logic
+    pass
+
+
+def encode_legal_mask(moves: list[Move]):
+    # Placeholder for legal move mask encoding logic
+    pass
+
+
+def policy(obs, mask):
+    # Placeholder for policy network inference logic
+    pass
+
+
+def decode_action(a, moves: list[Move]):
+    # Placeholder for decoding action from policy output
+    pass
