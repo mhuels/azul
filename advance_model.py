@@ -30,7 +30,7 @@ class AdvancePlayer(Player):
 class AdvanceGameRunner:
 
     def __init__(self,
-                 player_list,
+                 player_list: list[AdvancePlayer],
                  seed=1,
                  time_limit=1,
                  startRound_time_limit=1,

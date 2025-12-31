@@ -113,7 +113,7 @@ def run(options):
     else:
         for i in range(options.multipleGames):
             # loading players
-            loadAgent([options.red, options.blue], players_names)
+            # loadAgent([options.red, options.blue], players_names)
 
             import datetime
             f_name = players_names[0] + '-vs-' + players_names[1] + datetime.datetime.now().strftime(
