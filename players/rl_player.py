@@ -1,5 +1,8 @@
+import numpy as np
+
 from advance_model import AdvancePlayer
 from model import GameState, Move
+from utils import Tile
 
 
 class myPlayer(AdvancePlayer):
@@ -39,9 +42,14 @@ class myPlayer(AdvancePlayer):
         return best_move
 
 
-def encode_state(game_state: GameState):
-    # Placeholder for state encoding logic
-    pass
+def encode_state(game_state: GameState) -> np.ndarray:
+    num_factories = game_state.NUM_FACTORIES[0] + 1  # including center factory
+    num_colors = len(Tile)
+    matrix_factories = np.zeros((num_factories, num_colors), dtype=np.float32)
+    for f_id, factory in enumerate(game_state.factories + [game_state.centre_pool]):
+        for color_id, count in factory.tiles.items():
+            matrix_factories[f_id, color_id] = count
+    return matrix_factories
 
 
 def encode_legal_mask(moves: list[Move]):
