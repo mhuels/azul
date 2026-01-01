@@ -52,8 +52,8 @@ def encode_state(game_state: GameState) -> np.ndarray:
     matrix_center = np.zeros((1, num_colors), dtype=np.float32)
     for color_id, count in game_state.centre_pool.tiles.items():
         matrix_center[0, color_id] = count
-
-    return matrix_factories
+    matrix = np.concatenate([m.flatten() for m in [matrix_factories, matrix_center]])
+    return matrix
 
 
 def encode_legal_mask(moves: list[Move]):
