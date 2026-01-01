@@ -43,6 +43,10 @@ class myPlayer(AdvancePlayer):
 
 
 def encode_state(game_state: GameState) -> np.ndarray:
+    """
+    :return: flattened observation vector
+    :rtype: ndarray (shape=(N,))
+    """
     num_factories = game_state.NUM_FACTORIES[0]
     num_colors = len(Tile)
     matrix_factories = np.zeros((num_factories, num_colors), dtype=np.float32)
@@ -92,9 +96,19 @@ def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     return mask
 
 
-def policy(obs, mask):
-    # Placeholder for policy network inference logic
-    pass
+def policy(obs: np.ndarray, mask: np.ndarray) -> int:
+    """
+    :type obs: np.ndarray (shape=(N,))
+    :type mask: np.ndarray (shape=(num_sources, num_colors, num_lines))
+    :return: action index
+    :rtype: int
+    """
+    # logits = model(obs)  # TODO: implement model inference
+    logits = np.random.rand(*mask.shape).astype(np.float32)  # placeholder
+    # TODO: ensure that shapes of logits and mask match
+    masked_logits = logits + np.log(mask)  # large negative value to mask out illegal actions
+    action_idx = np.unravel_index(np.argmax(masked_logits), masked_logits.shape)
+    return action_idx
 
 
 def decode_action(a, moves: list[Move]):
