@@ -52,14 +52,24 @@ def encode_state(game_state: GameState) -> np.ndarray:
     matrix_center = np.zeros((1, num_colors), dtype=np.float32)
     for color_id, count in game_state.centre_pool.tiles.items():
         matrix_center[0, color_id] = count
-    # TODO: first player token in center
-    # TODO: pattern_color
+    matrix_1st_player = np.array([1.0 if game_state.first_player_taken else 0.0], dtype=np.float32)
+    player1 = game_state.players[0]
+    matrix_pattern_color = np.zeros((len(player1.lines_tile), num_colors), dtype=np.float32)
+    for line_idx, tile_type in enumerate(player1.lines_tile):
+        if tile_type != -1:
+            matrix_pattern_color[line_idx, tile_type] = 1.0
     # TODO: pattern_fill
     # TODO: wall
     # TODO: floor line
     # TODO: score
     # TODO: opponent info
-    matrix = np.concatenate([m.flatten() for m in [matrix_factories, matrix_center]])
+    matrix = np.concatenate(
+        [m.flatten() for m in [
+            matrix_factories,
+            matrix_center,
+            matrix_1st_player,
+            matrix_pattern_color,
+        ]])
     return matrix
 
 

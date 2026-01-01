@@ -421,9 +421,9 @@ class GameState:
     NUM_TILE_TYPE = 20
     NUM_ON_FACTORY = 4
 
-    def __init__(self, num_players):
+    def __init__(self, num_players: int):
         # Create player states
-        self.players = []
+        self.players: list[PlayerState] = []
         for i in range(num_players):
             ps = PlayerState(i)
             self.players.append(ps)
