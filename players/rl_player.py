@@ -58,18 +58,20 @@ def encode_state(game_state: GameState) -> np.ndarray:
     for line_idx, tile_type in enumerate(player1.lines_tile):
         if tile_type != -1:
             matrix_pattern_color[line_idx, tile_type] = 1.0
-    # TODO: pattern_fill
+    matrix_pattern_fill = np.array(player1.lines_number, dtype=np.float32)
     # TODO: wall
     # TODO: floor line
     # TODO: score
     # TODO: opponent info
-    matrix = np.concatenate(
-        [m.flatten() for m in [
+    matrix = np.concatenate([
+        m.flatten() for m in [
             matrix_factories,
             matrix_center,
             matrix_1st_player,
             matrix_pattern_color,
-        ]])
+            matrix_pattern_fill,
+        ]
+    ])
     return matrix
 
 
