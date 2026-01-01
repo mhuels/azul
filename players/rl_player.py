@@ -2,7 +2,7 @@ import numpy as np
 
 from advance_model import AdvancePlayer
 from model import GameState, Move
-from utils import Tile
+from utils import MoveType, Tile
 
 
 class myPlayer(AdvancePlayer):
@@ -63,6 +63,7 @@ def encode_state(game_state: GameState) -> np.ndarray:
     # TODO: floor line
     # TODO: score
     # TODO: opponent info
+    # TODO: normalize features and ensure dtype is float32 consistently
     matrix = np.concatenate([
         m.flatten() for m in [
             matrix_factories,
@@ -75,9 +76,20 @@ def encode_state(game_state: GameState) -> np.ndarray:
     return matrix
 
 
-def encode_legal_mask(moves: list[Move]):
-    # Placeholder for legal move mask encoding logic
-    pass
+def encode_legal_mask(moves: list[Move]) -> np.ndarray:
+    """
+    :rtype: ndarray (shape=(num_sources, num_colors, num_lines))
+    """
+    num_sources = 5 + 1  # 5 factories + centre
+    num_colors = len(Tile)
+    num_lines = 5 + 1  # 5 pattern lines + floor line
+    mask = np.zeros((num_sources, num_colors, num_lines), dtype=np.float32)
+    for move_type, fid, tgrab in moves:
+        source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
+        color_idx = tgrab.tile_type
+        line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1  # lines 0-4, floor line 5
+        mask[source_idx, color_idx, line_idx] = 1.0
+    return mask
 
 
 def policy(obs, mask):
