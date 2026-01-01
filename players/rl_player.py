@@ -67,7 +67,7 @@ def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     for move_type, fid, tgrab in moves:
         source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
         color_idx = tgrab.tile_type
-        line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1  # lines 0-4, floor line 5
+        line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
         mask[source_idx, color_idx, line_idx] = 1.0
     return mask
 
@@ -94,7 +94,7 @@ def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move:
         move_type, fid, tgrab = move
         source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
         color_idx = tgrab.tile_type
-        line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1  # lines 0-4, floor line 5
+        line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
         if (source_idx, color_idx, line_idx) == action_idx:
             return move
     else:
