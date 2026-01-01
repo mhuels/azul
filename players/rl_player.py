@@ -10,35 +10,11 @@ class myPlayer(AdvancePlayer):
     def __init__(self, _id):
         super().__init__(_id)
 
-    def SelectMove(self, moves: list[Move], game_state: GameState):
+    def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         obs = encode_state(game_state)
         mask = encode_legal_mask(moves)
-        a = policy(obs, mask)
-        rl_best_move = decode_action(a, moves)
-
-        # Select move that involves placing the most number of tiles
-        # in a pattern line. Tie break on number placed in floor line.
-        most_to_line = -1
-        corr_to_floor = 0
-
-        best_move = None
-
-        for mid, fid, tgrab in moves:
-            if most_to_line == -1:
-                best_move = (mid, fid, tgrab)
-                most_to_line = tgrab.num_to_pattern_line
-                corr_to_floor = tgrab.num_to_floor_line
-                continue
-
-            if tgrab.num_to_pattern_line > most_to_line:
-                best_move = (mid, fid, tgrab)
-                most_to_line = tgrab.num_to_pattern_line
-                corr_to_floor = tgrab.num_to_floor_line
-            elif tgrab.num_to_pattern_line == most_to_line and tgrab.num_to_pattern_line < corr_to_floor:
-                best_move = (mid, fid, tgrab)
-                most_to_line = tgrab.num_to_pattern_line
-                corr_to_floor = tgrab.num_to_floor_line
-
+        action_idx = policy(obs, mask)
+        best_move = decode_action(action_idx, moves)
         return best_move
 
 
@@ -111,7 +87,7 @@ def policy(obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
     return action_idx
 
 
-def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move | None:
+def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move:
     num_sources = 5 + 1  # 5 factories + centre
     num_lines = 5 + 1  # 5 pattern lines + floor line
     for move in moves:
@@ -121,4 +97,5 @@ def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move |
         line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1  # lines 0-4, floor line 5
         if (source_idx, color_idx, line_idx) == action_idx:
             return move
-    return None  # action not found in legal moves
+    else:
+        raise ValueError("Decoded action not found in legal moves")

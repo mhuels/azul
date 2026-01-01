@@ -11,7 +11,7 @@ import random
 
 from func_timeout import FunctionTimedOut, func_timeout
 
-from model import GameState, Player
+from model import GameState, Move, Player
 from utils import ValidMove
 
 
@@ -20,10 +20,10 @@ class AdvancePlayer(Player):
     def __init__(self, _id):
         super().__init__(_id)
 
-    def StartRound(self, game_state):
+    def StartRound(self, game_state: GameState):
         return None
 
-    def SelectMove(self, moves, game_state):
+    def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         return random.choice(moves)
 
 

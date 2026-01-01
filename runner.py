@@ -185,9 +185,9 @@ def loadParameter():
     """
     parser = OptionParser(usageStr)
 
-    parser.add_option('-r', '--red', help='Red team player file (default: naive_player)', default='naive_player')
+    parser.add_option('-r', '--red', help='Red team player file (default: naive_player)', default='rl_player')
     parser.add_option('-b', '--blue', help='Blue team player file (default: naive_player)', default='naive_player')
-    parser.add_option('--redName', help='Red team name (default: Red NaivePlayer)', default='Red NaivePlayer')
+    parser.add_option('--redName', help='Red team name (default: Red NaivePlayer)', default='Red RL Player')
     parser.add_option('--blueName', help='Blue team name (default: Blue NaivePlayer)', default='Blue NaivePlayer')
     parser.add_option('-t',
                       '--textgraphics',
