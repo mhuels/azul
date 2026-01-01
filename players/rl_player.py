@@ -43,12 +43,16 @@ class myPlayer(AdvancePlayer):
 
 
 def encode_state(game_state: GameState) -> np.ndarray:
-    num_factories = game_state.NUM_FACTORIES[0] + 1  # including center factory
+    num_factories = game_state.NUM_FACTORIES[0]
     num_colors = len(Tile)
     matrix_factories = np.zeros((num_factories, num_colors), dtype=np.float32)
-    for f_id, factory in enumerate(game_state.factories + [game_state.centre_pool]):
+    for f_id, factory in enumerate(game_state.factories):
         for color_id, count in factory.tiles.items():
             matrix_factories[f_id, color_id] = count
+    matrix_center = np.zeros((1, num_colors), dtype=np.float32)
+    for color_id, count in game_state.centre_pool.tiles.items():
+        matrix_center[0, color_id] = count
+
     return matrix_factories
 
 
