@@ -96,12 +96,12 @@ def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     return mask
 
 
-def policy(obs: np.ndarray, mask: np.ndarray) -> int:
+def policy(obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
     """
     :type obs: np.ndarray (shape=(N,))
     :type mask: np.ndarray (shape=(num_sources, num_colors, num_lines))
     :return: action index
-    :rtype: int
+    :rtype: tuple (source_idx, color_idx, line_idx)
     """
     # logits = model(obs)  # TODO: implement model inference
     logits = np.random.rand(*mask.shape).astype(np.float32)  # placeholder
@@ -111,6 +111,14 @@ def policy(obs: np.ndarray, mask: np.ndarray) -> int:
     return action_idx
 
 
-def decode_action(a, moves: list[Move]):
-    # Placeholder for decoding action from policy output
-    pass
+def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move | None:
+    num_sources = 5 + 1  # 5 factories + centre
+    num_lines = 5 + 1  # 5 pattern lines + floor line
+    for move in moves:
+        move_type, fid, tgrab = move
+        source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
+        color_idx = tgrab.tile_type
+        line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1  # lines 0-4, floor line 5
+        if (source_idx, color_idx, line_idx) == action_idx:
+            return move
+    return None  # action not found in legal moves
