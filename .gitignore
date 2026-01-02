@@ -136,6 +136,7 @@ dmypy.json
 
 ### game log
 /output
+/models
 
 *.pyc
 __pycache__/

@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python Debugger: Module",
+            "name": "runner",
             "type": "debugpy",
             "request": "launch",
             "module": "runner",
@@ -13,6 +13,12 @@
                 "--delay=0",
                 "-q"
             ]
+        },
+        {
+            "name": "train_model",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "players.train_model"
         }
     ]
 }
