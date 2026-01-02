@@ -11,10 +11,7 @@
             "module": "runner",
             "args": [
                 "--delay=0",
-                "-q",
-                "-m",
-                "2",
-                "--saveDecisionData"
+                "-q"
             ]
         }
     ]

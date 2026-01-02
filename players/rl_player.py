@@ -7,10 +7,11 @@ class RLPlayer(AdvancePlayer):
 
     def __init__(self, _id: int):
         super().__init__(_id)
+        self.model = rl_utils.initialize_model()
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         obs = rl_utils.encode_state(game_state)
         mask = rl_utils.encode_legal_mask(moves)
-        action_idx = rl_utils.policy(obs, mask)
+        action_idx = rl_utils.policy(model=self.model, obs=obs, mask=mask)
         best_move = rl_utils.decode_action(action_idx, moves)
         return best_move

@@ -59,7 +59,7 @@ def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     return mask
 
 
-def policy(obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
+def policy(model: tf.keras.Model, obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
     """
     :type obs: np.ndarray (shape=(N,))
     :type mask: np.ndarray (shape=(num_sources, num_colors, num_lines))
@@ -68,15 +68,7 @@ def policy(obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
     """
     if not mask.any():
         raise ValueError("No legal actions in mask.")
-
     obs_tf = tf.convert_to_tensor(obs[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
-    model = tf.keras.Sequential([
-        tf.keras.layers.Input(shape=obs.shape, dtype=tf.float32),
-        tf.keras.layers.Dense(16, activation="relu"),
-        tf.keras.layers.Dense(16, activation="relu"),
-        tf.keras.layers.Dense(len(mask.flatten()), activation=None),  # logits
-    ])
-    model.build()
     logits_tf = model(obs_tf)[0]
     logits = logits_tf.numpy().reshape(mask.shape)
     masked_logits = logits + np.log(mask)  # large negative value to mask out illegal actions
@@ -106,3 +98,17 @@ def encode_action(move: Move) -> tuple[int, int, int]:
     color_idx = int(tgrab.tile_type)
     line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
     return (source_idx, color_idx, line_idx)
+
+
+def initialize_model() -> tf.keras.Model:
+    dummy_state = GameState(num_players=2)
+    dummy_obs = encode_state(dummy_state)
+    dummy_mask = encode_legal_mask([])
+    model = tf.keras.Sequential([
+        tf.keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
+        tf.keras.layers.Dense(16, activation="relu"),
+        tf.keras.layers.Dense(16, activation="relu"),
+        tf.keras.layers.Dense(len(dummy_mask.flatten()), activation=None),  # logits
+    ])
+    model.build()
+    return model
