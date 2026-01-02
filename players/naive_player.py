@@ -16,7 +16,7 @@
 from advance_model import AdvancePlayer
 
 
-class myPlayer(AdvancePlayer):
+class NaivePlayer(AdvancePlayer):
 
     def __init__(self, _id):
         super().__init__(_id)

@@ -1,14 +1,12 @@
-import rl_utils
-
 from advance_model import AdvancePlayer
 from model import GameState, Move
+from players import rl_utils
 
 
-class myPlayer(AdvancePlayer):
+class RLPlayer(AdvancePlayer):
 
-    def __init__(self, _id: int, record_decision_data: bool = False):
+    def __init__(self, _id: int):
         super().__init__(_id)
-        self.record_decision_data = record_decision_data
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         obs = rl_utils.encode_state(game_state)

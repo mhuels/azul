@@ -8,7 +8,14 @@
             "name": "Python Debugger: Module",
             "type": "debugpy",
             "request": "launch",
-            "module": "runner"
+            "module": "runner",
+            "args": [
+                "--delay=0",
+                "-q",
+                "-m",
+                "2",
+                "--saveDecisionData"
+            ]
         }
     ]
 }

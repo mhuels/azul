@@ -15,6 +15,7 @@
 #
 import copy
 import random
+import uuid
 
 import numpy
 
@@ -422,6 +423,7 @@ class GameState:
     NUM_ON_FACTORY = 4
 
     def __init__(self, num_players: int):
+        self.game_uuid = str(uuid.uuid4())[:8]
         # Create player states
         self.players: list[PlayerState] = []
         for i in range(num_players):

@@ -1,53 +1,12 @@
-import importlib
 import os
 import pickle
 import sys
-import traceback
 
-import players.naive_player
-import players.rl_player
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
-
-players_names = []
-players = [
-    # players.naive_player.myPlayer(0),
-    players.rl_player.myPlayer(0),
-    players.naive_player.myPlayer(1),
-]
-random_seed = 90054
-warnning_time = 1
-num_of_warning = 3
-delay = 0.1
-file_path = ""
-games_results = [(0, 0, 0, 0, 0, 0, 0)]
-
-
-def loadAgent(file_list, name_list):
-    for i, file in enumerate(file_list):
-        player_temp = None
-        try:
-            # if not name.endswith(".py"):
-            #     name += ".py"
-
-            player_file_path = 'players.' + file
-            mymodule = importlib.import_module(player_file_path)
-            # students need to name their player as follows
-            player_temp = mymodule.myPlayer(i)
-        except (NameError, ImportError):
-            print('Error: The team "' + player_file_path + '" could not be loaded! ', file=sys.stderr)
-            traceback.print_exc()
-
-        except IOError:
-            print('Error: The team "' + player_file_path + '" could not be loaded! ', file=sys.stderr)
-            traceback.print_exc()
-
-        if player_temp is not None:
-            players[i] = player_temp
-            if not options.superQuiet:
-                print('Player {} team {} agent {} loaded'.format(i, name_list[i], file_list[i]))
-        else:
-            print('\n[Error] Player {} team {} agent {} loaded\n'.format(i, name_list[i], file_list[i]))
+from players.naive_player import NaivePlayer
+from players.recording_player import RecordingPlayer
+from players.rl_player import RLPlayer
 
 
 class HidePrint:
@@ -76,6 +35,18 @@ class HidePrint:
 
 
 def run(options):
+    players_names = []
+    players = [
+        # NaivePlayer(0),
+        RecordingPlayer(NaivePlayer(0), enabled=options.saveDecisionData),
+        # RLPlayer(0),
+        NaivePlayer(1),
+    ]
+    random_seed = 90054
+    warnning_time = 1
+    num_of_warning = 3
+    file_path = ""
+    games_results = [(0, 0, 0, 0, 0, 0, 0)]
 
     # text displayer, will disable GUI
     displayer = GUIGameDisplayer(options.delay)
@@ -112,9 +83,6 @@ def run(options):
         ReplayRunner(replay, displayer).Run()
     else:
         for i in range(options.multipleGames):
-            # loading players
-            # loadAgent([options.red, options.blue], players_names)
-
             import datetime
             f_name = players_names[0] + '-vs-' + players_names[1] + datetime.datetime.now().strftime(
                 "%d-%b-%Y-%H-%M-%S-%f")
@@ -169,6 +137,14 @@ def run(options):
                 "Over {} games: \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
                 .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
                         b_win, b_win_rate, tie))
+        if options.saveDecisionData:
+            player = players[0]
+            name = type(player).__name__
+            if isinstance(player, RecordingPlayer):
+                decision_file = f"{file_path}/decision_data-{name}-{datetime.datetime.now().strftime('%d-%b-%Y-%H-%M-%S-%f')}.hdf5"
+                player.sink.to_hdf5(decision_file)
+                if not options.superQuiet:
+                    print("Decision data saved to %s" % decision_file)
 
 
 def loadParameter():
@@ -232,6 +208,7 @@ def loadParameter():
                       type='float',
                       help='Delay action in a play or replay by input (float) seconds (default 0.1)',
                       default=0.1)
+    parser.add_option('--saveDecisionData', action='store_true', help='Save decision data for RL player', default=False)
 
     options, otherjunk = parser.parse_args(sys.argv[1:])
     assert len(otherjunk) == 0, "Unrecognized options: " + str(otherjunk)

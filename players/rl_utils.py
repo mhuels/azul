@@ -96,3 +96,13 @@ def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move:
             return move
     else:
         raise ValueError("Decoded action not found in legal moves")
+
+
+def encode_action(move: Move) -> tuple[int, int, int]:
+    move_type, fid, tgrab = move
+    num_sources = 5 + 1  # 5 factories + centre
+    num_lines = 5 + 1  # 5 pattern lines + floor line
+    source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
+    color_idx = int(tgrab.tile_type)
+    line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
+    return (source_idx, color_idx, line_idx)

@@ -1,4 +1,5 @@
 func-timeout
+h5py
 numpy
 tensorflow
 tqdm
