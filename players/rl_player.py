@@ -1,4 +1,5 @@
 import numpy as np
+import tensorflow as tf
 
 from advance_model import AdvancePlayer
 from model import GameState, Move
@@ -79,12 +80,22 @@ def policy(obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
     :return: action index
     :rtype: tuple (source_idx, color_idx, line_idx)
     """
-    # logits = model(obs)  # TODO: implement model inference
-    logits = np.random.rand(*mask.shape).astype(np.float32)  # placeholder
-    # TODO: ensure that shapes of logits and mask match
+    if not mask.any():
+        raise ValueError("No legal actions in mask.")
+
+    obs_tf = tf.convert_to_tensor(obs[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
+    model = tf.keras.Sequential([
+        tf.keras.layers.Input(shape=obs.shape, dtype=tf.float32),
+        tf.keras.layers.Dense(16, activation="relu"),
+        tf.keras.layers.Dense(16, activation="relu"),
+        tf.keras.layers.Dense(len(mask.flatten()), activation=None),  # logits
+    ])
+    model.build()
+    logits_tf = model(obs_tf)[0]
+    logits = logits_tf.numpy().reshape(mask.shape)
     masked_logits = logits + np.log(mask)  # large negative value to mask out illegal actions
     action_idx = np.unravel_index(np.argmax(masked_logits), masked_logits.shape)
-    return action_idx
+    return tuple(int(idx) for idx in action_idx)
 
 
 def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move:
