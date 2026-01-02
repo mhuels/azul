@@ -59,6 +59,26 @@ def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     return mask
 
 
+def encode_action_id(source_idx: int,
+                     color_idx: int,
+                     line_idx: int,
+                     num_sources: int = 6,
+                     num_colors: int = 5,
+                     num_lines: int = 6) -> int:
+    return (source_idx * num_colors + color_idx) * num_lines + line_idx
+
+
+def decode_action_id(single_id: int,
+                     num_sources: int = 6,
+                     num_colors: int = 5,
+                     num_lines: int = 6) -> tuple[int, int, int]:
+    line_idx = single_id % num_lines
+    single_id //= num_lines
+    color_idx = single_id % num_colors
+    source_idx = single_id // num_colors
+    return source_idx, color_idx, line_idx
+
+
 def policy(model: tf.keras.Model, obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
     """
     :type obs: np.ndarray (shape=(N,))
