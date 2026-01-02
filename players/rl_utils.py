@@ -45,17 +45,18 @@ def encode_state(game_state: GameState) -> np.ndarray:
 
 def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     """
-    :rtype: ndarray (shape=(num_sources, num_colors, num_lines))
+    :rtype: ndarray (shape=(num_actions,))
     """
     num_sources = 5 + 1  # 5 factories + centre
     num_colors = len(Tile)
     num_lines = 5 + 1  # 5 pattern lines + floor line
-    mask = np.zeros((num_sources, num_colors, num_lines), dtype=np.float32)
+    mask = np.zeros((num_sources * num_colors * num_lines), dtype=np.float32)
     for move_type, fid, tgrab in moves:
         source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
         color_idx = tgrab.tile_type
         line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
-        mask[source_idx, color_idx, line_idx] = 1.0
+        action_id = encode_action_id(source_idx, color_idx, line_idx)
+        mask[action_id] = 1.0
     return mask
 
 
@@ -79,10 +80,10 @@ def decode_action_id(single_id: int,
     return source_idx, color_idx, line_idx
 
 
-def policy(model: tf.keras.Model, obs: np.ndarray, mask: np.ndarray) -> tuple[int, int, int]:
+def policy(model: tf.keras.Model, obs: np.ndarray, mask: np.ndarray) -> int:
     """
     :type obs: np.ndarray (shape=(N,))
-    :type mask: np.ndarray (shape=(num_sources, num_colors, num_lines))
+    :type mask: np.ndarray (shape=(num_actions,))
     :return: action index
     :rtype: tuple (source_idx, color_idx, line_idx)
     """
@@ -90,13 +91,13 @@ def policy(model: tf.keras.Model, obs: np.ndarray, mask: np.ndarray) -> tuple[in
         raise ValueError("No legal actions in mask.")
     obs_tf = tf.convert_to_tensor(obs[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
     logits_tf = model(obs_tf)[0]
-    logits = logits_tf.numpy().reshape(mask.shape)
+    logits = logits_tf.numpy()
     masked_logits = logits + np.log(mask)  # large negative value to mask out illegal actions
-    action_idx = np.unravel_index(np.argmax(masked_logits), masked_logits.shape)
-    return tuple(int(idx) for idx in action_idx)
+    action_idx = int(np.argmax(masked_logits))
+    return action_idx
 
 
-def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move:
+def decode_action(action_idx: int, moves: list[Move]) -> Move:
     num_sources = 5 + 1  # 5 factories + centre
     num_lines = 5 + 1  # 5 pattern lines + floor line
     for move in moves:
@@ -104,20 +105,21 @@ def decode_action(action_idx: tuple[int, int, int], moves: list[Move]) -> Move:
         source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
         color_idx = tgrab.tile_type
         line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
-        if (source_idx, color_idx, line_idx) == action_idx:
+        if encode_action_id(source_idx, color_idx, line_idx) == action_idx:
             return move
     else:
         raise ValueError("Decoded action not found in legal moves")
 
 
-def encode_action(move: Move) -> tuple[int, int, int]:
+def encode_action(move: Move) -> int:
     move_type, fid, tgrab = move
     num_sources = 5 + 1  # 5 factories + centre
     num_lines = 5 + 1  # 5 pattern lines + floor line
     source_idx = fid if move_type == MoveType.TAKE_FROM_FACTORY else num_sources - 1
     color_idx = int(tgrab.tile_type)
     line_idx = tgrab.pattern_line_dest if tgrab.num_to_pattern_line > 0 else num_lines - 1
-    return (source_idx, color_idx, line_idx)
+    action_id = encode_action_id(source_idx, color_idx, line_idx)
+    return action_id
 
 
 def initialize_model() -> tf.keras.Model:
@@ -128,7 +130,7 @@ def initialize_model() -> tf.keras.Model:
         tf.keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
         tf.keras.layers.Dense(16, activation="relu"),
         tf.keras.layers.Dense(16, activation="relu"),
-        tf.keras.layers.Dense(len(dummy_mask.flatten()), activation=None),  # logits
+        tf.keras.layers.Dense(len(dummy_mask), activation=None),  # logits
     ])
     model.build()
     return model

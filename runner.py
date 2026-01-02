@@ -97,7 +97,7 @@ def run(options):
                                    warning_limit=num_of_warning,
                                    displayer=displayer,
                                    players_namelist=players_names)
-            print(file_path)
+            # print(file_path)
             with HidePrint(options.saveLog, file_path, f_name):
                 replay = gr.Run()
 
@@ -113,7 +113,7 @@ def run(options):
             else:
                 r_win = r_win + 1
             if not options.superQuiet:
-                print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points\n".format(
+                print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
                     i + 1, options.multipleGames, players_names[0], r_score, players_names[1], b_score))
             games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
 
