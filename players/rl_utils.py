@@ -42,6 +42,7 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     # TODO: floor line
     # TODO: score
     # TODO: opponent info
+    # TODO: game info (round, tiles remaining, etc.)
     if normalize:
         matrices["factories"] /= GameState.NUM_ON_FACTORY  # [0,1]
         matrices["center"] /= 5  # roughly [0,1], usually not more than 5 tiles of one color in centre
@@ -136,8 +137,8 @@ def initialize_model() -> keras.Model:
     dummy_mask = encode_legal_mask([])
     model = keras.Sequential([
         keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
-        keras.layers.Dense(16, activation="relu"),
-        keras.layers.Dense(16, activation="relu"),
+        keras.layers.Dense(128, activation="relu"),
+        keras.layers.Dense(128, activation="relu"),
         keras.layers.Dense(len(dummy_mask), activation=None),  # logits
     ])
     model.build()
