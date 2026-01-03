@@ -19,7 +19,11 @@
             "name": "train_model",
             "type": "debugpy",
             "request": "launch",
-            "module": "players.train_model"
+            "module": "players.train_model",
+            "args": [
+                "decision_data-NaivePlayer-20260103-151655-584937.h5",
+                "--epochs=1"
+            ]
         }
     ]
 }

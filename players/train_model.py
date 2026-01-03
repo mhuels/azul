@@ -1,3 +1,4 @@
+from argparse import ArgumentParser
 from pathlib import Path
 
 import h5py
@@ -6,6 +7,31 @@ import numpy as np
 import tensorflow as tf
 
 from players import rl_utils
+
+
+def main(data_filename: str, epochs: int = 1):
+    # Placeholder filename for training data
+    player_type = data_filename.split("-")[1]
+
+    # Initialize model
+    model = rl_utils.initialize_model()
+
+    # Load training data
+    X, y = load_training_data(data_filename)
+
+    # Train model
+    trained_model = train_model(model, X, y, epochs=epochs)
+
+    # Save trained model
+    model_path = Path("models") / f"Imitated_{player_type}_epochs={epochs}.keras"
+    trained_model.save(model_path)
+
+    print(f"Model trained and saved to {model_path}")
+
+    # Example of loading the model
+    # loaded_model = keras.models.load_model(filename)
+    # print("Model loaded successfully")
+    return 0
 
 
 def load_training_data(filename: str) -> tuple[np.ndarray, np.ndarray]:
@@ -30,26 +56,8 @@ def train_model(model: keras.Model, X: np.ndarray, y: np.ndarray, epochs: int = 
 
 
 if __name__ == "__main__":
-    # Placeholder filename for training data
-    data_filename = "decision_data-NaivePlayer-20260103-142018-900984.h5"
-    player_type = data_filename.split("-")[1]
-
-    # Initialize model
-    model = rl_utils.initialize_model()
-
-    # Load training data
-    X, y = load_training_data(data_filename)
-
-    # Train model
-    epochs = 100
-    trained_model = train_model(model, X, y, epochs=epochs)
-
-    # Save trained model
-    model_path = Path("models") / f"Imitated_{player_type}_epochs={epochs}.keras"
-    trained_model.save(model_path)
-
-    print(f"Model trained and saved to {model_path}")
-
-    # Example of loading the model
-    # loaded_model = keras.models.load_model(filename)
-    # print("Model loaded successfully")
+    parser = ArgumentParser()
+    parser.add_argument("filename", type=str, help="Path to training data file")
+    parser.add_argument("--epochs", type=int, default=1, help="Number of training epochs")
+    args = parser.parse_args()
+    main(data_filename=args.filename, epochs=args.epochs)
