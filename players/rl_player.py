@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import keras
 
 from advance_model import AdvancePlayer
@@ -9,7 +11,8 @@ class RLPlayer(AdvancePlayer):
 
     def __init__(self, _id: int):
         super().__init__(_id)
-        self.model = keras.models.load_model("models/ImitatedNaive_epochs=100.keras")
+        self.model = keras.models.load_model(
+            Path("models") / "Imitated_NaivePlayer_16x16_epochs=100_20260103-155353.keras")
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         obs, _ = rl_utils.encode_state(game_state)
