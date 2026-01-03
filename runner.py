@@ -140,7 +140,7 @@ def run(options):
         if options.saveDecisionData:
             if isinstance(player := players[0], RecordingPlayer):
                 name = type(player._base).__name__
-                decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.hdf5"
+                decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.h5"
                 player.sink.to_hdf5(decision_file)
                 if not options.superQuiet:
                     print("Decision data saved to %s" % decision_file)
