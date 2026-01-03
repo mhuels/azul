@@ -36,4 +36,13 @@
 * after the game:
   * row, column and set boni (use game_state.score)
 
+### Next steps:
+
+* [ ] add essential state features (all except opponent)
+* [ ] implement minimal reward function R(s,a,s')
+* [ ] adjust runner:run() to be usable in training loop
+* [ ] implement DQN (Deep Q Network) training steps
+  * [ ] play (generate training data with Q)
+  * [ ] train (train Q_new with training data)
+
 ## Sources: Andrew Ng (Coursera Course 3 Week 3)
