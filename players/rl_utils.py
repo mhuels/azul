@@ -6,7 +6,7 @@ from model import GameState, Move
 from utils import MoveType, Tile
 
 
-def encode_state(game_state: GameState) -> np.ndarray:
+def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     """
     :return: flattened observation vector
     :rtype: ndarray (shape=(N,))
@@ -31,7 +31,10 @@ def encode_state(game_state: GameState) -> np.ndarray:
     # TODO: floor line
     # TODO: score
     # TODO: opponent info
-    # TODO: normalize features and ensure dtype is float32 consistently
+    if normalize:
+        matrix_factories /= GameState.NUM_ON_FACTORY  # [0,1]
+        matrix_center /= 5  # roughly [0,1], usually not more than 5 tiles of one color in centre
+        matrix_pattern_fill /= np.array([i + 1 for i in range(5)], dtype=np.float32)  # [0,1]
     matrix = np.concatenate([
         m.flatten() for m in [
             matrix_factories,

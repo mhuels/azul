@@ -1,3 +1,5 @@
+import keras
+
 from advance_model import AdvancePlayer
 from model import GameState, Move
 from players import rl_utils
@@ -7,7 +9,7 @@ class RLPlayer(AdvancePlayer):
 
     def __init__(self, _id: int):
         super().__init__(_id)
-        self.model = rl_utils.initialize_model()
+        self.model = keras.models.load_model("models/ImitatedNaive_epochs=100.keras")
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         obs = rl_utils.encode_state(game_state)
