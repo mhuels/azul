@@ -1,5 +1,6 @@
 import numpy as np
 import tensorflow as tf
+import keras
 
 from model import GameState, Move
 from utils import MoveType, Tile
@@ -80,7 +81,7 @@ def decode_action_id(single_id: int,
     return source_idx, color_idx, line_idx
 
 
-def policy(model: tf.keras.Model, obs: np.ndarray, mask: np.ndarray) -> int:
+def policy(model: keras.Model, obs: np.ndarray, mask: np.ndarray) -> int:
     """
     :type obs: np.ndarray (shape=(N,))
     :type mask: np.ndarray (shape=(num_actions,))
@@ -122,15 +123,15 @@ def encode_action(move: Move) -> int:
     return action_id
 
 
-def initialize_model() -> tf.keras.Model:
+def initialize_model() -> keras.Model:
     dummy_state = GameState(num_players=2)
     dummy_obs = encode_state(dummy_state)
     dummy_mask = encode_legal_mask([])
-    model = tf.keras.Sequential([
-        tf.keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
-        tf.keras.layers.Dense(16, activation="relu"),
-        tf.keras.layers.Dense(16, activation="relu"),
-        tf.keras.layers.Dense(len(dummy_mask), activation=None),  # logits
+    model = keras.Sequential([
+        keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
+        keras.layers.Dense(16, activation="relu"),
+        keras.layers.Dense(16, activation="relu"),
+        keras.layers.Dense(len(dummy_mask), activation=None),  # logits
     ])
     model.build()
     return model

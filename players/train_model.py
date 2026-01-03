@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import h5py
+import keras
 import numpy as np
 import tensorflow as tf
 
@@ -14,15 +15,15 @@ def load_training_data(filename: str) -> tuple[np.ndarray, np.ndarray]:
     return X, y
 
 
-def train_model(model: tf.keras.Model, X: np.ndarray, y: np.ndarray, epochs: int = 10) -> tf.keras.Model:
+def train_model(model: keras.Model, X: np.ndarray, y: np.ndarray, epochs: int = 10) -> keras.Model:
     # Assume y is action indices, convert to one-hot for categorical crossentropy
     # num_actions = model.output_shape[1]
-    # y_onehot = tf.keras.utils.to_categorical(y, num_classes=num_actions)
+    # y_onehot = keras.utils.to_categorical(y, num_classes=num_actions)
 
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(1e-3),
-        loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
-        metrics=[tf.keras.metrics.SparseCategoricalAccuracy()],
+        optimizer=keras.optimizers.Adam(1e-3),
+        loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+        metrics=[keras.metrics.SparseCategoricalAccuracy()],
     )
     model.fit(X, y, epochs=epochs, batch_size=32, validation_split=0.1)
     return model
@@ -49,5 +50,5 @@ if __name__ == "__main__":
     print(f"Model trained and saved to {model_path}")
 
     # Example of loading the model
-    # loaded_model = tf.keras.models.load_model(filename)
+    # loaded_model = keras.models.load_model(filename)
     # print("Model loaded successfully")
