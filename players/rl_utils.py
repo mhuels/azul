@@ -1,6 +1,6 @@
+import keras
 import numpy as np
 import tensorflow as tf
-import keras
 
 from model import GameState, Move
 from utils import MoveType, Tile
@@ -13,38 +13,42 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     """
     num_factories = game_state.NUM_FACTORIES[0]
     num_colors = len(Tile)
-    matrix_factories = np.zeros((num_factories, num_colors), dtype=np.float32)
+    matrices: dict[str, np.ndarray] = {}
+    labels: dict[str, np.ndarray] = {}
+    matrices["factories"] = np.zeros((num_factories, num_colors), dtype=np.float32)
+    labels["factories"] = np.zeros((num_factories, num_colors), dtype=object)
     for f_id, factory in enumerate(game_state.factories):
         for color_id, count in factory.tiles.items():
-            matrix_factories[f_id, color_id] = count
-    matrix_center = np.zeros((1, num_colors), dtype=np.float32)
+            matrices["factories"][f_id, color_id] = count
+            labels["factories"][f_id, color_id] = f"factory{f_id}_color{color_id}"
+    matrices["center"] = np.zeros((1, num_colors), dtype=np.float32)
+    labels["center"] = np.zeros((1, num_colors), dtype=object)
     for color_id, count in game_state.centre_pool.tiles.items():
-        matrix_center[0, color_id] = count
-    matrix_1st_player = np.array([1.0 if game_state.first_player_taken else 0.0], dtype=np.float32)
+        matrices["center"][0, color_id] = count
+        labels["center"][0, color_id] = f"center_color{color_id}"
+    matrices["1st_player_taken"] = np.array([1.0 if game_state.first_player_taken else 0.0], dtype=np.float32)
+    labels["1st_player_taken"] = np.array(["1st_player_taken"], dtype=object)
     player1 = game_state.players[0]
-    matrix_pattern_color = np.zeros((len(player1.lines_tile), num_colors), dtype=np.float32)
+    matrices["pattern_color"] = np.zeros((len(player1.lines_tile), num_colors), dtype=np.float32)
+    labels["pattern_color"] = np.zeros((len(player1.lines_tile), num_colors), dtype=object)
     for line_idx, tile_type in enumerate(player1.lines_tile):
         if tile_type != -1:
-            matrix_pattern_color[line_idx, tile_type] = 1.0
-    matrix_pattern_fill = np.array(player1.lines_number, dtype=np.float32)
+            matrices["pattern_color"][line_idx, tile_type] = 1.0
+        for color_id in range(num_colors):
+            labels["pattern_color"][line_idx, color_id] = f"line{line_idx}_color{color_id}"
+    matrices["pattern_fill"] = np.array(player1.lines_number, dtype=np.float32)
+    labels["pattern_fill"] = np.array([f"line{idx}_fill" for idx in range(len(player1.lines_number))], dtype=object)
     # TODO: wall
     # TODO: floor line
     # TODO: score
     # TODO: opponent info
     if normalize:
-        matrix_factories /= GameState.NUM_ON_FACTORY  # [0,1]
-        matrix_center /= 5  # roughly [0,1], usually not more than 5 tiles of one color in centre
-        matrix_pattern_fill /= np.array([i + 1 for i in range(5)], dtype=np.float32)  # [0,1]
-    matrix = np.concatenate([
-        m.flatten() for m in [
-            matrix_factories,
-            matrix_center,
-            matrix_1st_player,
-            matrix_pattern_color,
-            matrix_pattern_fill,
-        ]
-    ])
-    return matrix
+        matrices["factories"] /= GameState.NUM_ON_FACTORY  # [0,1]
+        matrices["center"] /= 5  # roughly [0,1], usually not more than 5 tiles of one color in centre
+        matrices["pattern_fill"] /= np.array([i + 1 for i in range(5)], dtype=np.float32)  # [0,1]
+    big_matrix = np.concatenate([matrix.flatten() for matrix in matrices.values()])
+    big_labels = np.concatenate([label.flatten() for label in labels.values()])
+    return big_matrix, big_labels
 
 
 def encode_legal_mask(moves: list[Move]) -> np.ndarray:
@@ -128,7 +132,7 @@ def encode_action(move: Move) -> int:
 
 def initialize_model() -> keras.Model:
     dummy_state = GameState(num_players=2)
-    dummy_obs = encode_state(dummy_state)
+    dummy_obs, _ = encode_state(dummy_state)
     dummy_mask = encode_legal_mask([])
     model = keras.Sequential([
         keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
