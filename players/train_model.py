@@ -31,7 +31,8 @@ def train_model(model: keras.Model, X: np.ndarray, y: np.ndarray, epochs: int = 
 
 if __name__ == "__main__":
     # Placeholder filename for training data
-    data_filename = "decision_data-RecordingPlayer-02-Jan-2026-22-37-51-328658.hdf5"
+    data_filename = "decision_data-NaivePlayer-20260103-142018-900984.h5"
+    player_type = data_filename.split("-")[1]
 
     # Initialize model
     model = rl_utils.initialize_model()
@@ -44,7 +45,7 @@ if __name__ == "__main__":
     trained_model = train_model(model, X, y, epochs=epochs)
 
     # Save trained model
-    model_path = Path("models") / f"ImitatedNaive_epochs={epochs}.keras"
+    model_path = Path("models") / f"Imitated_{player_type}_epochs={epochs}.keras"
     trained_model.save(model_path)
 
     print(f"Model trained and saved to {model_path}")
