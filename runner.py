@@ -1,6 +1,9 @@
 import os
 import pickle
 import sys
+import time
+from datetime import datetime
+from optparse import OptionParser
 
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
@@ -83,12 +86,9 @@ def run(options):
         ReplayRunner(replay, displayer).Run()
     else:
         for i in range(options.multipleGames):
-            import datetime
-            f_name = players_names[0] + '-vs-' + players_names[1] + datetime.datetime.now().strftime(
-                "%d-%b-%Y-%H-%M-%S-%f")
+            f_name = players_names[0] + '-vs-' + players_names[1] + datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f")
 
             if options.setRandomSeed == 90054:
-                import time
                 random_seed = int(str(time.time()).replace('.', ''))
 
             gr = AdvanceGameRunner(players,
@@ -119,7 +119,7 @@ def run(options):
 
             if options.saveGameRecord:
                 # f_name = (file_path + "/replay-" + players_names[0] + '-vs-' + players_names[1] +
-                #           datetime.datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f") + '.replay')
+                #           datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f") + '.replay')
                 if not os.path.exists(file_path):
                     os.makedirs(file_path)
                 if not options.superQuiet:
@@ -138,10 +138,9 @@ def run(options):
                 .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
                         b_win, b_win_rate, tie))
         if options.saveDecisionData:
-            player = players[0]
-            name = type(player).__name__
-            if isinstance(player, RecordingPlayer):
-                decision_file = f"{file_path}/decision_data-{name}-{datetime.datetime.now().strftime('%d-%b-%Y-%H-%M-%S-%f')}.hdf5"
+            if isinstance(player := players[0], RecordingPlayer):
+                name = type(player._base).__name__
+                decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.hdf5"
                 player.sink.to_hdf5(decision_file)
                 if not options.superQuiet:
                     print("Decision data saved to %s" % decision_file)
@@ -151,7 +150,6 @@ def loadParameter():
     """
     Processes the command used to run Azul from the command line.
     """
-    from optparse import OptionParser
     usageStr = """
     USAGE:      python runner.py <options>
     EXAMPLES:   (1) python runner.py
