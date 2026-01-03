@@ -1,4 +1,5 @@
 from argparse import ArgumentParser
+from datetime import datetime
 from pathlib import Path
 
 import h5py
@@ -6,6 +7,7 @@ import keras
 import numpy as np
 import tensorflow as tf
 
+import config
 from players import rl_utils
 
 
@@ -23,7 +25,10 @@ def main(data_filename: str, epochs: int = 1):
     trained_model = train_model(model, X, y, epochs=epochs)
 
     # Save trained model
-    model_path = Path("models") / f"Imitated_{player_type}_epochs={epochs}.keras"
+    units = [layer.units for layer in model.layers[:-1]]
+    units_str = "x".join(str(u) for u in units)
+    ts = datetime.now().strftime(config.TIMESTAMP_FORMAT)
+    model_path = Path("models") / f"Imitated_{player_type}_{units_str}_epochs={epochs}_{ts}.keras"
     trained_model.save(model_path)
 
     print(f"Model trained and saved to {model_path}")
