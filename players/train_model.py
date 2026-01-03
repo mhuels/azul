@@ -1,3 +1,4 @@
+import json
 from argparse import ArgumentParser
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +31,9 @@ def main(data_filename: str, epochs: int = 1):
     ts = datetime.now().strftime(config.TIMESTAMP_FORMAT)
     model_path = Path("models") / f"Imitated_{player_type}_{units_str}_epochs={epochs}_{ts}.keras"
     trained_model.save(model_path)
+    # save training history for later inspection
+    with open(model_path.with_suffix(".json"), 'w') as f:
+        json.dump(trained_model.history.history, f, indent=4)
 
     print(f"Model trained and saved to {model_path}")
 
