@@ -23,9 +23,9 @@
   * grab count (over all players) and round number needed as features
   * game_finished needed as feature
 * after each grab:
-  * reward for each tile going to a pattern line
-  * penalty for each tile going to the floor line
-  * reward for finishing a pattern line (+1)
+  * reward for each tile going to a pattern line -> done
+  * penalty for each tile going to the floor line -> done
+  * reward for finishing a pattern line (+1) -> done
   * reward for working towards a pattern line which will lead to a bonus
     * at round end: expected bonus points for row neighbours (nrow+ncol-1)
     * at game end: row (+2), column (+7) and set boni (+10) [each multiplied with finished/total]

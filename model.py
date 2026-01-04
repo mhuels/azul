@@ -366,25 +366,25 @@ class PlayerState:
         # above, below, to the left and right of the placed tile.
         above = 0
         for j in range(col - 1, -1, -1):
-            val = self.grid_state[row, j]
+            val = int(self.grid_state[row, j])
             above += val
             if val == 0:
                 break
         below = 0
         for j in range(col + 1, self.GRID_SIZE, 1):
-            val = self.grid_state[row, j]
+            val = int(self.grid_state[row, j])
             below += val
             if val == 0:
                 break
         left = 0
         for i in range(row - 1, -1, -1):
-            val = self.grid_state[i, col]
+            val = int(self.grid_state[i, col])
             left += val
             if val == 0:
                 break
         right = 0
         for i in range(row + 1, self.GRID_SIZE, 1):
-            val = self.grid_state[i, col]
+            val = int(self.grid_state[i, col])
             right += val
             if val == 0:
                 break

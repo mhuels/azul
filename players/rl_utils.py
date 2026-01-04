@@ -8,7 +8,7 @@ from utils import MoveType, Tile
 
 def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     """
-    :return: flattened observation vector
+    :return: flattened state vector
     :rtype: ndarray (shape=(N,))
     """
     num_factories = game_state.NUM_FACTORIES[0]
@@ -61,17 +61,31 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
         matrices["round_count"] /= 5.  # roughly [0,1], usually not more than 5 rounds
         matrices["move_count_in_round"] /= (num_factories * game_state.NUM_ON_FACTORY)  # [0,1]
         # max moves in a round (very rare, only possible if each factory has all tiles from different colors)
-    big_matrix = np.concatenate([matrix.flatten() for matrix in matrices.values()])
-    big_labels = np.concatenate([label.flatten() for label in labels.values()])
-    return big_matrix, big_labels
+    s = np.concatenate([matrix.flatten() for matrix in matrices.values()])
+    s_labels = np.concatenate([label.flatten() for label in labels.values()])
+    return s, s_labels
 
 
-def reward_from_GameState(game_state: GameState) -> float:
-    return 0.
-
-
-def reward_from_encoded_state(obs: np.ndarray, labels: np.ndarray) -> float:
-    return 0.
+def reward_for_move(game_state: GameState, move: Move) -> float:
+    reward = 0.
+    move_type, fid, tgrab = move
+    pline_dest = tgrab.pattern_line_dest  # also row index in wall
+    player_state = game_state.players[0]
+    tc = player_state.lines_tile[pline_dest]
+    col = int(player_state.grid_scheme[pline_dest, tc])
+    expected_reward_for_line_completion = float(player_state._score_for_placing_tile(row=pline_dest, col=col))
+    # TODO: account for bonuses for completing rows/columns/sets
+    # TODO: account for other completed tiles in this round
+    # Reward for filling pattern line (first half)
+    ratio_finished = float(tgrab.num_to_pattern_line) / player_state.lines_capacity[pline_dest]
+    reward += 0.5 * ratio_finished * expected_reward_for_line_completion
+    # Final reward for completing a line (other half)
+    if player_state.lines_number[pline_dest] + tgrab.num_to_pattern_line >= player_state.lines_capacity[pline_dest]:
+        reward += 0.5 * expected_reward_for_line_completion
+    reward -= float(tgrab.num_to_floor_line)
+    if not game_state.first_player_taken and move_type == MoveType.TAKE_FROM_CENTRE:
+        reward -= 1.0
+    return reward
 
 
 def encode_legal_mask(moves: list[Move]) -> np.ndarray:
@@ -111,17 +125,17 @@ def decode_action_id(single_id: int,
     return source_idx, color_idx, line_idx
 
 
-def policy(model: keras.Model, obs: np.ndarray, mask: np.ndarray) -> int:
+def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray) -> int:
     """
-    :type obs: np.ndarray (shape=(N,))
+    :type s: np.ndarray (shape=(N,))
     :type mask: np.ndarray (shape=(num_actions,))
     :return: action index
     :rtype: tuple (source_idx, color_idx, line_idx)
     """
     if not mask.any():
         raise ValueError("No legal actions in mask.")
-    obs_tf = tf.convert_to_tensor(obs[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
-    logits_tf = model(obs_tf)[0]
+    s_tf = tf.convert_to_tensor(s[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
+    logits_tf = model(s_tf)[0]
     logits = logits_tf.numpy()
     masked_logits = logits + np.log(mask)  # large negative value to mask out illegal actions
     action_idx = int(np.argmax(masked_logits))
@@ -154,11 +168,11 @@ def encode_action(move: Move) -> int:
 
 
 def initialize_model() -> keras.Model:
-    dummy_state = GameState(num_players=2)
-    dummy_obs, _ = encode_state(dummy_state)
+    dummy_gamestate = GameState(num_players=2)
+    dummy_s, _ = encode_state(dummy_gamestate)
     dummy_mask = encode_legal_mask([])
     model = keras.Sequential([
-        keras.layers.Input(shape=dummy_obs.shape, dtype=tf.float32),
+        keras.layers.Input(shape=dummy_s.shape, dtype=tf.float32),
         keras.layers.Dense(128, activation="relu"),
         keras.layers.Dense(128, activation="relu"),
         keras.layers.Dense(len(dummy_mask), activation=None),  # logits

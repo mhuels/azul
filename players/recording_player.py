@@ -47,7 +47,7 @@ class RecordingPlayer:
         if self.enabled:
             X, X_labels = rl_utils.encode_state(game_state)  # s in DQN-framework
             y = rl_utils.encode_action(move)  # a in DQN-framework
-            R = rl_utils.reward_from_GameState(game_state)
+            R = rl_utils.reward_for_move(game_state=game_state, move=move)
             # TODO: add s' for DQN-framework
             self.sink.add(X=X, y=y, R=R, game_uuid=game_state.game_uuid)
             if X_labels is not None and self.sink.X_labels is None:
