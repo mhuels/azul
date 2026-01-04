@@ -73,6 +73,7 @@ class PlayerState:
         self.id = _id
         self.score = 0
         self.lines_number = [0] * self.GRID_SIZE
+        self.lines_capacity = [i + 1 for i in range(self.GRID_SIZE)]
         self.lines_tile = [-1] * self.GRID_SIZE
 
         self.player_trace = PlayerTrace(_id)
@@ -338,49 +339,7 @@ class PlayerState:
                 # Tile will be placed at position (i,col) in grid
                 self.grid_state[i][col] = 1
 
-                # count the number of tiles in a continguous line
-                # above, below, to the left and right of the placed tile.
-                above = 0
-                for j in range(col - 1, -1, -1):
-                    val = self.grid_state[i][j]
-                    above += val
-                    if val == 0:
-                        break
-                below = 0
-                for j in range(col + 1, self.GRID_SIZE, 1):
-                    val = self.grid_state[i][j]
-                    below += val
-                    if val == 0:
-                        break
-                left = 0
-                for j in range(i - 1, -1, -1):
-                    val = self.grid_state[j][col]
-                    left += val
-                    if val == 0:
-                        break
-                right = 0
-                for j in range(i + 1, self.GRID_SIZE, 1):
-                    val = self.grid_state[j][col]
-                    right += val
-                    if val == 0:
-                        break
-
-                # If the tile sits in a contiguous vertical line of
-                # tiles in the grid, it is worth 1*the number of tiles
-                # in this line (including itself).
-                if above > 0 or below > 0:
-                    score_inc += (1 + above + below)
-
-                # In addition to the vertical score, the tile is worth
-                # an additional H points where H is the length of the
-                # horizontal contiguous line in which it sits.
-                if left > 0 or right > 0:
-                    score_inc += (1 + left + right)
-
-                # If the tile is not next to any already placed tiles
-                # on the grid, it is worth 1 point.
-                if above == 0 and below == 0 and left == 0 and right == 0:
-                    score_inc += 1
+                score_inc += self._score_for_placing_tile(row=i, col=col)
 
         # Score penalties for tiles in floor line
         penalties = 0
@@ -400,6 +359,54 @@ class PlayerState:
         self.player_trace.round_scores[-1] = score_change
 
         return (self.score, used_tiles)
+
+    def _score_for_placing_tile(self, row: int, col: int) -> int:
+        score_inc = 0
+        # count the number of tiles in a continguous line
+        # above, below, to the left and right of the placed tile.
+        above = 0
+        for j in range(col - 1, -1, -1):
+            val = self.grid_state[row, j]
+            above += val
+            if val == 0:
+                break
+        below = 0
+        for j in range(col + 1, self.GRID_SIZE, 1):
+            val = self.grid_state[row, j]
+            below += val
+            if val == 0:
+                break
+        left = 0
+        for i in range(row - 1, -1, -1):
+            val = self.grid_state[i, col]
+            left += val
+            if val == 0:
+                break
+        right = 0
+        for i in range(row + 1, self.GRID_SIZE, 1):
+            val = self.grid_state[i, col]
+            right += val
+            if val == 0:
+                break
+
+        # If the tile sits in a contiguous vertical line of
+        # tiles in the grid, it is worth 1*the number of tiles
+        # in this line (including itself).
+        if above > 0 or below > 0:
+            score_inc += (1 + above + below)
+
+        # In addition to the vertical score, the tile is worth
+        # an additional H points where H is the length of the
+        # horizontal contiguous line in which it sits.
+        if left > 0 or right > 0:
+            score_inc += (1 + left + right)
+
+        # If the tile is not next to any already placed tiles
+        # on the grid, it is worth 1 point.
+        if above == 0 and below == 0 and left == 0 and right == 0:
+            score_inc += 1
+
+        return score_inc
 
     # Complete additional end of game scoring (add bonuses). Return
     # computed bonus, and add to internal score representation.
