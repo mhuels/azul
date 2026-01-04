@@ -66,6 +66,14 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     return big_matrix, big_labels
 
 
+def reward_from_GameState(game_state: GameState) -> float:
+    return 0.
+
+
+def reward_from_encoded_state(obs: np.ndarray, labels: np.ndarray) -> float:
+    return 0.
+
+
 def encode_legal_mask(moves: list[Move]) -> np.ndarray:
     """
     :rtype: ndarray (shape=(num_actions,))
