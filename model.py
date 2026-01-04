@@ -127,6 +127,8 @@ class PlayerState:
         self.number_of = {}
         for tile in Tile:
             self.number_of[tile] = 0
+        self.move_count = 0
+        self.move_count_in_round = 0
 
     # Add given tiles to the player's floor line. After calling this
     # method, 'tiles' will contain tiles that could not be added to
@@ -459,6 +461,9 @@ class GameState:
         self.first_player_taken = False
         self.first_player = random.randrange(num_players)
         self.next_first_player = -1
+        self.round_count = 0
+        self.move_count = 0
+        self.move_count_in_round = 0
 
     def TilesRemaining(self):
         if self.centre_pool.total > 0:
@@ -506,6 +511,10 @@ class GameState:
         self.first_player_taken = False
         self.first_player = self.next_first_player
         self.next_first_player = -1
+        self.round_count += 1
+        self.move_count_in_round = 0
+        for player in self.players:
+            player.move_count_in_round = 0
 
         for plr in self.players:
             plr.player_trace.StartRound()
@@ -519,7 +528,7 @@ class GameState:
             self.bag_used.extend(used)
 
     # Execute move by given player
-    def ExecuteMove(self, player_id, move):
+    def ExecuteMove(self, player_id: int, move: Move):
         plr_state = self.players[player_id]
         plr_state.player_trace.moves[-1].append(move)
 
@@ -569,6 +578,10 @@ class GameState:
                 if num_on_fd > 0:
                     self.centre_pool.AddTiles(num_on_fd, tile)
                     fac.RemoveTiles(num_on_fd, tile)
+        self.move_count += 1
+        self.move_count_in_round += 1
+        self.players[player_id].move_count += 1
+        self.players[player_id].move_count_in_round += 1
 
 
 # Class representing a policy for playing AZUL.

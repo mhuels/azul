@@ -48,12 +48,19 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     matrices["score"] = np.array([player1.score], dtype=np.float32)
     labels["score"] = np.array(["score"], dtype=object)
     # TODO: opponent info
-    # TODO: game info (round, tiles remaining, etc.)
+    matrices["round_count"] = np.array([game_state.round_count], dtype=np.float32)
+    labels["round_count"] = np.array(["round_count"], dtype=object)
+    matrices["move_count_in_round"] = np.array([game_state.move_count_in_round], dtype=np.float32)
+    labels["move_count_in_round"] = np.array(["move_count_in_round"], dtype=object)
+    # TODO: tiles in bag (of each color)
     if normalize:
         matrices["factories"] /= GameState.NUM_ON_FACTORY  # [0,1]
         matrices["center"] /= 5  # roughly [0,1], usually not more than 5 tiles of one color in centre
         matrices["pattern_fill"] /= np.array([i + 1 for i in range(5)], dtype=np.float32)  # [0,1]
         matrices["score"] /= 100.  # roughly [0,1], usually not more than 100 points
+        matrices["round_count"] /= 5.  # roughly [0,1], usually not more than 5 rounds
+        matrices["move_count_in_round"] /= (num_factories * game_state.NUM_ON_FACTORY)  # [0,1]
+        # max moves in a round (very rare, only possible if each factory has all tiles from different colors)
     big_matrix = np.concatenate([matrix.flatten() for matrix in matrices.values()])
     big_labels = np.concatenate([label.flatten() for label in labels.values()])
     return big_matrix, big_labels

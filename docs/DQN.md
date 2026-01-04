@@ -38,7 +38,7 @@
 
 ### Next steps:
 
-* [ ] add essential state features (all except opponent)
+* [X] add essential state features (all except opponent)
 * [ ] implement minimal reward function R(s,a,s')
 * [ ] adjust runner:run() to be usable in training loop
 * [ ] implement DQN (Deep Q Network) training steps
