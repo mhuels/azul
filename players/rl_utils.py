@@ -73,8 +73,9 @@ def reward_for_move(game_state: GameState, move: Move) -> float:
     player_state = game_state.players[0]
     tc = player_state.lines_tile[pline_dest]
     col = int(player_state.grid_scheme[pline_dest, tc])
-    expected_reward_for_line_completion = float(player_state._score_for_placing_tile(row=pline_dest, col=col))
-    # TODO: account for bonuses for completing rows/columns/sets
+    expected_reward_for_line_completion = float(
+        player_state._score_for_placing_tile(row=pline_dest, col=col) +
+        player_state._EndOfGameScoreForPlacingTile(row=pline_dest, col=col))
     # TODO: account for other completed tiles in this round
     # Reward for filling pattern line (first half)
     ratio_finished = float(tgrab.num_to_pattern_line) / player_state.lines_capacity[pline_dest]

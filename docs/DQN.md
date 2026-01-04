@@ -20,26 +20,26 @@
 ### Rewards
 
 * need to be per decision -> working toward final bonuses might need to be incentivized early
-  * grab count (over all players) and round number needed as features
-  * game_finished needed as feature
+  * grab count (over all players) and round number needed as features -> done
+  * **game_finished needed as feature**
 * after each grab:
   * reward for each tile going to a pattern line -> done
   * penalty for each tile going to the floor line -> done
   * reward for finishing a pattern line (+1) -> done
-  * reward for working towards a pattern line which will lead to a bonus
-    * at round end: expected bonus points for row neighbours (nrow+ncol-1)
-    * at game end: row (+2), column (+7) and set boni (+10) [each multiplied with finished/total]
-  * reward for taking the 1st player token (counteract the -1 score a little)
-* after each round:
-  * actual game_state.score difference between before and after the round (includes floor tile penalties)
-  * penalize unfinished lines at round end?
-* after the game:
-  * row, column and set boni (use game_state.score)
+  * reward for working towards a pattern line which will lead to a bonus -> done
+    * at round end: expected bonus points for row neighbours (nrow+ncol-1) -> done
+    * at game end: row (+2), column (+7) and set boni (+10) [each multiplied with finished/total] -> done
+  * ~~reward for taking the 1st player token (counteract the -1 score a little)~~
+* ~~after each round:~~
+  * ~~actual game_state.score difference between before and after the round (includes floor tile penalties)~~
+  * ~~penalize unfinished lines at round end?~~
+* ~~after the game:~~
+  * ~~row, column and set boni (use game_state.score)~~
 
 ### Next steps:
 
 * [X] add essential state features (all except opponent)
-* [ ] implement minimal reward function R(s,a,s')
+* [X] implement minimal reward function R(s,a,s') -> s' not needed
 * [ ] adjust runner:run() to be usable in training loop
 * [ ] implement DQN (Deep Q Network) training steps
   * [ ] play (generate training data with Q)

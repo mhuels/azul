@@ -422,6 +422,19 @@ class PlayerState:
         self.score += bonus
         return bonus
 
+    def _EndOfGameScoreForPlacingTile(self, row: int, col: int) -> int:
+        """Simulate placing a tile at (row,col) in the grid, and compute the
+        bonus that would be achieved at end of game from this placement."""
+        self.grid_state[row, col] = 1  # simulate placement
+        row_completed = self.grid_state[row, :].all()
+        col_completed = self.grid_state[:, col].all()
+        tile_color = self.grid_scheme[row, col]
+        indices = numpy.where(self.grid_scheme == tile_color)
+        set_completed = self.grid_state[indices].all()
+        bonus = (row_completed * self.ROW_BONUS) + (col_completed * self.COL_BONUS) + (set_completed * self.SET_BONUS)
+        self.grid_state[row, col] = 0  # undo placement
+        return bonus
+
 
 # The GameState class encapsulates the state of the game: the game
 # state for each player; the state of the factory displays and
