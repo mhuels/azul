@@ -38,15 +38,22 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
             labels["pattern_color"][line_idx, color_id] = f"line{line_idx}_color{color_id}"
     matrices["pattern_fill"] = np.array(player1.lines_number, dtype=np.float32)
     labels["pattern_fill"] = np.array([f"line{idx}_fill" for idx in range(len(player1.lines_number))], dtype=object)
-    # TODO: wall
-    # TODO: floor line
-    # TODO: score
+    matrices["wall"] = player1.grid_state.astype(np.float32)
+    labels["wall"] = np.zeros((5, 5), dtype=object)
+    for line_idx in range(5):
+        for col_idx in range(5):
+            labels["wall"][line_idx, col_idx] = f"wall_line{line_idx}_col{col_idx}"
+    matrices["floor"] = np.array([player1.floor], dtype=np.float32)
+    labels["floor"] = np.array([f"floor{i}" for i in range(len(player1.floor))], dtype=object)
+    matrices["score"] = np.array([player1.score], dtype=np.float32)
+    labels["score"] = np.array(["score"], dtype=object)
     # TODO: opponent info
     # TODO: game info (round, tiles remaining, etc.)
     if normalize:
         matrices["factories"] /= GameState.NUM_ON_FACTORY  # [0,1]
         matrices["center"] /= 5  # roughly [0,1], usually not more than 5 tiles of one color in centre
         matrices["pattern_fill"] /= np.array([i + 1 for i in range(5)], dtype=np.float32)  # [0,1]
+        matrices["score"] /= 100.  # roughly [0,1], usually not more than 100 points
     big_matrix = np.concatenate([matrix.flatten() for matrix in matrices.values()])
     big_labels = np.concatenate([label.flatten() for label in labels.values()])
     return big_matrix, big_labels
