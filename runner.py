@@ -7,9 +7,10 @@ from optparse import OptionParser
 
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
+from players.dqn_player import DQNPlayer
+from players.imitation_player import ImitationPlayer
 from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer
-from players.imitation_player import ImitationPlayer
 
 
 class HidePrint:
@@ -41,8 +42,9 @@ def run(options):
     players_names = []
     players = [
         # NaivePlayer(0),
-        RecordingPlayer(NaivePlayer(0), enabled=options.saveDecisionData),
+        # RecordingPlayer(NaivePlayer(0), enabled=options.saveDecisionData),
         # ImitationPlayer(0),
+        DQNPlayer(0),
         NaivePlayer(1),
     ]
     random_seed = 90054

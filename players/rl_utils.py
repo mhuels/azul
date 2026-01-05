@@ -136,11 +136,11 @@ def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray) -> int:
     if not mask.any():
         raise ValueError("No legal actions in mask.")
     s_tf = tf.convert_to_tensor(s[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
-    logits_tf = model(s_tf)[0]
-    logits = logits_tf.numpy()
-    masked_logits = logits + np.log(mask)  # large negative value to mask out illegal actions
-    action_idx = int(np.argmax(masked_logits))
-    return action_idx
+    q_tf = model(s_tf)[0]
+    q = q_tf.numpy()
+    q_masked = q + np.log(mask)  # large negative value to mask out illegal actions
+    a = int(np.argmax(q_masked))
+    return a
 
 
 def decode_action(action_idx: int, moves: list[Move]) -> Move:
