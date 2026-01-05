@@ -9,7 +9,7 @@ from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
 from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer
-from players.rl_player import RLPlayer
+from players.imitation_player import ImitationPlayer
 
 
 class HidePrint:
@@ -42,7 +42,7 @@ def run(options):
     players = [
         # NaivePlayer(0),
         RecordingPlayer(NaivePlayer(0), enabled=options.saveDecisionData),
-        # RLPlayer(0),
+        # ImitationPlayer(0),
         NaivePlayer(1),
     ]
     random_seed = 90054
@@ -159,7 +159,10 @@ def loadParameter():
     """
     parser = OptionParser(usageStr)
 
-    parser.add_option('-r', '--red', help='Red team player file (default: naive_player)', default='rl_player')
+    parser.add_option('-r',
+                      '--red',
+                      help='Red team player file (default: imitation_player)',
+                      default='imitation_player')
     parser.add_option('-b', '--blue', help='Blue team player file (default: naive_player)', default='naive_player')
     parser.add_option('--redName', help='Red team name (default: Red NaivePlayer)', default='Red RL Player')
     parser.add_option('--blueName', help='Blue team name (default: Blue NaivePlayer)', default='Blue NaivePlayer')
