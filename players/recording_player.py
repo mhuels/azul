@@ -48,7 +48,7 @@ class Sink:
             f.create_dataset("R", data=np.array(self.R_list, dtype=np.float32))
             s2_dataset = f.create_dataset("s2", data=np.stack(self.s2_list))
             f.create_dataset("done", data=np.array(self.done_list, dtype=bool))
-            f.create_dataset("action_mask", data=np.stack(self.a2_mask_list))
+            f.create_dataset("a2_mask", data=np.stack(self.a2_mask_list))
             if self.s_labels is not None:
                 s_dataset.attrs["labels"] = self.s_labels.astype("S")
                 s2_dataset.attrs["labels"] = self.s_labels.astype("S")

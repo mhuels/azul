@@ -248,7 +248,7 @@ def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False) ->
         players[0].sink.a2_mask_list[:-1] = players[0].sink.a_mask_list[1:].copy()
         # fill in s2 and done for the last move
         players[0].sink.done_list[-1] = True
-        players[0].sink.s2_list[-1] = rl_utils.encode_state(gr.game_state)
+        players[0].sink.s2_list[-1] = rl_utils.encode_state(gr.game_state)[0]
         # last a2_mask can be left as zeros since there are no legal moves after game end
 
         _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]

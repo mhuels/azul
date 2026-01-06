@@ -18,7 +18,9 @@ def main():
     # Initialize model
     model = rl_utils.initialize_model()
 
-    replay_data = runner.run_simple(model=model, num_games=1, verbose=True)
+    replay_sink = runner.run_simple(model=model, num_games=10, verbose=True)
+    replay_sink.to_hdf5("output/replay_sample.h5")
+    return 0
 
     trained_model = train_model(model)
 
