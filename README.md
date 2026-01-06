@@ -9,5 +9,5 @@ python -m runner -q --saveDecisionData --delay 0 -m 4000
 # Train model via imitation
 
 ```bash
-python -m players.train_model decision_data-NaivePlayer-20260103-151655-584937.h5 --epochs=100
+python -m players.train_imitation_model decision_data-NaivePlayer-20260103-151655-584937.h5 --epochs=100
 ```
