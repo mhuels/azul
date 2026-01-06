@@ -5,12 +5,15 @@ import time
 from datetime import datetime
 from optparse import OptionParser
 
+import keras
+
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
+from players import rl_utils
 from players.dqn_player import DQNPlayer
 from players.imitation_player import ImitationPlayer
 from players.naive_player import NaivePlayer
-from players.recording_player import RecordingPlayer
+from players.recording_player import RecordingPlayer, Sink
 
 
 class HidePrint:
@@ -216,6 +219,65 @@ def loadParameter():
     options, otherjunk = parser.parse_args(sys.argv[1:])
     assert len(otherjunk) == 0, "Unrecognized options: " + str(otherjunk)
     return options
+
+
+def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False) -> Sink:
+    players = [
+        RecordingPlayer(DQNPlayer(0, model=model)),
+        NaivePlayer(1),
+    ]
+    games_results = [(0, 0, 0, 0, 0, 0, 0)]
+
+    for i in range(num_games):
+        random_seed = int(str(time.time()).replace('.', ''))
+
+        gr = AdvanceGameRunner(players,
+                               seed=random_seed,
+                               time_limit=1,
+                               warning_limit=3,
+                               displayer=None,
+                               players_namelist=["red", "blue"])
+        # with HidePrint(options.saveLog, file_path, f_name):
+        #     replay = gr.Run()
+        replay = gr.Run()
+
+        # fill in s2 using s of next move (except for the last move)
+        # attention: this includes the action of the opponent as well
+        # one could also simulate just the player's own action to get s2
+        players[0].sink.s2_list[:-1] = players[0].sink.s_list[1:].copy()
+        players[0].sink.a2_mask_list[:-1] = players[0].sink.a_mask_list[1:].copy()
+        # fill in s2 and done for the last move
+        players[0].sink.done_list[-1] = True
+        players[0].sink.s2_list[-1] = rl_utils.encode_state(gr.game_state)
+        # last a2_mask can be left as zeros since there are no legal moves after game end
+
+        _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
+        r_score = replay[0][0]
+        b_score = replay[1][0]
+        r_total = r_total + r_score
+        b_total = b_total + b_score
+        if r_score == b_score:
+            tie = tie + 1
+        elif r_score < b_score:
+            b_win = b_win + 1
+        else:
+            r_win = r_win + 1
+        if verbose:
+            print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
+                i + 1, num_games, gr.players_namelist[0], r_score, gr.players_namelist[1], b_score))
+        games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
+
+    _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
+    r_avg = r_total / num_games
+    b_avg = b_total / num_games
+    r_win_rate = r_win / num_games * 100
+    b_win_rate = b_win / num_games * 100
+    if verbose:
+        print(
+            "Over {} games: \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
+            .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
+                    b_win_rate, tie))
+    return players[0].sink
 
 
 if __name__ == '__main__':

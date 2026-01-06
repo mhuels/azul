@@ -1,5 +1,6 @@
 import json
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -9,12 +10,15 @@ import numpy as np
 import tensorflow as tf
 
 import config
+import runner
 from players import rl_utils
 
 
 def main():
     # Initialize model
     model = rl_utils.initialize_model()
+
+    replay_data = runner.run_simple(model=model, num_games=1, verbose=True)
 
     trained_model = train_model(model)
 

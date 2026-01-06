@@ -9,9 +9,12 @@ from players import rl_utils
 
 class DQNPlayer(AdvancePlayer):
 
-    def __init__(self, _id: int):
+    def __init__(self, _id: int, model: keras.Model | None = None):
         super().__init__(_id)
-        self.model = rl_utils.initialize_model()
+        if model is None:
+            self.model = rl_utils.initialize_model()
+        else:
+            self.model = model
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         s, _ = rl_utils.encode_state(game_state)
