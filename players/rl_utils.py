@@ -137,9 +137,8 @@ def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray) -> int:
         raise ValueError("No legal actions in mask.")
     s_tf = tf.convert_to_tensor(s[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
     q_tf = model(s_tf)[0]
-    q = q_tf.numpy()
-    q_masked = q + np.log(mask)  # large negative value to mask out illegal actions
-    a = int(np.argmax(q_masked))
+    q_masked_tf = tf.where(mask, q_tf, -1e9)
+    a = int(tf.argmax(q_masked_tf))
     return a
 
 
