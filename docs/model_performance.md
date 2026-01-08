@@ -10,3 +10,14 @@
   * actual playing performance didn't get better than with 128x128, but 64x64x64x64 also works
   * total number of weights seems to be important
   * same overfitting behaviour as with two layers
+
+# DQN learning
+
+* playing against NaivePlayer
+* good reward function (immediate rewards after each step)
+* 128x128 units in model
+* dumb brute-force approach: play 4000 games (~100k decisions) -> then train 10/100/1000 epochs on that data
+  * good results already after 10 epochs, better after 100, worse after 1000 due to overfitting
+* next steps:
+  * interactive learning (alternating play/train/play/train ...)
+  * minibatch learning (using full batch right now)
