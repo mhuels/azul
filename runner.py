@@ -6,6 +6,7 @@ from datetime import datetime
 from optparse import OptionParser
 
 import keras
+from tqdm import tqdm
 
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
@@ -221,14 +222,14 @@ def loadParameter():
     return options
 
 
-def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False) -> Sink:
+def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False, show_progress: bool = True) -> Sink:
     players = [
         RecordingPlayer(DQNPlayer(0, model=model)),
         NaivePlayer(1),
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
 
-    for i in range(num_games):
+    for i in tqdm(range(num_games), desc="Running games", disable=not show_progress):
         random_seed = int(str(time.time()).replace('.', ''))
 
         gr = AdvanceGameRunner(players,
@@ -262,9 +263,9 @@ def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False) ->
             b_win = b_win + 1
         else:
             r_win = r_win + 1
-        if verbose:
-            print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
-                i + 1, num_games, gr.players_namelist[0], r_score, gr.players_namelist[1], b_score))
+        # if verbose:
+        #     print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
+        #         i + 1, num_games, gr.players_namelist[0], r_score, gr.players_namelist[1], b_score))
         games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
 
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
