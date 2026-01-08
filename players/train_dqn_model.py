@@ -32,6 +32,7 @@ def main():
 
     train_model_one_step(model_main=model_main,
                          model_target=model_target,
+                         optimizer=keras.optimizers.Adam(learning_rate=1e-3),
                          s=s,
                          a=a,
                          R=R,
@@ -54,16 +55,16 @@ def main():
 
 
 def train_model_one_step(
-    model_main: keras.Model,
-    model_target: keras.Model,
-    s: tf.Tensor,
-    a: tf.Tensor,
-    R: tf.Tensor,
-    s2: tf.Tensor,
-    a2_mask: tf.Tensor,
-    done: tf.Tensor,
-    gamma: float = 0.99,  # necessary?
-    learning_rate: float = 1e-3,
+        model_main: keras.Model,
+        model_target: keras.Model,
+        s: tf.Tensor,
+        a: tf.Tensor,
+        R: tf.Tensor,
+        s2: tf.Tensor,
+        a2_mask: tf.Tensor,
+        done: tf.Tensor,
+        optimizer: keras.optimizers.Optimizer,
+        gamma: float = 0.99,  # necessary?
 ) -> keras.Model:
     with tf.GradientTape() as tape:
         q = model_main(s)  # Q(s,a) for all actions
@@ -77,7 +78,6 @@ def train_model_one_step(
 
         loss = tf.keras.losses.Huber()(y, q_sa)
     grads = tape.gradient(loss, model_main.trainable_variables)
-    optimizer = tf.keras.optimizers.Adam(learning_rate=learning_rate)
     optimizer.apply_gradients(zip(grads, model_main.trainable_variables))
     return model_main
 
