@@ -140,7 +140,7 @@ def run(options):
         b_win_rate = b_win / options.multipleGames * 100
         if not options.superQuiet:
             print(
-                "Over {} games: \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
+                "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
                 .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
                         b_win, b_win_rate, tie))
         if options.saveDecisionData:
@@ -275,7 +275,7 @@ def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False, sh
     b_win_rate = b_win / num_games * 100
     if verbose:
         print(
-            "Over {} games: \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points in average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
+            "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
             .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
                     b_win_rate, tie))
     return players[0].sink
