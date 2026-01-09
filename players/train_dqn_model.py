@@ -90,7 +90,7 @@ def main():
     units = [layer.units for layer in model_main.layers[:-1]]
     units_str = "x".join(str(u) for u in units)
     ts = datetime.now().strftime(config.TIMESTAMP_FORMAT)
-    model_path = Path("models") / f"DQN_{units_str}_{ts}.keras"
+    model_path = Path("models") / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
     model_main.save(model_path)
     print(f"Model trained and saved to {model_path}")
     # save model and training metadata for later analysis
