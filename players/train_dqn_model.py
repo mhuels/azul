@@ -32,16 +32,16 @@ def main():
         a2_mask = tf.convert_to_tensor(f["a2_mask"], dtype=tf.bool)
         done = tf.convert_to_tensor(f["done"], dtype=tf.float32)
 
-    losses = train_model_one_step(model_main=model_main,
-                                  model_target=model_target,
-                                  optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-                                  n_epochs=10,
-                                  s=s,
-                                  a=a,
-                                  R=R,
-                                  s2=s2,
-                                  a2_mask=a2_mask,
-                                  done=done)
+    losses = train_model_n_steps(model_main=model_main,
+                                 model_target=model_target,
+                                 optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+                                 n_epochs=10,
+                                 s=s,
+                                 a=a,
+                                 R=R,
+                                 s2=s2,
+                                 a2_mask=a2_mask,
+                                 done=done)
     np.set_printoptions(precision=3)
     print(f"Losses: {np.array(losses)}")
     print(f"Final loss: {losses[-1]:.3f}")
@@ -61,7 +61,7 @@ def main():
     return 0
 
 
-def train_model_one_step(
+def train_model_n_steps(
     model_main: keras.Model,
     model_target: keras.Model,
     s: tf.Tensor,
