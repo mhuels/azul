@@ -22,6 +22,7 @@ def main():
 
     # parameters
     buffer_size = 1000
+    num_warmup_games = min(100, buffer_size)
     num_games_per_round = 10
     batch_size = 64
     n_epochs_per_round = 10
@@ -31,6 +32,12 @@ def main():
 
     optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
     replay_buffer = RingBuffer(max_size=buffer_size)
+
+    # warm-up replay buffer
+    print("Warming up replay buffer...")
+    sink_warmup_run = runner.run_simple(model=model_main, num_games=num_warmup_games, verbose=False)
+    for element in sink_warmup_run:
+        replay_buffer.add(**element)
 
     # play-train loop
     all_losses: np.ndarray = np.zeros((num_training_rounds, n_epochs_per_round), dtype=np.float32)
@@ -91,6 +98,7 @@ def main():
                 },
                 "training_parameters": {
                     "buffer_size": buffer_size,
+                    "num_warmup_games": num_warmup_games,
                     "num_games_per_round": num_games_per_round,
                     "batch_size": batch_size,
                     "n_epochs_per_round": n_epochs_per_round,
