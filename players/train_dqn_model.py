@@ -1,11 +1,9 @@
 import json
 from argparse import ArgumentParser
 from copy import deepcopy
-from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-import h5py
 import keras
 import numpy as np
 import tensorflow as tf
@@ -29,6 +27,7 @@ def main():
     n_epochs_per_round = 10
     learning_rate = 1e-3
     num_training_rounds = 10
+    update_target_model_every_n_rounds = 5
 
     optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
     replay_buffer = RingBuffer(max_size=buffer_size)
@@ -46,6 +45,8 @@ def main():
                                      n_epochs=n_epochs_per_round,
                                      **batch)
         all_losses[i, :] = losses
+        if (i + 1) % update_target_model_every_n_rounds == 0:
+            model_target.set_weights(model_main.get_weights())
 
     np.set_printoptions(precision=3)
     print(f"Losses: {np.array(all_losses)}")
@@ -91,6 +92,7 @@ def main():
                     "n_epochs_per_round": n_epochs_per_round,
                     "learning_rate": learning_rate,
                     "num_training_rounds": num_training_rounds,
+                    "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                 },
                 "training_history": {
                     "losses": all_losses.tolist(),
