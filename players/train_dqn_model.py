@@ -21,10 +21,12 @@ def main():
     model_target = deepcopy(model_main)
 
     # parameters
-    buffer_size = 1000
-    num_warmup_games = min(100, buffer_size)
+    buffer_size = 10000  # number of decisions
+    num_warmup_games = min(100, int(buffer_size / 25))  # 1 game ~ 25 decisions
+    approx_num_warmup_decisions = num_warmup_games * 25  # approximate
     num_games_per_round = 10
-    batch_size = 64
+    batch_size = 256  # decisions
+    assert batch_size <= approx_num_warmup_decisions, "Batch size must be less than or equal to number of warm-up decisions"
     n_epochs_per_round = 10
     learning_rate = 1e-3
     num_training_rounds = 10
@@ -102,6 +104,7 @@ def main():
                 "training_parameters": {
                     "buffer_size": buffer_size,
                     "num_warmup_games": num_warmup_games,
+                    "approx_num_warmup_decisions": approx_num_warmup_decisions,
                     "num_games_per_round": num_games_per_round,
                     "batch_size": batch_size,
                     "n_epochs_per_round": n_epochs_per_round,
