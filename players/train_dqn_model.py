@@ -34,8 +34,11 @@ def main():
 
     # play-train loop
     all_losses: np.ndarray = np.zeros((num_training_rounds, n_epochs_per_round), dtype=np.float32)
-    for i in range(num_training_rounds):  # number of training rounds
-        sink_curr_run = runner.run_simple(model=model_main, num_games=num_games_per_round, verbose=False)
+    for i in tqdm(range(num_training_rounds), desc="Training rounds"):
+        sink_curr_run = runner.run_simple(model=model_main,
+                                          num_games=num_games_per_round,
+                                          verbose=False,
+                                          show_progress=False)
         for element in sink_curr_run:
             replay_buffer.add(**element)
         batch = replay_buffer.sample_batch(batch_size=batch_size)
@@ -43,6 +46,7 @@ def main():
                                      model_target=model_target,
                                      optimizer=optimizer,
                                      n_epochs=n_epochs_per_round,
+                                     show_progress=False,
                                      **batch)
         all_losses[i, :] = losses
         if (i + 1) % update_target_model_every_n_rounds == 0:
