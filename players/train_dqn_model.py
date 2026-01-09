@@ -14,6 +14,7 @@ from tqdm import tqdm
 import config
 import runner
 from players import rl_utils
+from players.recording_player import RingBuffer
 
 
 def main():
@@ -21,31 +22,23 @@ def main():
     model_main = rl_utils.initialize_model()
     model_target = deepcopy(model_main)
 
-    sink_curr_run = runner.run_simple(model=model_main, num_games=100, verbose=True)
-    # replay_sink.to_hdf5("output/replay_sample.h5")
-
-    with h5py.File("output/replay_sample.h5", "r") as f:
-        s = tf.convert_to_tensor(f["s"], dtype=tf.float32)
-        a = tf.convert_to_tensor(f["a"], dtype=tf.int32)
-        R = tf.convert_to_tensor(f["R"], dtype=tf.float32)
-        s2 = tf.convert_to_tensor(f["s2"], dtype=tf.float32)
-        a2_mask = tf.convert_to_tensor(f["a2_mask"], dtype=tf.bool)
-        done = tf.convert_to_tensor(f["done"], dtype=tf.float32)
-
+    replay_buffer = RingBuffer(max_size=1000)
+    sink_curr_run = runner.run_simple(model=model_main, num_games=10, verbose=True)
+    for element in sink_curr_run:
+        replay_buffer.add(**element)
+    batch = replay_buffer.sample_batch(batch_size=64)
     losses = train_model_n_steps(model_main=model_main,
                                  model_target=model_target,
                                  optimizer=keras.optimizers.Adam(learning_rate=1e-3),
                                  n_epochs=10,
-                                 s=s,
-                                 a=a,
-                                 R=R,
-                                 s2=s2,
-                                 a2_mask=a2_mask,
-                                 done=done)
+                                 **batch)
+
     np.set_printoptions(precision=3)
     print(f"Losses: {np.array(losses)}")
     print(f"Final loss: {losses[-1]:.3f}")
     runner.run_simple(model=model_main, num_games=10, verbose=True)  # test run with new model
+
+    replay_buffer.to_hdf5("output/replay_buffer.h5")
 
     # Save trained model
     units = [layer.units for layer in model_main.layers[:-1]]
@@ -62,18 +55,19 @@ def main():
 
 
 def train_model_n_steps(
-    model_main: keras.Model,
-    model_target: keras.Model,
-    s: tf.Tensor,
-    a: tf.Tensor,
-    R: tf.Tensor,
-    s2: tf.Tensor,
-    a2_mask: tf.Tensor,
-    done: tf.Tensor,
-    optimizer: keras.optimizers.Optimizer,
-    n_epochs: int = 1,
-    gamma: float = 0.99,  # necessary?
-    show_progress: bool = True,
+        model_main: keras.Model,
+        model_target: keras.Model,
+        s: tf.Tensor,
+        a: tf.Tensor,
+        R: tf.Tensor,
+        s2: tf.Tensor,
+        a2_mask: tf.Tensor,
+        done: tf.Tensor,
+        optimizer: keras.optimizers.Optimizer,
+        n_epochs: int = 1,
+        gamma: float = 1.,
+        show_progress: bool = True,
+        **kwargs,  # to ignore extra arguments
 ) -> list[float]:
     losses: list[float] = []
     for _ in tqdm(range(n_epochs), desc="Training DQN model", disable=not show_progress):
