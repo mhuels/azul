@@ -1,5 +1,6 @@
 import h5py
 import numpy as np
+import tensorflow as tf
 
 from advance_model import AdvancePlayer
 from model import GameState, Move
@@ -52,6 +53,18 @@ class Sink:
             if self.s_labels is not None:
                 s_dataset.attrs["labels"] = self.s_labels.astype("S")
                 s2_dataset.attrs["labels"] = self.s_labels.astype("S")
+
+    def to_tensors(self) -> dict[str, tf.Tensor]:
+        return {
+            "game_uuid": tf.convert_to_tensor(self.game_uuid_list),
+            "s": tf.convert_to_tensor(self.s_list),
+            "a": tf.convert_to_tensor(self.a_list),
+            "a_mask": tf.convert_to_tensor(self.a_mask_list),
+            "R": tf.convert_to_tensor(self.R_list),
+            "s2": tf.convert_to_tensor(self.s2_list),
+            "done": tf.convert_to_tensor(self.done_list),
+            "a2_mask": tf.convert_to_tensor(self.a2_mask_list),
+        }
 
 
 class RecordingPlayer:

@@ -21,7 +21,7 @@ def main():
     model_main = rl_utils.initialize_model()
     model_target = deepcopy(model_main)
 
-    # replay_sink = runner.run_simple(model=model, num_games=4000, verbose=True)
+    sink_curr_run = runner.run_simple(model=model_main, num_games=100, verbose=True)
     # replay_sink.to_hdf5("output/replay_sample.h5")
 
     with h5py.File("output/replay_sample.h5", "r") as f:
