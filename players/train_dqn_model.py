@@ -41,7 +41,8 @@ def main():
 
     # play-train loop
     all_losses: np.ndarray = np.zeros((num_training_rounds, n_epochs_per_round), dtype=np.float32)
-    for i in tqdm(range(num_training_rounds), desc="Training rounds"):
+    pbar = tqdm(range(num_training_rounds), desc="Training rounds")
+    for i in pbar:
         sink_curr_run = runner.run_simple(model=model_main,
                                           num_games=num_games_per_round,
                                           verbose=False,
@@ -56,6 +57,8 @@ def main():
                                      show_progress=False,
                                      **batch)
         all_losses[i, :] = losses
+        # Update progress bar with current loss
+        pbar.set_description(f"Training rounds (loss={losses[-1]:.3f})")
         if (i + 1) % update_target_model_every_n_rounds == 0:
             model_target.set_weights(model_main.get_weights())
 
