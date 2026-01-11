@@ -29,6 +29,7 @@ def main():
     assert batch_size <= approx_num_warmup_decisions, "Batch size must be less than or equal to number of warm-up decisions"
     n_epochs_per_round = 10
     learning_rate = 1e-3
+    soft_update_factor = 0.01  # set to 1.0 for hard update
     num_training_rounds = 10
     update_target_model_every_n_rounds = 5
 
@@ -62,6 +63,7 @@ def main():
                                      model_target=model_target,
                                      optimizer=optimizer,
                                      n_epochs=n_epochs_per_round,
+                                     soft_update_factor=soft_update_factor,
                                      show_progress=False,
                                      **batch)
         all_losses[i, :] = losses
@@ -124,6 +126,7 @@ def main():
                     "batch_size": batch_size,
                     "n_epochs_per_round": n_epochs_per_round,
                     "learning_rate": learning_rate,
+                    "soft_update_factor": soft_update_factor,
                     "num_training_rounds": num_training_rounds,
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                 },
@@ -153,6 +156,7 @@ def train_model_n_steps(
         optimizer: keras.optimizers.Optimizer,
         n_epochs: int = 1,
         gamma: float = 1.,
+        soft_update_factor: float = 0.01,  # set to 1.0 for hard update
         show_progress: bool = True,
         **kwargs,  # to ignore extra arguments
 ) -> np.ndarray:
@@ -173,6 +177,8 @@ def train_model_n_steps(
             )
             losses[i] = float(loss)
         grads = tape.gradient(loss, model_main.trainable_variables)
+        # soft update of main model (smaller updates for stability)
+        grads = [g * soft_update_factor if g is not None else None for g in grads]
         optimizer.apply_gradients(zip(grads, model_main.trainable_variables))
     return losses
 

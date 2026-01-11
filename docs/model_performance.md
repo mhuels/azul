@@ -19,5 +19,7 @@
 * dumb brute-force approach: play 4000 games (~100k decisions) -> then train 10/100/1000 epochs on that data
   * good results already after 10 epochs, better after 100, worse after 1000 due to overfitting
 * next steps:
-  * interactive learning (alternating play/train/play/train ...)
-  * minibatch learning (using full batch right now)
+  * [X] interactive learning (alternating play/train/play/train ...)
+  * [X] minibatch learning (using full batch right now)
+  * [X] soft-update (Q = 0.01 Q_new + 0.99 Q)
+  * [ ] epsilon-greedy (exploration/random actions 5% of the time)
