@@ -98,7 +98,7 @@ class RingBuffer:
         self.a2_mask: np.ndarray = np.zeros((max_size, A), dtype=np.bool_)
         self.done: np.ndarray = np.zeros((max_size, ), dtype=np.float32)
         self.size: int = 0
-        self.idx: int = 0
+        self.idx: int = -1  # Start at -1 so first increment brings it to 0
 
     def add(
         self,

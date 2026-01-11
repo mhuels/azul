@@ -207,6 +207,11 @@ def calc_loss(
         training: bool = False,
         **kwargs,  # to ignore extra arguments
 ) -> tf.Tensor:
+    # Check that a2_mask has at least one valid action per sample where needed
+    has_valid_action = tf.reduce_any(a2_mask, axis=1)
+    assert tf.reduce_all(
+        has_valid_action
+        | tf.cast(done, tf.bool)), "Every sample must have at least one valid action in the next state if not done"
     q = model_main(s, training=training)  # Q(s,a) for all actions
     q_sa = tf.gather(q, a, axis=1, batch_dims=1)  # Q(s,a) for taken actions
     # single DQN target
