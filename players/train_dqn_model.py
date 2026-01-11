@@ -1,4 +1,5 @@
 import json
+import time
 from argparse import ArgumentParser
 from copy import deepcopy
 from datetime import datetime
@@ -30,7 +31,7 @@ def main(debug: bool = False) -> int:
     n_epochs_per_round = 10
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
-    num_training_rounds = 20
+    num_training_rounds = 1000
     update_target_model_every_n_rounds = 5
 
     if debug:
@@ -228,4 +229,8 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     args = parser.parse_args()
+
+    start_time = time.time()
     main(debug=args.debug)
+    elapsed_time = time.time() - start_time
+    print(f"\nTotal training time: {elapsed_time:.2f} seconds ({elapsed_time/60:.2f} minutes)")
