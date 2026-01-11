@@ -279,8 +279,8 @@ def run_simple(model: keras.Model,
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
     r_avg = r_total / num_games
     b_avg = b_total / num_games
-    r_win_rate = r_win / num_games * 100
-    b_win_rate = b_win / num_games * 100
+    r_win_rate = r_win / num_games
+    b_win_rate = b_win / num_games
     kpis = {
         "red_avg_score": r_avg,
         "blue_avg_score": b_avg,
@@ -292,7 +292,7 @@ def run_simple(model: keras.Model,
     }
     if verbose:
         print(
-            "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
+            "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}; \nAnd {} games tied."  # noqa
             .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
                     b_win_rate, tie))
     return players[0].sink, kpis

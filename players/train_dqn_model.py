@@ -52,7 +52,7 @@ def main():
                                                          verbose=False,
                                                          show_progress=False)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
-        all_avg_winrates[i] = kpis_curr_run["red_winrate"]
+        all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         for element in sink_curr_run:
             replay_buffer.add(**element)
         batch = replay_buffer.sample_batch(batch_size=batch_size)
@@ -90,7 +90,7 @@ def main():
         ))
     print(f"Validation loss: {validation_loss}")
     print(f"Validation average score: {kpis_validation_run['red_avg_score']}")
-    print(f"Validation average winrate: {kpis_validation_run['red_winrate']}")
+    print(f"Validation average winrate: {kpis_validation_run['red_win_rate']}")
 
     # Save replay buffer
     replay_buffer_path = Path("output/replay_buffer.h5")
