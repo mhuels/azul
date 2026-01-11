@@ -222,7 +222,15 @@ def loadParameter():
     return options
 
 
-def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False, show_progress: bool = True) -> Sink:
+def run_simple(model: keras.Model,
+               num_games: int = 1,
+               verbose: bool = False,
+               show_progress: bool = True) -> tuple[Sink, dict]:
+    """
+    :return: the Sink object containing recorded data from the DQN player,
+             and a dict of KPIs from the games played
+    :rtype: tuple[Sink, dict]
+    """
     players = [
         RecordingPlayer(DQNPlayer(0, model=model)),
         NaivePlayer(1),
@@ -273,12 +281,21 @@ def run_simple(model: keras.Model, num_games: int = 1, verbose: bool = False, sh
     b_avg = b_total / num_games
     r_win_rate = r_win / num_games * 100
     b_win_rate = b_win / num_games * 100
+    kpis = {
+        "red_avg_score": r_avg,
+        "blue_avg_score": b_avg,
+        "red_win_count": r_win,
+        "blue_win_count": b_win,
+        "red_win_rate": r_win_rate,
+        "blue_win_rate": b_win_rate,
+        "tie_count": tie,
+    }
     if verbose:
         print(
             "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
             .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
                     b_win_rate, tie))
-    return players[0].sink
+    return players[0].sink, kpis
 
 
 if __name__ == '__main__':

@@ -25,7 +25,7 @@ def main():
     num_warmup_games = min(100, int(buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
     num_games_per_round = 10
-    batch_size = 256  # decisions
+    batch_size = 1000  # decisions
     assert batch_size <= approx_num_warmup_decisions, "Batch size must be less than or equal to number of warm-up decisions"
     n_epochs_per_round = 10
     learning_rate = 1e-3
@@ -37,18 +37,22 @@ def main():
 
     # warm-up replay buffer
     print("Warming up replay buffer...")
-    sink_warmup_run = runner.run_simple(model=model_main, num_games=num_warmup_games, verbose=False)
+    sink_warmup_run, _ = runner.run_simple(model=model_main, num_games=num_warmup_games, verbose=False)
     for element in sink_warmup_run:
         replay_buffer.add(**element)
 
     # play-train loop
     all_losses: np.ndarray = np.zeros((num_training_rounds, n_epochs_per_round), dtype=np.float32)
+    all_avg_scores: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
+    all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
     for i in pbar:
-        sink_curr_run = runner.run_simple(model=model_main,
-                                          num_games=num_games_per_round,
-                                          verbose=False,
-                                          show_progress=False)
+        sink_curr_run, kpis_curr_run = runner.run_simple(model=model_main,
+                                                         num_games=num_games_per_round,
+                                                         verbose=False,
+                                                         show_progress=False)
+        all_avg_scores[i] = kpis_curr_run["red_avg_score"]
+        all_avg_winrates[i] = kpis_curr_run["red_winrate"]
         for element in sink_curr_run:
             replay_buffer.add(**element)
         batch = replay_buffer.sample_batch(batch_size=batch_size)
@@ -65,10 +69,15 @@ def main():
             model_target.set_weights(model_main.get_weights())
 
     np.set_printoptions(precision=3)
-    print(f"Losses: {np.array(all_losses)}")
+    # print(f"Losses: {all_losses}")
     print(f"Final loss per round: {all_losses[:, -1]}")
+    print(f"Average scores per round: {all_avg_scores}")
+    print(f"Average winrates per round: {all_avg_winrates}")
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
-    sink_validation_run = runner.run_simple(model=model_main, num_games=10, verbose=True)  # test run with new model
+    print(f"Average score (last round): {all_avg_scores[-1]:.3f}")
+    print(f"Average winrate (last round): {all_avg_winrates[-1]:.3f}")
+    sink_validation_run, kpis_validation_run = runner.run_simple(model=model_main, num_games=10,
+                                                                 verbose=True)  # test run with new model
     validation_buffer = RingBuffer(max_size=1000)
     for element in sink_validation_run:
         validation_buffer.add(**element)
@@ -80,6 +89,8 @@ def main():
             training=False,
         ))
     print(f"Validation loss: {validation_loss}")
+    print(f"Validation average score: {kpis_validation_run['red_avg_score']}")
+    print(f"Validation average winrate: {kpis_validation_run['red_winrate']}")
 
     # Save replay buffer
     replay_buffer_path = Path("output/replay_buffer.h5")
