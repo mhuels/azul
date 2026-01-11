@@ -225,7 +225,8 @@ def loadParameter():
 def run_simple(model: keras.Model,
                num_games: int = 1,
                verbose: bool = False,
-               show_progress: bool = True) -> tuple[Sink, dict]:
+               show_progress: bool = True,
+               progress_desc: str = "Running games") -> tuple[Sink, dict]:
     """
     :return: the Sink object containing recorded data from the DQN player,
              and a dict of KPIs from the games played
@@ -237,7 +238,7 @@ def run_simple(model: keras.Model,
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
 
-    for i in tqdm(range(num_games), desc="Running games", disable=not show_progress):
+    for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
         random_seed = int(str(time.time()).replace('.', ''))
 
         gr = AdvanceGameRunner(players,

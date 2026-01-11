@@ -36,8 +36,10 @@ def main():
     replay_buffer = RingBuffer(max_size=buffer_size)
 
     # warm-up replay buffer
-    print("Warming up replay buffer...")
-    sink_warmup_run, _ = runner.run_simple(model=model_main, num_games=num_warmup_games, verbose=False)
+    sink_warmup_run, _ = runner.run_simple(model=model_main,
+                                           num_games=num_warmup_games,
+                                           verbose=False,
+                                           progress_desc="Warm-up games")
     for element in sink_warmup_run:
         replay_buffer.add(**element)
 
@@ -63,8 +65,10 @@ def main():
                                      show_progress=False,
                                      **batch)
         all_losses[i, :] = losses
-        # Update progress bar with current loss
-        pbar.set_description(f"Training rounds (loss={losses[-1]:.3f})")
+        # Update progress bar with current stats
+        pbar.set_description(
+            f"Training rounds (score={all_avg_scores[i]:.1f}, winrate={all_avg_winrates[i]:.2f}, loss={losses[-1]:.3f})"
+        )
         if (i + 1) % update_target_model_every_n_rounds == 0:
             model_target.set_weights(model_main.get_weights())
 
@@ -74,10 +78,10 @@ def main():
     print(f"Average scores per round: {all_avg_scores}")
     print(f"Average winrates per round: {all_avg_winrates}")
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
-    print(f"Average score (last round): {all_avg_scores[-1]:.3f}")
-    print(f"Average winrate (last round): {all_avg_winrates[-1]:.3f}")
+    print(f"Average score (last round): {all_avg_scores[-1]:.1f}")
+    print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
     sink_validation_run, kpis_validation_run = runner.run_simple(model=model_main, num_games=10,
-                                                                 verbose=True)  # test run with new model
+                                                                 verbose=False)  # test run with new model
     validation_buffer = RingBuffer(max_size=1000)
     for element in sink_validation_run:
         validation_buffer.add(**element)
@@ -125,8 +129,11 @@ def main():
                 },
                 "training_history": {
                     "losses": all_losses.tolist(),
+                    "avg_scores": all_avg_scores.tolist(),
+                    "avg_winrates": all_avg_winrates.tolist(),
                     "validation_loss": validation_loss,
-                    # TODO: add test score
+                    "validation_avg_score": kpis_validation_run['red_avg_score'],
+                    "validation_avg_winrate": kpis_validation_run['red_win_rate'],
                 },
             },
             f,
