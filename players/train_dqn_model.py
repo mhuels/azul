@@ -15,7 +15,7 @@ from players import rl_utils
 from players.recording_player import RingBuffer
 
 
-def main():
+def main(debug: bool = False) -> int:
     # Initialize model
     model_main = rl_utils.initialize_model()
     model_target = deepcopy(model_main)
@@ -28,10 +28,21 @@ def main():
     batch_size = 1000  # decisions
     assert batch_size <= approx_num_warmup_decisions, "Batch size must be less than or equal to number of warm-up decisions"
     n_epochs_per_round = 10
-    learning_rate = 1e-3
+    learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
-    num_training_rounds = 10
+    num_training_rounds = 20
     update_target_model_every_n_rounds = 5
+
+    if debug:
+        print("Debug mode enabled: reducing training parameters for quick run")
+        buffer_size = 2000
+        num_warmup_games = 10
+        approx_num_warmup_decisions = num_warmup_games * 25
+        num_games_per_round = 2
+        batch_size = 200
+        n_epochs_per_round = 2
+        num_training_rounds = 5
+        update_target_model_every_n_rounds = 2
 
     optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
     replay_buffer = RingBuffer(max_size=buffer_size)
@@ -210,5 +221,6 @@ def calc_loss(
 
 if __name__ == "__main__":
     parser = ArgumentParser()
+    parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     args = parser.parse_args()
-    main()
+    main(debug=args.debug)

@@ -20,7 +20,9 @@
             "type": "debugpy",
             "request": "launch",
             "module": "players.train_dqn_model",
-            "args": []
+            "args": [
+                "--debug"
+            ]
         }
     ]
 }
