@@ -1,6 +1,7 @@
 func-timeout
 h5py
 keras
+matplotlib
 numpy
 pytest
 tensorflow
