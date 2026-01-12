@@ -2,8 +2,8 @@ import os
 import pickle
 import secrets
 import sys
+import tempfile
 import time
-from copy import deepcopy
 from datetime import datetime
 from multiprocessing import Pool
 from optparse import OptionParser
@@ -307,7 +307,11 @@ def run_simple(model: keras.Model,
 
 def _wrapper_run_simple(args):
     """Needed to wrap run_simple for multiprocessing."""
-    model, num_games, seeds = args
+    model_path, num_games, seeds = args
+
+    # Load model from disk in worker process
+    model = keras.models.load_model(model_path)
+
     return run_simple(
         model=model,
         num_games=num_games,
@@ -339,6 +343,9 @@ def run_simple_parallel(model: keras.Model,
     if num_processes is None:
         num_processes = os.cpu_count()
 
+    if seeds is None:
+        seeds = [secrets.randbits(64) for _ in range(num_games)]
+
     # For small numbers of games, just run sequentially
     if num_processes <= 1 or num_games < num_processes:
         return run_simple(model=model,
@@ -348,34 +355,36 @@ def run_simple_parallel(model: keras.Model,
                           show_progress=show_progress,
                           progress_desc=progress_desc)
 
-    if seeds is None:
-        seeds = [secrets.randbits(64) for _ in range(num_games)]
-
-    # # Serialize model to bytes buffer
-    # model_buffer = io.BytesIO()
-    # model.save(model_buffer, save_format='keras')
-    # model_bytes = model_buffer.getvalue()
+    # Save model to temporary file
+    with tempfile.NamedTemporaryFile(suffix='.keras', delete=False) as tmp:
+        model.save(tmp.name)
+        model_path = tmp.name
 
     # Distribute games across workers
     games_per_worker = num_games // num_processes
     remaining_games = num_games % num_processes
 
-    # Create worker arguments: (model_bytes, num_games, seed_offset, show_progress)
-    worker_args: list[tuple] = []
-    remaining_seeds: list[int] = seeds.copy()
+    try:
+        # Create worker arguments: (model_bytes, num_games, seed_offset, show_progress)
+        worker_args: list[tuple] = []
+        remaining_seeds: list[int] = seeds.copy()
 
-    for i in range(num_processes):
-        # Distribute remaining games to first workers
-        num_worker_games = games_per_worker + (1 if i < remaining_games else 0)
-        if num_worker_games > 0:
-            worker_args.append((deepcopy(model), num_worker_games, remaining_seeds[:num_worker_games]))
-            remaining_seeds = remaining_seeds[num_worker_games:]
-    # Run workers in parallel
-    if show_progress:
-        print(f"{progress_desc}: Running {num_games} games on {len(worker_args)} workers...")
+        for i in range(num_processes):
+            # Distribute remaining games to first workers
+            num_worker_games = games_per_worker + (1 if i < remaining_games else 0)
+            if num_worker_games > 0:
+                worker_args.append((model_path, num_worker_games, remaining_seeds[:num_worker_games]))
+                remaining_seeds = remaining_seeds[num_worker_games:]
+        # Run workers in parallel
+        if show_progress:
+            print(f"{progress_desc}: Running {num_games} games on {len(worker_args)} workers...")
 
-    with Pool(processes=len(worker_args)) as pool:
-        results = pool.map(_wrapper_run_simple, worker_args)
+        with Pool(processes=len(worker_args)) as pool:
+            results = pool.map(_wrapper_run_simple, worker_args)
+    finally:
+        # Clean up temporary model file
+        if os.path.exists(model_path):
+            os.unlink(model_path)
 
     # Merge all sinks and KPIs
     merged_sink = Sink()
@@ -423,7 +432,7 @@ def run_simple_parallel(model: keras.Model,
                     merged_kpis["blue_avg_score"], merged_kpis["blue_win_count"], merged_kpis["blue_win_rate"],
                     merged_kpis["tie_count"]))
 
-    return merged_sink, kpis
+    return merged_sink, merged_kpis
 
 
 if __name__ == '__main__':
