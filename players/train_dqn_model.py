@@ -17,6 +17,7 @@ from players.recording_player import RingBuffer
 
 
 def main(debug: bool = False) -> int:
+    start_time = time.time()
     # Initialize model
     model_main = rl_utils.initialize_model()
     model_target = deepcopy(model_main)
@@ -122,6 +123,8 @@ def main(debug: bool = False) -> int:
     model_path = Path("models") / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
     model_main.save(model_path)
     print(f"Model trained and saved to {model_path}")
+    elapsed_time = time.time() - start_time
+    print(f"\nTotal training time: {elapsed_time:.2f} seconds ({elapsed_time/60:.2f} minutes)")
     # save model and training metadata for later analysis
     with open(model_path.with_suffix(".json"), 'w') as f:
         json.dump(
@@ -143,12 +146,14 @@ def main(debug: bool = False) -> int:
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                 },
                 "training_history": {
-                    "losses": all_losses.tolist(),
-                    "avg_scores": all_avg_scores.tolist(),
-                    "avg_winrates": all_avg_winrates.tolist(),
+                    "total_training_time_seconds": elapsed_time,
                     "validation_loss": validation_loss,
                     "validation_avg_score": kpis_validation_run['red_avg_score'],
                     "validation_avg_winrate": kpis_validation_run['red_win_rate'],
+                    "final_loss_per_round": all_losses[:, -1].tolist(),
+                    "losses": all_losses.tolist(),
+                    "avg_scores": all_avg_scores.tolist(),
+                    "avg_winrates": all_avg_winrates.tolist(),
                 },
             },
             f,
@@ -230,7 +235,4 @@ if __name__ == "__main__":
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     args = parser.parse_args()
 
-    start_time = time.time()
     main(debug=args.debug)
-    elapsed_time = time.time() - start_time
-    print(f"\nTotal training time: {elapsed_time:.2f} seconds ({elapsed_time/60:.2f} minutes)")
