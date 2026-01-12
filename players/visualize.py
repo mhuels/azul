@@ -123,7 +123,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     summary_text = (f"Training Summary\n"
                     f"{'='*30}\n"
                     f"Total Rounds: {num_rounds}\n"
-                    f"Total Time [s]: {training_history.get('total_training_time_seconds', np.nan):.2f}\n"
+                    f"Total Time [s]: {training_history.get('time_spent', {}).get('total', np.nan):.2f}\n"
                     f"\n"
                     f"Final Metrics:\n"
                     f"  Validation Loss: {training_history.get('validation_loss', 0):.4f}\n"
