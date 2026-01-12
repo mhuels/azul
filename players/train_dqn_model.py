@@ -14,6 +14,7 @@ import config
 import runner
 from players import rl_utils
 from players.recording_player import RingBuffer
+from players.train_utils import measure_time
 
 
 def main(debug: bool = False) -> int:
@@ -49,11 +50,14 @@ def main(debug: bool = False) -> int:
     optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
     replay_buffer = RingBuffer(max_size=buffer_size)
 
+    times: dict[str, float] = {}
+
     # warm-up replay buffer
-    sink_warmup_run, _ = runner.run_simple(model=model_main,
-                                           num_games=num_warmup_games,
-                                           verbose=False,
-                                           progress_desc="Warm-up games")
+    with measure_time(times, "warm-up-play"):
+        sink_warmup_run, _ = runner.run_simple(model=model_main,
+                                               num_games=num_warmup_games,
+                                               verbose=False,
+                                               progress_desc="Warm-up games")
     for element in sink_warmup_run:
         replay_buffer.add(**element)
 
@@ -63,22 +67,24 @@ def main(debug: bool = False) -> int:
     all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
     for i in pbar:
-        sink_curr_run, kpis_curr_run = runner.run_simple(model=model_main,
-                                                         num_games=num_games_per_round,
-                                                         verbose=False,
-                                                         show_progress=False)
+        with measure_time(times, "play"):
+            sink_curr_run, kpis_curr_run = runner.run_simple(model=model_main,
+                                                             num_games=num_games_per_round,
+                                                             verbose=False,
+                                                             show_progress=False)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         for element in sink_curr_run:
             replay_buffer.add(**element)
         batch = replay_buffer.sample_batch(batch_size=batch_size)
-        losses = train_model_n_steps(model_main=model_main,
-                                     model_target=model_target,
-                                     optimizer=optimizer,
-                                     n_epochs=n_epochs_per_round,
-                                     soft_update_factor=soft_update_factor,
-                                     show_progress=False,
-                                     **batch)
+        with measure_time(times, "train"):
+            losses = train_model_n_steps(model_main=model_main,
+                                         model_target=model_target,
+                                         optimizer=optimizer,
+                                         n_epochs=n_epochs_per_round,
+                                         soft_update_factor=soft_update_factor,
+                                         show_progress=False,
+                                         **batch)
         all_losses[i, :] = losses
         # Update progress bar with current stats
         pbar.set_description(
@@ -95,8 +101,9 @@ def main(debug: bool = False) -> int:
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
     print(f"Average score (last round): {all_avg_scores[-1]:.1f}")
     print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
-    sink_validation_run, kpis_validation_run = runner.run_simple(model=model_main, num_games=10,
-                                                                 verbose=False)  # test run with new model
+    with measure_time(times, "validation-play"):
+        sink_validation_run, kpis_validation_run = runner.run_simple(model=model_main, num_games=10,
+                                                                     verbose=False)  # test run with new model
     validation_buffer = RingBuffer(max_size=1000)
     for element in sink_validation_run:
         validation_buffer.add(**element)
@@ -123,8 +130,10 @@ def main(debug: bool = False) -> int:
     model_path = Path("models") / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
     model_main.save(model_path)
     print(f"Model trained and saved to {model_path}")
-    elapsed_time = time.time() - start_time
-    print(f"\nTotal training time: {elapsed_time:.2f} seconds ({elapsed_time/60:.2f} minutes)")
+    times["total"] = time.time() - start_time
+    print("Time spent:")
+    for phase, elapsed in times.items():
+        print(f"  {phase}: {elapsed:.1f}s")
     # save model and training metadata for later analysis
     with open(model_path.with_suffix(".json"), 'w') as f:
         json.dump(
@@ -146,7 +155,7 @@ def main(debug: bool = False) -> int:
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                 },
                 "training_history": {
-                    "total_training_time_seconds": elapsed_time,
+                    "time_spent": times,
                     "validation_loss": validation_loss,
                     "validation_avg_score": kpis_validation_run['red_avg_score'],
                     "validation_avg_winrate": kpis_validation_run['red_win_rate'],
