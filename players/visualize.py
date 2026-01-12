@@ -21,11 +21,17 @@ def visualize_training_run(json_path: Path) -> None:
 
     # Extract metrics
     avg_scores = training_history.get('avg_scores', [])
-    final_loss_per_round = training_history.get('final_loss_per_round', [])
     avg_winrates = training_history.get('avg_winrates', [])
 
+    # Handle final_loss_per_round - if missing, extract from losses array
+    final_loss_per_round = training_history.get('final_loss_per_round', [])
+    if not final_loss_per_round and 'losses' in training_history:
+        # Extract the last loss value from each training round
+        losses = training_history['losses']
+        final_loss_per_round = [round_losses[-1] if round_losses else 0 for round_losses in losses]
+
     # Get the number of training rounds
-    num_rounds = len(avg_scores)
+    num_rounds = max(len(avg_scores), len(final_loss_per_round), len(avg_winrates))
     training_rounds = np.arange(1, num_rounds + 1)
 
     # Create a figure with subplots in a grid
@@ -66,7 +72,7 @@ def visualize_training_run(json_path: Path) -> None:
     summary_text = (f"Training Summary\n"
                     f"{'='*30}\n"
                     f"Total Rounds: {num_rounds}\n"
-                    f"Total Time: {training_history.get('total_training_time_seconds', 0):.2f}s\n"
+                    f"Total Time [s]: {training_history.get('total_training_time_seconds', np.nan):.2f}\n"
                     f"\n"
                     f"Final Metrics:\n"
                     f"  Validation Loss: {training_history.get('validation_loss', 0):.4f}\n"
@@ -75,7 +81,7 @@ def visualize_training_run(json_path: Path) -> None:
                     f"\n"
                     f"Training Parameters:\n"
                     f"  Batch Size: {training_params.get('batch_size', 'N/A')}\n"
-                    f"  Learning Rate: {training_params.get('learning_rate', 'N/A')}\n"
+                    f"  Learning Rate: {training_params.get('learning_rate', 'N/A'):.1e}\n"
                     f"  Buffer Size: {training_params.get('buffer_size', 'N/A')}\n"
                     f"  Games/Round: {training_params.get('num_games_per_round', 'N/A')}\n")
 
