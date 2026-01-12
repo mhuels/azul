@@ -17,9 +17,25 @@
 * good reward function (immediate rewards after each step)
 * 128x128 units in model
 * dumb brute-force approach: play 4000 games (~100k decisions) -> then train 10/100/1000 epochs on that data
+
   * good results already after 10 epochs, better after 100, worse after 1000 due to overfitting
 * next steps:
+
   * [X] interactive learning (alternating play/train/play/train ...)
   * [X] minibatch learning (using full batch right now)
   * [X] soft-update (Q = 0.01 Q_new + 0.99 Q)
-  * [ ] epsilon-greedy (exploration/random actions 5% of the time)
+
+## interactive training
+
+* up to 1000 training rounds, 10 games + 10 training epochs per round
+* gets to a score of 34 points on average and a winrate of 0.6
+* agent has learned to fill the first and second row consistently, but always in the same pattern
+* training now takes a while (20 minutes) -> might need to optimize code soon
+* next steps/ideas:
+
+  * [ ] implement a visualization script to track the learning curve (x=training rounds, y=avg score) -> to check if weights have converged and enables hyperparameter optimization
+  * [ ] epsilon-greedy learning (exploration/random actions 5% of the time) -> see if the scores get better
+  * [ ] try to reduce the state space by exploiting the (color) symmetry
+  * [ ] simplify reward function (just the real, no artificial scores) -> see if this leads to higher scores
+  * [ ] include opponent information in state embedding (learn to anticipate opponent moves) -> should lead to higher scores and higher winrates
+  * [ ] parallelize play steps (on CPU), model training on GPU

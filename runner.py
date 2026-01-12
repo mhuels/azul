@@ -48,7 +48,7 @@ def run(options):
         # NaivePlayer(0),
         # RecordingPlayer(NaivePlayer(0), enabled=options.saveDecisionData),
         # ImitationPlayer(0),
-        DQNPlayer(0),
+        DQNPlayer(0, model=keras.models.load_model("models/milestones/DQN_128x128_nrounds=1000_20260111-215139.keras")),
         NaivePlayer(1),
     ]
     random_seed = 90054
