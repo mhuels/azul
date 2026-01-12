@@ -1,8 +1,11 @@
 import os
 import pickle
+import secrets
 import sys
 import time
+from copy import deepcopy
 from datetime import datetime
+from multiprocessing import Pool
 from optparse import OptionParser
 
 import keras
@@ -224,6 +227,7 @@ def loadParameter():
 
 def run_simple(model: keras.Model,
                num_games: int = 1,
+               seeds: list[int] | None = None,
                verbose: bool = False,
                show_progress: bool = True,
                progress_desc: str = "Running games") -> tuple[Sink, dict]:
@@ -237,12 +241,12 @@ def run_simple(model: keras.Model,
         NaivePlayer(1),
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
+    if seeds is None:
+        seeds = [secrets.randbits(64) for _ in range(num_games)]
 
     for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
-        random_seed = int(str(time.time()).replace('.', ''))
-
         gr = AdvanceGameRunner(players,
-                               seed=random_seed,
+                               seed=seeds[i],
                                time_limit=1,
                                warning_limit=3,
                                displayer=None,
@@ -283,6 +287,8 @@ def run_simple(model: keras.Model,
     r_win_rate = r_win / num_games
     b_win_rate = b_win / num_games
     kpis = {
+        "red_total_score": r_total,
+        "blue_total_score": b_total,
         "red_avg_score": r_avg,
         "blue_avg_score": b_avg,
         "red_win_count": r_win,
@@ -297,6 +303,127 @@ def run_simple(model: keras.Model,
             .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
                     b_win_rate, tie))
     return players[0].sink, kpis
+
+
+def _wrapper_run_simple(args):
+    """Needed to wrap run_simple for multiprocessing."""
+    model, num_games, seeds = args
+    return run_simple(
+        model=model,
+        num_games=num_games,
+        seeds=seeds,
+        verbose=False,
+        show_progress=False,
+    )
+
+
+def run_simple_parallel(model: keras.Model,
+                        num_games: int = 1,
+                        seeds: list[int] | None = None,
+                        verbose: bool = False,
+                        show_progress: bool = True,
+                        progress_desc: str = "Running games",
+                        num_processes: int | None = None) -> tuple[Sink, dict]:
+    """
+    Parallel version of run_simple that distributes games across multiple CPU cores.
+    
+    :param model: The Keras model to use for the DQN player
+    :param num_games: Total number of games to run
+    :param verbose: Whether to print summary statistics
+    :param show_progress: Whether to show progress bars
+    :param progress_desc: Description for the progress bar
+    :param num_processes: Number of worker processes (None = CPU count)
+    :return: Merged Sink object and aggregated KPIs
+    :rtype: tuple[Sink, dict]
+    """
+    if num_processes is None:
+        num_processes = os.cpu_count()
+
+    # For small numbers of games, just run sequentially
+    if num_processes <= 1 or num_games < num_processes:
+        return run_simple(model=model,
+                          num_games=num_games,
+                          seeds=seeds,
+                          verbose=verbose,
+                          show_progress=show_progress,
+                          progress_desc=progress_desc)
+
+    if seeds is None:
+        seeds = [secrets.randbits(64) for _ in range(num_games)]
+
+    # # Serialize model to bytes buffer
+    # model_buffer = io.BytesIO()
+    # model.save(model_buffer, save_format='keras')
+    # model_bytes = model_buffer.getvalue()
+
+    # Distribute games across workers
+    games_per_worker = num_games // num_processes
+    remaining_games = num_games % num_processes
+
+    # Create worker arguments: (model_bytes, num_games, seed_offset, show_progress)
+    worker_args: list[tuple] = []
+    remaining_seeds: list[int] = seeds.copy()
+
+    for i in range(num_processes):
+        # Distribute remaining games to first workers
+        num_worker_games = games_per_worker + (1 if i < remaining_games else 0)
+        if num_worker_games > 0:
+            worker_args.append((deepcopy(model), num_worker_games, remaining_seeds[:num_worker_games]))
+            remaining_seeds = remaining_seeds[num_worker_games:]
+    # Run workers in parallel
+    if show_progress:
+        print(f"{progress_desc}: Running {num_games} games on {len(worker_args)} workers...")
+
+    with Pool(processes=len(worker_args)) as pool:
+        results = pool.map(_wrapper_run_simple, worker_args)
+
+    # Merge all sinks and KPIs
+    merged_sink = Sink()
+    merged_kpis = {
+        "red_total_score": 0,
+        "blue_total_score": 0,
+        "red_avg_score": 0,
+        "blue_avg_score": 0,
+        "red_win_count": 0,
+        "blue_win_count": 0,
+        "red_win_rate": 0,
+        "blue_win_rate": 0,
+        "tie_count": 0,
+    }
+
+    for sink, kpis in results:
+        # Merge sink data
+        merged_sink.game_uuid_list.extend(sink.game_uuid_list)
+        merged_sink.s_list.extend(sink.s_list)
+        merged_sink.a_list.extend(sink.a_list)
+        merged_sink.a_mask_list.extend(sink.a_mask_list)
+        merged_sink.R_list.extend(sink.R_list)
+        merged_sink.s2_list.extend(sink.s2_list)
+        merged_sink.a2_mask_list.extend(sink.a2_mask_list)
+        merged_sink.done_list.extend(sink.done_list)
+
+        # Aggregate KPIs (need to convert averages back to totals)
+        num_worker_games = kpis["red_win_count"] + kpis["blue_win_count"] + kpis["tie_count"]
+        merged_kpis["red_total_score"] += kpis["red_total_score"]
+        merged_kpis["blue_total_score"] += kpis["blue_total_score"]
+        merged_kpis["red_win_count"] += kpis["red_win_count"]
+        merged_kpis["blue_win_count"] += kpis["blue_win_count"]
+        merged_kpis["tie_count"] += kpis["tie_count"]
+
+    # Calculate final KPIs
+    merged_kpis["red_avg_score"] = merged_kpis["red_total_score"] / num_games
+    merged_kpis["blue_avg_score"] = merged_kpis["blue_total_score"] / num_games
+    merged_kpis["red_win_rate"] = merged_kpis["red_win_count"] / num_games
+    merged_kpis["blue_win_rate"] = merged_kpis["blue_win_count"] / num_games
+
+    if verbose:
+        print(
+            "Over {} games: \nPlayer red earned {:+.2f} points on average and won {} games, winning rate {:.2f}; \nPlayer blue earned {:+.2f} points on average and won {} games, winning rate {:.2f}; \nAnd {} games tied."  # noqa
+            .format(num_games, merged_kpis["red_avg_score"], merged_kpis["red_win_count"], merged_kpis["red_win_rate"],
+                    merged_kpis["blue_avg_score"], merged_kpis["blue_win_count"], merged_kpis["blue_win_rate"],
+                    merged_kpis["tie_count"]))
+
+    return merged_sink, kpis
 
 
 if __name__ == '__main__':
