@@ -13,11 +13,12 @@ from tqdm import tqdm
 import config
 import runner
 from players import rl_utils
+from players import visualize as viz
 from players.recording_player import RingBuffer
 from players.train_utils import measure_time
 
 
-def main(debug: bool = False) -> int:
+def main(debug: bool = False, visualize: bool = False) -> int:
     start_time = time.time()
     # Initialize model
     model_main = rl_utils.initialize_model()
@@ -135,7 +136,8 @@ def main(debug: bool = False) -> int:
     for phase, elapsed in times.items():
         print(f"  {phase}: {elapsed:.1f}s")
     # save model and training metadata for later analysis
-    with open(model_path.with_suffix(".json"), 'w') as f:
+    json_path = model_path.with_suffix(".json")
+    with open(json_path, 'w') as f:
         json.dump(
             {
                 "model_parameters": {
@@ -167,6 +169,10 @@ def main(debug: bool = False) -> int:
             },
             f,
             indent=4)
+    # Visualize if requested
+    if visualize:
+        print("\nVisualizing training history...")
+        viz.visualize_training_run(json_path)
     return 0
 
 
@@ -242,6 +248,9 @@ def calc_loss(
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
+    parser.add_argument("--visualize",
+                        action="store_true",
+                        default=False,
+                        help="Visualize training history after training completes")
     args = parser.parse_args()
-
-    main(debug=args.debug)
+    main(debug=args.debug, visualize=args.visualize)
