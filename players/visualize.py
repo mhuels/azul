@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def visualize_training_run(json_path: Path) -> None:
+def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     """
     Create an interactive plot of training metrics from a JSON training history file.
     """
@@ -40,7 +40,24 @@ def visualize_training_run(json_path: Path) -> None:
 
     # Plot 1: Average Score per Round
     ax1 = axes[0, 0]
-    ax1.plot(training_rounds, avg_scores, marker='o', linewidth=2, markersize=6, color='#2E86AB')
+    if len(avg_scores) > 0:
+        # Plot raw noisy data with transparency
+        ax1.plot(training_rounds[:len(avg_scores)],
+                 avg_scores,
+                 marker='o',
+                 linewidth=1,
+                 markersize=3,
+                 color='#2E86AB',
+                 alpha=0.3,
+                 label='Raw')
+        # Plot smoothed data as thick line
+        smoothed_scores = sliding_window_average(avg_scores, window_size)
+        ax1.plot(training_rounds[:len(avg_scores)],
+                 smoothed_scores,
+                 linewidth=3,
+                 color='#2E86AB',
+                 label=f'Smoothed (window={window_size})')
+        ax1.legend(loc='best', fontsize=8)
     ax1.set_xlabel('Training Round')
     ax1.set_ylabel('Average Score')
     ax1.set_title('Average Score per Round')
@@ -48,7 +65,24 @@ def visualize_training_run(json_path: Path) -> None:
 
     # Plot 2: Final Loss per Round
     ax2 = axes[0, 1]
-    ax2.plot(training_rounds, final_loss_per_round, marker='s', linewidth=2, markersize=6, color='#A23B72')
+    if len(final_loss_per_round) > 0:
+        # Plot raw noisy data with transparency
+        ax2.plot(training_rounds[:len(final_loss_per_round)],
+                 final_loss_per_round,
+                 marker='s',
+                 linewidth=1,
+                 markersize=3,
+                 color='#A23B72',
+                 alpha=0.3,
+                 label='Raw')
+        # Plot smoothed data as thick line
+        smoothed_loss = sliding_window_average(final_loss_per_round, window_size)
+        ax2.plot(training_rounds[:len(final_loss_per_round)],
+                 smoothed_loss,
+                 linewidth=3,
+                 color='#A23B72',
+                 label=f'Smoothed (window={window_size})')
+        ax2.legend(loc='best', fontsize=8)
     ax2.set_xlabel('Training Round')
     ax2.set_ylabel('Final Loss')
     ax2.set_title('Final Loss per Round')
@@ -56,7 +90,24 @@ def visualize_training_run(json_path: Path) -> None:
 
     # Plot 3: Average Win Rate per Round
     ax3 = axes[1, 0]
-    ax3.plot(training_rounds, avg_winrates, marker='^', linewidth=2, markersize=6, color='#F18F01')
+    if len(avg_winrates) > 0:
+        # Plot raw noisy data with transparency
+        ax3.plot(training_rounds[:len(avg_winrates)],
+                 avg_winrates,
+                 marker='^',
+                 linewidth=1,
+                 markersize=3,
+                 color='#F18F01',
+                 alpha=0.3,
+                 label='Raw')
+        # Plot smoothed data as thick line
+        smoothed_winrates = sliding_window_average(avg_winrates, window_size)
+        ax3.plot(training_rounds[:len(avg_winrates)],
+                 smoothed_winrates,
+                 linewidth=3,
+                 color='#F18F01',
+                 label=f'Smoothed (window={window_size})')
+        ax3.legend(loc='best', fontsize=8)
     ax3.set_xlabel('Training Round')
     ax3.set_ylabel('Average Win Rate')
     ax3.set_title('Average Win Rate per Round')
@@ -98,6 +149,30 @@ def visualize_training_run(json_path: Path) -> None:
     plt.show()
 
 
+def sliding_window_average(data, window_size: int):
+    """
+    Compute sliding window average of data.
+    
+    Args:
+        data: List or array of values
+        window_size: Size of the sliding window
+        
+    Returns:
+        Array of smoothed values with same length as input
+    """
+    if len(data) == 0:
+        return np.array([])
+
+    data_array = np.array(data)
+    smoothed = np.zeros_like(data_array, dtype=float)
+
+    for i in range(len(data_array)):
+        start_idx = max(0, i - window_size + 1)
+        smoothed[i] = np.mean(data_array[start_idx:i + 1])
+
+    return smoothed
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Visualize training history from a DQN model JSON file.",
@@ -105,6 +180,10 @@ if __name__ == "__main__":
         epilog="Example:\n  python -m visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
 
     parser.add_argument('json_file', type=str, help='Path to the JSON file containing training history')
+    parser.add_argument('--window-size',
+                        type=int,
+                        default=10,
+                        help='Size of sliding window for smoothing (default: 10)')
 
     args = parser.parse_args()
 
@@ -113,4 +192,4 @@ if __name__ == "__main__":
     if not json_path.exists():
         parser.error(f"File '{args.json_file}' not found.")
 
-    visualize_training_run(json_path)
+    visualize_training_run(json_path, window_size=args.window_size)
