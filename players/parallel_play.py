@@ -85,13 +85,19 @@ class ParallelGameRunner:
         # One message per worker (chunksize=1); each worker updates its resident model
         self.pool.map(_worker_set_weights, [weights] * self.num_processes, chunksize=1)
 
-    def run_games(self, num_games: int, seeds: list[int] | None = None):
+    def run_games(self,
+                  num_games: int,
+                  seeds: list[int] | None = None,
+                  show_progress: bool = True,
+                  progress_desc: str = "Running games"):
         if seeds is None:
             seeds = [secrets.randbits(64) for _ in range(num_games)]
 
         # Each task is now a single game; workers pick them up as they become available
-        results = list(tqdm(self.pool.imap(_worker_run_game, seeds, chunksize=1), total=num_games,
-                            desc="Running games"))
+        imap_iter = self.pool.imap(_worker_run_game, seeds, chunksize=1)
+        if show_progress:
+            imap_iter = tqdm(imap_iter, total=num_games, desc=progress_desc)
+        results = list(imap_iter)
 
         # Merge sinks + KPIs (reuse your existing merge logic)
         merged_sink = Sink()

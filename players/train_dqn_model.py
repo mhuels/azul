@@ -58,7 +58,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
 
     # warm-up replay buffer
     with measure_time(times, "warm-up-play"):
-        sink_warmup_run, _ = pgr.run_games(num_games=num_warmup_games)
+        sink_warmup_run, _ = pgr.run_games(num_games=num_warmup_games, progress_desc="Warmup games")
     for element in sink_warmup_run:
         replay_buffer.add(**element)
 
@@ -71,7 +71,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
         with measure_time(times, "play"):
 
             pgr.set_weights(model_main)  # push latest policy to workers
-            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round)
+            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round, show_progress=False)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         for element in sink_curr_run:
@@ -103,7 +103,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
     with measure_time(times, "validation-play"):
         pgr.set_weights(model_main)
-        sink_validation_run, kpis_validation_run = pgr.run_games(num_games=10)  # test run with new model
+        sink_validation_run, kpis_validation_run = pgr.run_games(
+            num_games=10, progress_desc="Validation games")  # test run with new model
     validation_buffer = RingBuffer(max_size=1000)
     for element in sink_validation_run:
         validation_buffer.add(**element)
