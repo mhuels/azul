@@ -4,12 +4,11 @@ from datetime import datetime
 from pathlib import Path
 
 import h5py
-import keras
 import numpy as np
-import tensorflow as tf
 
 import config
 from players import rl_utils
+from players.custom_imports import keras, tf
 
 
 def main(data_filename: str, epochs: int = 1):

@@ -4,9 +4,9 @@ import tempfile
 from multiprocessing import get_context
 from pathlib import Path
 
-import keras
 from tqdm import tqdm
 
+from players.custom_imports import keras
 from players.recording_player import Sink
 from runner import run_simple
 

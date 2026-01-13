@@ -1,14 +1,3 @@
-import os
-
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '1'  # 0=all, 1=no INFO, 2=no INFO+WARNING, 3=no INFO+WARNING+ERROR
-
-import warnings
-
-warnings.filterwarnings('ignore',
-                        category=FutureWarning,
-                        module='keras',
-                        message='.*np\\.object.*will be defined as the corresponding NumPy scalar')
-
 import json
 import time
 from argparse import ArgumentParser
@@ -16,14 +5,13 @@ from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 
-import keras
 import numpy as np
-import tensorflow as tf
 from tqdm import tqdm
 
 import config
 from players import rl_utils
 from players import visualize as viz
+from players.custom_imports import keras, tf
 from players.parallel_play import ParallelGameRunner
 from players.recording_player import RingBuffer
 from players.train_utils import measure_time

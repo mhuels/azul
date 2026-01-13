@@ -1,8 +1,7 @@
-import keras
 import numpy as np
-import tensorflow as tf
 
 from model import GameState, Move
+from players.custom_imports import keras, tf
 from utils import MoveType, Tile
 
 

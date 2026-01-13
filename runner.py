@@ -2,18 +2,16 @@ import os
 import pickle
 import secrets
 import sys
-import tempfile
 import time
 from datetime import datetime
-from multiprocessing import Pool
 from optparse import OptionParser
 
-import keras
 from tqdm import tqdm
 
 from advance_model import AdvanceGameRunner, ReplayRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
 from players import rl_utils
+from players.custom_imports import keras
 from players.dqn_player import DQNPlayer
 from players.imitation_player import ImitationPlayer
 from players.naive_player import NaivePlayer

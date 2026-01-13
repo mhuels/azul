@@ -1,10 +1,9 @@
 from pathlib import Path
 
-import keras
-
 from advance_model import AdvancePlayer
 from model import GameState, Move
 from players import rl_utils
+from players.custom_imports import keras
 
 
 class DQNPlayer(AdvancePlayer):
