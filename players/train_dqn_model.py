@@ -1,3 +1,14 @@
+import os
+
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '1'  # 0=all, 1=no INFO, 2=no INFO+WARNING, 3=no INFO+WARNING+ERROR
+
+import warnings
+
+warnings.filterwarnings('ignore',
+                        category=FutureWarning,
+                        module='keras',
+                        message='.*np\\.object.*will be defined as the corresponding NumPy scalar')
+
 import json
 import time
 from argparse import ArgumentParser
