@@ -145,7 +145,6 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "num_units": units,
                 },
                 "training_parameters": {
-                    "num_processes": num_processes,
                     "buffer_size": buffer_size,
                     "num_warmup_games": num_warmup_games,
                     "approx_num_warmup_decisions": approx_num_warmup_decisions,
@@ -157,8 +156,11 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "num_training_rounds": num_training_rounds,
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                 },
-                "training_history": {
+                "execution_details": {
+                    "num_processes": num_processes,
                     "time_spent": times,
+                },
+                "training_history": {
                     "validation_loss": validation_loss,
                     "validation_avg_score": kpis_validation_run['red_avg_score'],
                     "validation_avg_winrate": kpis_validation_run['red_win_rate'],
