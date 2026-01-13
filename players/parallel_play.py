@@ -5,6 +5,7 @@ from multiprocessing import get_context
 from pathlib import Path
 
 import keras
+from tqdm import tqdm
 
 from players.recording_player import Sink
 from runner import run_simple
@@ -25,14 +26,13 @@ def _worker_set_weights(weights):
     return True
 
 
-def _worker_run_games(args: tuple[int, list[int]]):
-    """args = (num_games, seeds)"""
+def _worker_run_game(seed: int):
+    """Run a single game with the given seed."""
     global _WORKER_MODEL
-    num_games, seeds = args
     return run_simple(
         model=_WORKER_MODEL,
-        num_games=num_games,
-        seeds=seeds,
+        num_games=1,
+        seeds=[seed],
         verbose=False,
         show_progress=False,
     )
@@ -89,20 +89,9 @@ class ParallelGameRunner:
         if seeds is None:
             seeds = [secrets.randbits(64) for _ in range(num_games)]
 
-        # Partition seeds
-        num_workers = self.num_processes
-        games_per_worker = num_games // num_workers
-        remainder_games = num_games % num_workers
-
-        worker_args = []
-        seed_offset = 0
-        for worker_index in range(num_workers):
-            games_for_this_worker = games_per_worker + (1 if worker_index < remainder_games else 0)
-            if games_for_this_worker:
-                worker_args.append((games_for_this_worker, seeds[seed_offset:seed_offset + games_for_this_worker]))
-                seed_offset += games_for_this_worker
-
-        results = self.pool.map(_worker_run_games, worker_args, chunksize=1)
+        # Each task is now a single game; workers pick them up as they become available
+        results = list(tqdm(self.pool.imap(_worker_run_game, seeds, chunksize=1), total=num_games,
+                            desc="Running games"))
 
         # Merge sinks + KPIs (reuse your existing merge logic)
         merged_sink = Sink()
