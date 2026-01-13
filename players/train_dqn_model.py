@@ -25,7 +25,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     model_target = deepcopy(model_main)
 
     # parameters
-    num_processes = 4
+    num_processes = 4  # num CPU processes for parallel game playing
     buffer_size = 10000  # number of decisions
     num_warmup_games = min(100, int(buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
@@ -145,6 +145,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "num_units": units,
                 },
                 "training_parameters": {
+                    "num_processes": num_processes,
                     "buffer_size": buffer_size,
                     "num_warmup_games": num_warmup_games,
                     "approx_num_warmup_decisions": approx_num_warmup_decisions,
