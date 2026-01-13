@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from argparse import ArgumentParser
 from copy import deepcopy
@@ -24,7 +25,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     model_target = deepcopy(model_main)
 
     # parameters
-    num_processes = 4  # num CPU processes for parallel game playing
+    max_num_processes: int | None = None  # use all available CPUs
     buffer_size = 10000  # number of decisions
     num_warmup_games = min(100, int(buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
@@ -37,6 +38,12 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     num_training_rounds = 100
     update_target_model_every_n_rounds = 5
     num_validation_games = 100
+
+    # determine number of processes to use
+    if max_num_processes is None:
+        max_num_processes = os.cpu_count() or 1
+    num_processes = min(num_games_per_round, max_num_processes)
+    print(f"Using {num_processes} parallel processes for game playing")
 
     if debug:
         print("Debug mode enabled: reducing training parameters for quick run")

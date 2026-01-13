@@ -38,4 +38,33 @@
   * [ ] try to reduce the state space by exploiting the (color) symmetry
   * [ ] simplify reward function (just the real, no artificial scores) -> see if this leads to higher scores
   * [ ] include opponent information in state embedding (learn to anticipate opponent moves) -> should lead to higher scores and higher winrates
-  * [ ] parallelize play steps (on CPU), model training on GPU
+  * [ ] optimization ideas:
+    * [X] parallelize play steps (on CPU)
+    * [ ] parallelize model training on GPU
+
+## play-parallelization
+
+<table>
+<tr>
+<td>
+
+| cores | play time [s] | total time [s] |
+| ----- | ------------- | -------------- |
+| 1     | 127.1         | 185.4          |
+| 2     | 63.0          | 106.0          |
+| 3     | 50.1          | 89.9           |
+| 4     | 38.6          | 75.8           |
+| 5     | 30.5          | 66.9           |
+| 8     | 29.1          | 64.2           |
+| 10    | 19.1          | 53.9           |
+
+</td>
+<td>
+
+![Parallel Speedup](parallel_speedup.png)
+
+</td>
+</tr>
+</table>
+
+play time goes down significantly; overhead at higher number of cores as expected; still worth using as many cores as possible up to `num_games_per_round`
