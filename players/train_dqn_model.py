@@ -34,8 +34,9 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     n_epochs_per_round = 10
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
-    num_training_rounds = 10
+    num_training_rounds = 100
     update_target_model_every_n_rounds = 5
+    num_validation_games = 100
 
     if debug:
         print("Debug mode enabled: reducing training parameters for quick run")
@@ -103,8 +104,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     with measure_time(times, "validation-play"):
         pgr.set_weights(model_main)
         sink_validation_run, kpis_validation_run = pgr.run_games(
-            num_games=10, progress_desc="Validation games")  # test run with new model
-    validation_buffer = RingBuffer(max_size=1000)
+            num_games=num_validation_games, progress_desc="Validation games")  # test run with new model
+    validation_buffer = RingBuffer(max_size=num_validation_games * 30)  # 30 instead of 25 decision per game to be safe
     for element in sink_validation_run:
         validation_buffer.add(**element)
     validation_loss = float(
@@ -154,6 +155,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "soft_update_factor": soft_update_factor,
                     "num_training_rounds": num_training_rounds,
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
+                    "num_validation_games": num_validation_games,
                 },
                 "execution_details": {
                     "num_processes": num_processes,
