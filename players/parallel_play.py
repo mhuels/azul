@@ -4,17 +4,17 @@ import os
 import secrets
 import tempfile
 from multiprocessing import get_context
-from typing import Optional
+from pathlib import Path
 
 import keras
 
 from players.recording_player import Sink
 from runner import run_simple
 
-_WORKER_MODEL: Optional[keras.Model] = None
+_WORKER_MODEL: keras.Model | None = None  # each worker has its own model instance
 
 
-def _init_worker(model_path: str):
+def _init_worker(model_path: Path):
     """Runs once in each worker process."""
     global _WORKER_MODEL
     _WORKER_MODEL = keras.models.load_model(model_path)
@@ -27,7 +27,7 @@ def _worker_set_weights(weights):
     return True
 
 
-def _worker_run_games(args):
+def _worker_run_games(args: tuple[int, list[int]]):
     """args = (num_games, seeds)"""
     global _WORKER_MODEL
     num_games, seeds = args
@@ -51,7 +51,7 @@ class ParallelGameRunner:
         tmp = tempfile.NamedTemporaryFile(suffix=".keras", delete=False)
         tmp.close()
         model.save(tmp.name)
-        self.model_path = tmp.name
+        self.model_path = Path(tmp.name)
 
         # each worker will load its own model instance (_WORKER_MODEL is NOT shared)
         ctx = get_context("spawn")
@@ -67,10 +67,7 @@ class ParallelGameRunner:
             self.pool.join()  # wait for worker processes to exit
             self.pool = None
         if getattr(self, "model_path", None) is not None:
-            try:
-                os.unlink(self.model_path)
-            except OSError:
-                pass
+            self.model_path.unlink(missing_ok=True)
             self.model_path = None
 
     def __enter__(self):
@@ -87,9 +84,8 @@ class ParallelGameRunner:
 
     def set_weights(self, model: keras.Model):
         weights = model.get_weights()
-        # One message per worker; each worker updates its resident model
-        self.pool.map(_worker_set_weights, [weights] * self.num_processes,
-                      chunksize=1)  # make sure each worker gets exactly one task
+        # One message per worker (chunksize=1); each worker updates its resident model
+        self.pool.map(_worker_set_weights, [weights] * self.num_processes, chunksize=1)
 
     def run_games(self, num_games: int, seeds: list[int] | None = None):
         if seeds is None:
