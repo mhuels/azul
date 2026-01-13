@@ -11,9 +11,9 @@ import tensorflow as tf
 from tqdm import tqdm
 
 import config
-import runner
 from players import rl_utils
 from players import visualize as viz
+from players.parallel_play import ParallelGameRunner
 from players.recording_player import RingBuffer
 from players.train_utils import measure_time
 
@@ -25,7 +25,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     model_target = deepcopy(model_main)
 
     # parameters
-    num_processes = 2
+    num_processes = 4
     buffer_size = 10000  # number of decisions
     num_warmup_games = min(100, int(buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
@@ -54,13 +54,11 @@ def main(debug: bool = False, visualize: bool = False) -> int:
 
     times: dict[str, float] = {}
 
+    pgr = ParallelGameRunner(model_main, num_processes=num_processes)
+
     # warm-up replay buffer
     with measure_time(times, "warm-up-play"):
-        sink_warmup_run, _ = runner.run_simple_parallel(model=model_main,
-                                                        num_games=num_warmup_games,
-                                                        num_processes=num_processes,
-                                                        verbose=False,
-                                                        progress_desc="Warm-up games")
+        sink_warmup_run, _ = pgr.run_games(num_games=num_warmup_games)
     for element in sink_warmup_run:
         replay_buffer.add(**element)
 
@@ -71,11 +69,9 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
     for i in pbar:
         with measure_time(times, "play"):
-            sink_curr_run, kpis_curr_run = runner.run_simple_parallel(model=model_main,
-                                                                      num_games=num_games_per_round,
-                                                                      num_processes=num_processes,
-                                                                      verbose=False,
-                                                                      show_progress=False)
+
+            pgr.set_weights(model_main)  # push latest policy to workers
+            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         for element in sink_curr_run:
@@ -106,10 +102,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     print(f"Average score (last round): {all_avg_scores[-1]:.1f}")
     print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
     with measure_time(times, "validation-play"):
-        sink_validation_run, kpis_validation_run = runner.run_simple_parallel(model=model_main,
-                                                                              num_games=10,
-                                                                              num_processes=num_processes,
-                                                                              verbose=False)  # test run with new model
+        pgr.set_weights(model_main)
+        sink_validation_run, kpis_validation_run = pgr.run_games(num_games=10)  # test run with new model
     validation_buffer = RingBuffer(max_size=1000)
     for element in sink_validation_run:
         validation_buffer.add(**element)
@@ -179,6 +173,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     if visualize:
         print("\nVisualizing training history...")
         viz.visualize_training_run(json_path)
+    # clean up
+    pgr.close()
     return 0
 
 
