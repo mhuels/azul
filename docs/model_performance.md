@@ -68,3 +68,11 @@
 </table>
 
 play time goes down significantly; overhead at higher number of cores as expected; still worth using as many cores as possible up to `num_games_per_round`
+
+## training round convergence
+
+![Training round convergence](dqn_nrounds=6000_converged.png)
+
+* converged after ~4000 training rounds
+* at ~3000 training rounds, the policy became unstable (large loss) and stabilized again, but with worse performance
+* reward functions seems to be unaligned with actual game score -> the performance dropped after ~3000 training rounds

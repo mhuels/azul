@@ -35,7 +35,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     n_epochs_per_round = 10
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
-    num_training_rounds = 100
+    num_training_rounds = 6000
     update_target_model_every_n_rounds = 5
     num_validation_games = 100
 
