@@ -76,3 +76,5 @@ play time goes down significantly; overhead at higher number of cores as expecte
 * converged after ~4000 training rounds
 * at ~3000 training rounds, the policy became unstable (large loss) and stabilized again, but with worse performance
 * reward functions seems to be unaligned with actual game score -> the performance dropped after ~3000 training rounds
+* playstyle inspection: policy never fills the first row, instead focusses on second and third row as well as set bonus (e.g. 5 yellows) -> should be a problem with the reward function (see point above)
+* improvement idea: the training process should keep a copy of the model with the best performance as well for retrospection (and as later starting point)

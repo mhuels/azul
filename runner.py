@@ -49,7 +49,7 @@ def run(options):
         # NaivePlayer(0),
         # RecordingPlayer(NaivePlayer(0), enabled=options.saveDecisionData),
         # ImitationPlayer(0),
-        DQNPlayer(0, model=keras.models.load_model("models/milestones/DQN_128x128_nrounds=1000_20260111-215139.keras")),
+        DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
         NaivePlayer(1),
     ]
     random_seed = 90054
@@ -166,6 +166,9 @@ def loadParameter():
     """
     parser = OptionParser(usageStr)
 
+    parser.add_option('--modelPath',
+                      help='Path to the trained DQN model',
+                      default='models/dqn/DQN_128x128_nrounds=6000.keras')
     parser.add_option('-r',
                       '--red',
                       help='Red team player file (default: imitation_player)',
