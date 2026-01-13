@@ -63,8 +63,8 @@ class ParallelGameRunner:
 
     def close(self):
         if getattr(self, "pool", None) is not None:
-            self.pool.close()
-            self.pool.join()
+            self.pool.close()  # prevent new tasks from being submitted
+            self.pool.join()  # wait for worker processes to exit
             self.pool = None
         if getattr(self, "model_path", None) is not None:
             try:
@@ -74,32 +74,39 @@ class ParallelGameRunner:
             self.model_path = None
 
     def __enter__(self):
+        """If used as a context manager, return self."""
         return self
 
     def __exit__(self, exc_type, exc, tb):
+        """If used as a context manager, clean up on exit."""
+        self.close()
+
+    def __del__(self):
+        """Clean up on deletion."""
         self.close()
 
     def set_weights(self, model: keras.Model):
         weights = model.get_weights()
         # One message per worker; each worker updates its resident model
-        self.pool.map(_worker_set_weights, [weights] * self.num_processes, chunksize=1)
+        self.pool.map(_worker_set_weights, [weights] * self.num_processes,
+                      chunksize=1)  # make sure each worker gets exactly one task
 
     def run_games(self, num_games: int, seeds: list[int] | None = None):
         if seeds is None:
             seeds = [secrets.randbits(64) for _ in range(num_games)]
 
         # Partition seeds
-        n = self.num_processes
-        base = num_games // n
-        rem = num_games % n
+        num_workers = self.num_processes
+        games_per_worker = num_games // num_workers
+        remainder_games = num_games % num_workers
 
         worker_args = []
-        offset = 0
-        for i in range(n):
-            k = base + (1 if i < rem else 0)
-            if k:
-                worker_args.append((k, seeds[offset:offset + k]))
-                offset += k
+        seed_offset = 0
+        for worker_index in range(num_workers):
+            games_for_this_worker = games_per_worker + (1 if worker_index < remainder_games else 0)
+            if games_for_this_worker:
+                worker_args.append((games_for_this_worker, seeds[seed_offset:seed_offset + games_for_this_worker]))
+                seed_offset += games_for_this_worker
 
         results = self.pool.map(_worker_run_games, worker_args, chunksize=1)
 
