@@ -53,7 +53,7 @@ class ParallelGameRunner:
         model.save(tmp.name)
         self.model_path = tmp.name
 
-        # Windows -> spawn context explicitly (recommended for clarity)
+        # each worker will load its own model instance (_WORKER_MODEL is NOT shared)
         ctx = get_context("spawn")
         self.pool = ctx.Pool(
             processes=self.num_processes,
