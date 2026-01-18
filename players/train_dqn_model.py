@@ -91,7 +91,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
             all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
             for element in sink_curr_run:
                 replay_buffer.add(**element)
-            if all_avg_scores[i] > all_avg_scores[:i].max():
+            if i > 0 and all_avg_scores[i] > all_avg_scores[:i].max():
                 model_best.set_weights(model_main.get_weights())
                 best_round = i
 
