@@ -95,7 +95,6 @@ def main(debug: bool = False, visualize: bool = False) -> int:
 
     for i in pbar:
         if _interrupt_requested:
-            print(f"\nTraining interrupted by user (round {completed_rounds}/{num_training_rounds}).")
             break
 
         # play part
@@ -127,6 +126,9 @@ def main(debug: bool = False, visualize: bool = False) -> int:
         if (i + 1) % update_target_model_every_n_rounds == 0:
             model_target.set_weights(model_main.get_weights())
         completed_rounds += 1
+
+    if _interrupt_requested:  # print outside of loop to let tqdm finish
+        print(f"Training interrupted by user (round {completed_rounds}/{num_training_rounds}).")
 
     np.set_printoptions(precision=3)
     print(f"Final loss per round: {all_losses[:, -1]}")
