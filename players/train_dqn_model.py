@@ -23,6 +23,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     # Initialize model
     model_main = rl_utils.initialize_model()
     model_target = deepcopy(model_main)
+    model_best = deepcopy(model_main)
 
     # parameters
     max_num_processes: int | None = None  # use all available CPUs
@@ -74,15 +75,21 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     all_avg_scores: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
+    best_round: int = -1
     for i in pbar:
+        # play part
         with measure_time(times, "play"):
-
             pgr.set_weights(model_main)  # push latest policy to workers
             sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round, show_progress=False)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         for element in sink_curr_run:
             replay_buffer.add(**element)
+        if all_avg_scores[i] > all_avg_scores[:i].max():
+            model_best.set_weights(model_main.get_weights())
+            best_round = i
+
+        # train part
         batch = replay_buffer.sample_batch(batch_size=batch_size)
         with measure_time(times, "train"):
             losses = train_model_n_steps(model_main=model_main,
@@ -101,7 +108,6 @@ def main(debug: bool = False, visualize: bool = False) -> int:
             model_target.set_weights(model_main.get_weights())
 
     np.set_printoptions(precision=3)
-    # print(f"Losses: {all_losses}")
     print(f"Final loss per round: {all_losses[:, -1]}")
     print(f"Average scores per round: {all_avg_scores}")
     print(f"Average winrates per round: {all_avg_winrates}")
@@ -137,7 +143,12 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     ts = datetime.now().strftime(config.TIMESTAMP_FORMAT)
     model_path = Path("models") / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
     model_main.save(model_path)
-    print(f"Model trained and saved to {model_path}")
+    print(f"Last model trained and saved to {model_path}")
+    # Save best model
+    model_best_path = model_path.with_name(model_path.stem + "_best.keras")
+    model_best.save(model_best_path)
+    print(f"Best model saved to {model_best_path}")
+
     times["total"] = time.time() - start_time
     print("Time spent:")
     for phase, elapsed in times.items():
@@ -176,6 +187,9 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "losses": all_losses.tolist(),
                     "avg_scores": all_avg_scores.tolist(),
                     "avg_winrates": all_avg_winrates.tolist(),
+                    "best_round": best_round,
+                    "best_avg_score": all_avg_scores[best_round],
+                    "best_avg_winrate": all_avg_winrates[best_round],
                 },
             },
             f,
