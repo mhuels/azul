@@ -20,6 +20,8 @@ from players.train_utils import measure_time
 
 def main(debug: bool = False, visualize: bool = False) -> int:
     start_time = time.time()
+    interrupted = False
+
     # Initialize model
     model_main = rl_utils.initialize_model()
     model_target = deepcopy(model_main)
@@ -32,7 +34,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
     num_games_per_round = 10
     batch_size = 1000  # decisions
-    assert batch_size <= approx_num_warmup_decisions, "Batch size must be less than or equal to number of warm-up decisions"
+    assert (batch_size
+            <= approx_num_warmup_decisions), "Batch size must be less than or equal to number of warm-up decisions"
     n_epochs_per_round = 10
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
@@ -76,36 +79,43 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
     best_round: int = -1
-    for i in pbar:
-        # play part
-        with measure_time(times, "play"):
-            pgr.set_weights(model_main)  # push latest policy to workers
-            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round, show_progress=False)
-        all_avg_scores[i] = kpis_curr_run["red_avg_score"]
-        all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
-        for element in sink_curr_run:
-            replay_buffer.add(**element)
-        if all_avg_scores[i] > all_avg_scores[:i].max():
-            model_best.set_weights(model_main.get_weights())
-            best_round = i
+    completed_rounds: int = 0
 
-        # train part
-        batch = replay_buffer.sample_batch(batch_size=batch_size)
-        with measure_time(times, "train"):
-            losses = train_model_n_steps(model_main=model_main,
-                                         model_target=model_target,
-                                         optimizer=optimizer,
-                                         n_epochs=n_epochs_per_round,
-                                         soft_update_factor=soft_update_factor,
-                                         show_progress=False,
-                                         **batch)
-        all_losses[i, :] = losses
-        # Update progress bar with current stats
-        pbar.set_description(
-            f"Training rounds (score={all_avg_scores[i]:.1f}, winrate={all_avg_winrates[i]:.2f}, loss={losses[-1]:.3f})"
-        )
-        if (i + 1) % update_target_model_every_n_rounds == 0:
-            model_target.set_weights(model_main.get_weights())
+    for i in pbar:
+        try:
+            # play part
+            with measure_time(times, "play"):
+                pgr.set_weights(model_main)  # push latest policy to workers
+                sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round, show_progress=False)
+            all_avg_scores[i] = kpis_curr_run["red_avg_score"]
+            all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
+            for element in sink_curr_run:
+                replay_buffer.add(**element)
+            if all_avg_scores[i] > all_avg_scores[:i].max():
+                model_best.set_weights(model_main.get_weights())
+                best_round = i
+
+            # train part
+            batch = replay_buffer.sample_batch(batch_size=batch_size)
+            with measure_time(times, "train"):
+                losses = train_model_n_steps(model_main=model_main,
+                                             model_target=model_target,
+                                             optimizer=optimizer,
+                                             n_epochs=n_epochs_per_round,
+                                             soft_update_factor=soft_update_factor,
+                                             show_progress=False,
+                                             **batch)
+            all_losses[i, :] = losses
+            # Update progress bar with current stats
+            pbar.set_description(f"Training rounds (score={all_avg_scores[i]:.1f}, "
+                                 f"winrate={all_avg_winrates[i]:.2f}, loss={losses[-1]:.3f})")
+            if (i + 1) % update_target_model_every_n_rounds == 0:
+                model_target.set_weights(model_main.get_weights())
+            completed_rounds += 1
+        except KeyboardInterrupt:
+            interrupted = True
+            print(f"\nTraining interrupted by user (round {completed_rounds}/{num_training_rounds}).")
+            break
 
     np.set_printoptions(precision=3)
     print(f"Final loss per round: {all_losses[:, -1]}")
@@ -178,6 +188,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                 "execution_details": {
                     "num_processes": num_processes,
                     "time_spent": times,
+                    "completed_rounds": completed_rounds,
+                    "interrupted": interrupted,
                 },
                 "training_history": {
                     "validation_loss": validation_loss,
