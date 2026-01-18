@@ -1,5 +1,6 @@
 import os
 import secrets
+import signal
 import tempfile
 from multiprocessing import get_context
 from pathlib import Path
@@ -15,6 +16,7 @@ _WORKER_MODEL: keras.Model | None = None  # each worker has its own model instan
 
 def _init_worker(model_path: Path):
     """Runs once in each worker process."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # workers ignore Ctrl+C (handled by main process)
     global _WORKER_MODEL
     _WORKER_MODEL = keras.models.load_model(model_path)
 
