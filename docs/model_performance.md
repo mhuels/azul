@@ -48,25 +48,6 @@
 <tr>
 <td>
 
-| cores | play time [s] | total time [s] |
-| ----- | ------------- | -------------- |
-| 1     | 127.1         | 185.4          |
-| 2     | 63.0          | 106.0          |
-| 3     | 50.1          | 89.9           |
-| 4     | 38.6          | 75.8           |
-| 5     | 30.5          | 66.9           |
-| 8     | 29.1          | 64.2           |
-| 10    | 19.1          | 53.9           |
-
-</td>
-<td>
-
-![Parallel Speedup](parallel_speedup.png)
-
-</td>
-</tr>
-</table>
-
 play time goes down significantly; overhead at higher number of cores as expected; still worth using as many cores as possible up to `num_games_per_round`
 
 ## training round convergence
@@ -77,4 +58,12 @@ play time goes down significantly; overhead at higher number of cores as expecte
 * at ~3000 training rounds, the policy became unstable (large loss) and stabilized again, but with worse performance
 * reward functions seems to be unaligned with actual game score -> the performance dropped after ~3000 training rounds
 * playstyle inspection: policy never fills the first row, instead focusses on second and third row as well as set bonus (e.g. 5 yellows) -> should be a problem with the reward function (see point above)
-* improvement idea: the training process should keep a copy of the model with the best performance as well for retrospection (and as later starting point)
+
+* [X] improvement idea: the training process should keep a copy of the model with the best performance as well for retrospection (and as later starting point)
+
+![Vertical player](dqn_nrounds=6000_vertical_player.png)
+
+* peak after ~400 training rounds -> afterwards getting worse again
+* try different reward functions and then epsilon-greedy learning
+* interesting observation: this run's policy tries to complete the first column and first two rows
+  * both the best model (after ~400 rounds) as well as the final model (after 6000 rounds), but the best one was doing it better
