@@ -25,13 +25,14 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
 
     # Handle final_loss_per_round - if missing, extract from losses array
     final_loss_per_round = training_history.get('final_loss_per_round', [])
-    if not final_loss_per_round and 'losses' in training_history:
-        # Extract the last loss value from each training round
-        losses = training_history['losses']
-        final_loss_per_round = [round_losses[-1] if round_losses else 0 for round_losses in losses]
+    num_rounds = data.get("execution_details", {}).get("completed_rounds")
+    if num_rounds is None:
+        num_rounds = max(len(avg_scores), len(final_loss_per_round), len(avg_winrates))
+    avg_scores = avg_scores[:num_rounds]
+    avg_winrates = avg_winrates[:num_rounds]
+    final_loss_per_round = final_loss_per_round[:num_rounds]
 
     # Get the number of training rounds
-    num_rounds = max(len(avg_scores), len(final_loss_per_round), len(avg_winrates))
     training_rounds = np.arange(1, num_rounds + 1)
 
     # Create a figure with subplots in a grid
