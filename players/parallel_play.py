@@ -98,10 +98,10 @@ class ParallelGameRunner:
             seeds = [secrets.randbits(64) for _ in range(num_games)]
 
         # Each task is now a single game; workers pick them up as they become available
-        imap_iter = self.pool.starmap(_worker_run_game, list(zip(seeds, [epsilon] * num_games)), chunksize=1)
+        async_results = self.pool.starmap(_worker_run_game, list(zip(seeds, [epsilon] * num_games)), chunksize=1)
         if show_progress:
-            imap_iter = tqdm(imap_iter, total=num_games, desc=progress_desc)
-        results = list(imap_iter)
+            async_results = tqdm(async_results, total=num_games, desc=progress_desc)
+        results = list(async_results)
 
         # Merge sinks + KPIs (reuse your existing merge logic)
         merged_sink = Sink()
