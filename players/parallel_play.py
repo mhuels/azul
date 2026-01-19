@@ -28,13 +28,14 @@ def _worker_set_weights(weights):
     return True
 
 
-def _worker_run_game(seed: int):
+def _worker_run_game(seed: int, epsilon: float = 0.):
     """Run a single game with the given seed."""
     global _WORKER_MODEL
     return run_simple(
         model=_WORKER_MODEL,
         num_games=1,
         seeds=[seed],
+        epsilon=epsilon,
         verbose=False,
         show_progress=False,
     )
@@ -90,13 +91,14 @@ class ParallelGameRunner:
     def run_games(self,
                   num_games: int,
                   seeds: list[int] | None = None,
+                  epsilon: float = 0.,
                   show_progress: bool = True,
                   progress_desc: str = "Running games"):
         if seeds is None:
             seeds = [secrets.randbits(64) for _ in range(num_games)]
 
         # Each task is now a single game; workers pick them up as they become available
-        imap_iter = self.pool.imap(_worker_run_game, seeds, chunksize=1)
+        imap_iter = self.pool.starmap(_worker_run_game, list(zip(seeds, [epsilon] * num_games)), chunksize=1)
         if show_progress:
             imap_iter = tqdm(imap_iter, total=num_games, desc=progress_desc)
         results = list(imap_iter)

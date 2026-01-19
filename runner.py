@@ -229,6 +229,7 @@ def loadParameter():
 def run_simple(model: keras.Model,
                num_games: int = 1,
                seeds: list[int] | None = None,
+               epsilon: float = 0.,
                verbose: bool = False,
                show_progress: bool = True,
                progress_desc: str = "Running games") -> tuple[Sink, dict]:
@@ -238,7 +239,7 @@ def run_simple(model: keras.Model,
     :rtype: tuple[Sink, dict]
     """
     players = [
-        RecordingPlayer(DQNPlayer(0, model=model)),
+        RecordingPlayer(DQNPlayer(0, model=model, epsilon=epsilon), enabled=True),
         NaivePlayer(1),
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]

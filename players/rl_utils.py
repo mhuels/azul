@@ -125,7 +125,7 @@ def decode_action_id(single_id: int,
     return source_idx, color_idx, line_idx
 
 
-def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray) -> int:
+def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray, epsilon: float = 0.) -> int:
     """
     :type s: np.ndarray (shape=(N,))
     :type mask: np.ndarray (shape=(num_actions,))
@@ -137,7 +137,11 @@ def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray) -> int:
     s_tf = tf.convert_to_tensor(s[np.newaxis, :], dtype=tf.float32)  # shape (1, N)
     q_tf = model(s_tf)[0]
     q_masked_tf = tf.where(mask, q_tf, -1e9)
-    a = int(tf.argmax(q_masked_tf))
+    if epsilon > 0. and np.random.rand() < epsilon:
+        legal_actions = np.where(mask)[0]
+        a = int(np.random.choice(legal_actions))
+    else:
+        a = int(tf.argmax(q_masked_tf))
     return a
 
 

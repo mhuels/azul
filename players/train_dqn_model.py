@@ -51,6 +51,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     n_epochs_per_round = 10
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
+    epsilon = 0.05  # for epsilon-greedy policy in workers, choose 0.0 for greedy
     num_training_rounds = 6000
     update_target_model_every_n_rounds = 5
     num_validation_games = 100
@@ -100,7 +101,9 @@ def main(debug: bool = False, visualize: bool = False) -> int:
         # play part
         with measure_time(times, "play"):
             pgr.set_weights(model_main)  # push latest policy to workers
-            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round, show_progress=False)
+            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round,
+                                                         show_progress=False,
+                                                         epsilon=epsilon)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         for element in sink_curr_run:
@@ -194,6 +197,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "n_epochs_per_round": n_epochs_per_round,
                     "learning_rate": learning_rate,
                     "soft_update_factor": soft_update_factor,
+                    "epsilon": epsilon,
                     "num_training_rounds": num_training_rounds,
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                     "num_validation_games": num_validation_games,
