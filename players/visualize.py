@@ -22,7 +22,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     # Extract metrics
     avg_scores = training_history.get('avg_scores', [])
     avg_winrates = training_history.get('avg_winrates', [])
-    avg_final_rewards = training_history.get('avg_final_rewards', [])
+    avg_sum_of_rewards = training_history.get('avg_sum_of_rewards', [])
 
     # Handle final_loss_per_round - if missing, extract from losses array
     final_loss_per_round = training_history.get('final_loss_per_round', [])
@@ -32,7 +32,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     avg_scores = avg_scores[:num_rounds]
     avg_winrates = avg_winrates[:num_rounds]
     final_loss_per_round = final_loss_per_round[:num_rounds]
-    avg_final_rewards = avg_final_rewards[:num_rounds]
+    avg_sum_of_rewards = avg_sum_of_rewards[:num_rounds]
 
     # Get the number of training rounds
     training_rounds = np.arange(1, num_rounds + 1)
@@ -120,12 +120,12 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     ax3.grid(True, alpha=0.3)
     ax3.set_ylim([-0.05, 1.05])
 
-    # Plot 4: Average Final Reward per Round
+    # Plot 4: Average Sum of Rewards (Return) per Round
     ax4 = axes[1, 1]
-    if len(avg_final_rewards) > 0:
+    if len(avg_sum_of_rewards) > 0:
         # Plot raw noisy data with transparency
-        ax4.plot(training_rounds[:len(avg_final_rewards)],
-                 avg_final_rewards,
+        ax4.plot(training_rounds[:len(avg_sum_of_rewards)],
+                 avg_sum_of_rewards,
                  marker='d',
                  linewidth=1,
                  markersize=3,
@@ -133,16 +133,16 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
                  alpha=0.3,
                  label='Raw')
         # Plot smoothed data as thick line
-        smoothed_final_rewards = sliding_window_average(avg_final_rewards, window_size)
-        ax4.plot(training_rounds[:len(avg_final_rewards)],
-                 smoothed_final_rewards,
+        smoothed_sum_of_rewards = sliding_window_average(avg_sum_of_rewards, window_size)
+        ax4.plot(training_rounds[:len(avg_sum_of_rewards)],
+                 smoothed_sum_of_rewards,
                  linewidth=3,
                  color='#6A994E',
                  label=f'Smoothed (window={window_size})')
         ax4.legend(loc='best', fontsize=8)
     ax4.set_xlabel('Training Round')
-    ax4.set_ylabel('Average Final Reward')
-    ax4.set_title('Average Final Reward per Round')
+    ax4.set_ylabel('Average Sum of Rewards')
+    ax4.set_title('Average Sum of Rewards (Return) per Round')
     ax4.grid(True, alpha=0.3)
 
     # Plot 5: Summary statistics
@@ -161,7 +161,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
                     f"  Validation Loss: {training_history.get('validation_loss', 0):.4f}\n"
                     f"  Validation Avg Score: {training_history.get('validation_avg_score', 0):.2f}\n"
                     f"  Validation Win Rate: {training_history.get('validation_avg_winrate', 0):.2f}\n"
-                    f"  Validation Final Reward: {training_history.get('validation_avg_final_reward', 0):.3f}\n"
+                    f"  Validation Sum of Rewards: {training_history.get('validation_avg_sum_of_rewards', 0):.3f}\n"
                     f"\n"
                     f"Training Parameters:\n"
                     f"  Batch Size: {training_params.get('batch_size', 'N/A')}\n"

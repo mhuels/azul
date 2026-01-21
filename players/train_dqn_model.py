@@ -52,7 +52,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
     epsilon = 0.01  # for epsilon-greedy policy in workers, choose 0.0 for greedy
-    num_training_rounds = 42000
+    num_training_rounds = 500
     update_target_model_every_n_rounds = 5
     num_validation_games = 100
 
@@ -90,7 +90,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     all_losses: np.ndarray = np.zeros((num_training_rounds, n_epochs_per_round), dtype=np.float32)
     all_avg_scores: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
-    all_avg_final_rewards: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
+    all_avg_sum_of_rewards: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
     best_round: int = -1
     completed_rounds: int = 0
@@ -107,7 +107,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                                                          epsilon=epsilon)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
-        all_avg_final_rewards[i] = kpis_curr_run["red_avg_final_reward"]
+        all_avg_sum_of_rewards[i] = kpis_curr_run["red_avg_sum_of_rewards"]
         for element in sink_curr_run:
             replay_buffer.add(**element)
         if i > 0 and all_avg_scores[i] > all_avg_scores[:i].max():
@@ -128,7 +128,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
         # Update progress bar with current stats
         pbar.set_description(
             f"Training rounds (score={all_avg_scores[i]:.1f}, "
-            f"winrate={all_avg_winrates[i]:.2f}, reward={all_avg_final_rewards[i]:.2f}, loss={losses[-1]:.3f})")
+            f"winrate={all_avg_winrates[i]:.2f}, return={all_avg_sum_of_rewards[i]:.2f}, loss={losses[-1]:.3f})")
         if (i + 1) % update_target_model_every_n_rounds == 0:
             model_target.set_weights(model_main.get_weights())
         completed_rounds += 1
@@ -140,11 +140,11 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     print(f"Final loss per round: {all_losses[:, -1]}")
     print(f"Average scores per round: {all_avg_scores}")
     print(f"Average winrates per round: {all_avg_winrates}")
-    print(f"Average final rewards per round: {all_avg_final_rewards}")
+    print(f"Average sum of rewards per round: {all_avg_sum_of_rewards}")
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
     print(f"Average score (last round): {all_avg_scores[-1]:.1f}")
     print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
-    print(f"Average final reward (last round): {all_avg_final_rewards[-1]:.3f}")
+    print(f"Average sum of rewards (last round): {all_avg_sum_of_rewards[-1]:.3f}")
     with measure_time(times, "validation-play"):
         pgr.set_weights(model_main)
         sink_validation_run, kpis_validation_run = pgr.run_games(
@@ -162,7 +162,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     print(f"Validation loss: {validation_loss}")
     print(f"Validation average score: {kpis_validation_run['red_avg_score']}")
     print(f"Validation average winrate: {kpis_validation_run['red_win_rate']}")
-    print(f"Validation average final reward: {kpis_validation_run['red_avg_final_reward']}")
+    print(f"Validation average sum of rewards: {kpis_validation_run['red_avg_sum_of_rewards']}")
 
     # Save replay buffer
     replay_buffer_path = Path("output/replay_buffer.h5")
@@ -218,12 +218,12 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "validation_loss": validation_loss,
                     "validation_avg_score": kpis_validation_run['red_avg_score'],
                     "validation_avg_winrate": kpis_validation_run['red_win_rate'],
-                    "validation_avg_final_reward": kpis_validation_run['red_avg_final_reward'],
+                    "validation_avg_sum_of_rewards": kpis_validation_run['red_avg_sum_of_rewards'],
                     "final_loss_per_round": all_losses[:, -1].tolist(),
                     "losses": all_losses.tolist(),
                     "avg_scores": all_avg_scores.tolist(),
                     "avg_winrates": all_avg_winrates.tolist(),
-                    "avg_final_rewards": all_avg_final_rewards.tolist(),
+                    "avg_sum_of_rewards": all_avg_sum_of_rewards.tolist(),
                     "best_round": best_round,
                     "best_avg_score": float(all_avg_scores[best_round]),
                     "best_avg_winrate": float(all_avg_winrates[best_round]),

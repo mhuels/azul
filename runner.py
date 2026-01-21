@@ -288,8 +288,8 @@ def run_simple(model: keras.Model,
     b_avg = b_total / num_games
     r_win_rate = r_win / num_games
     b_win_rate = b_win / num_games
-    # Calculate average final reward (reward of the last decision in each game)
-    r_total_final_reward = sum(players[0].sink.R_list[i] for i, done in enumerate(players[0].sink.done_list) if done)
+    # Calculate average sum of rewards per game (the return/cumulative reward)
+    r_total_sum_of_rewards = sum(players[0].sink.R_list)
     kpis = {
         "red_total_score": r_total,
         "blue_total_score": b_total,
@@ -300,8 +300,8 @@ def run_simple(model: keras.Model,
         "red_win_rate": r_win_rate,
         "blue_win_rate": b_win_rate,
         "tie_count": tie,
-        "red_total_final_reward": r_total_final_reward,
-        "red_avg_final_reward": r_total_final_reward / num_games,
+        "red_total_sum_of_rewards": r_total_sum_of_rewards,
+        "red_avg_sum_of_rewards": r_total_sum_of_rewards / num_games,
     }
     if verbose:
         print(
