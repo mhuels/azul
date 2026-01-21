@@ -126,8 +126,9 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                                          **batch)
         all_losses[i, :] = losses
         # Update progress bar with current stats
-        pbar.set_description(f"Training rounds (score={all_avg_scores[i]:.1f}, "
-                             f"winrate={all_avg_winrates[i]:.2f}, loss={losses[-1]:.3f})")
+        pbar.set_description(
+            f"Training rounds (score={all_avg_scores[i]:.1f}, "
+            f"winrate={all_avg_winrates[i]:.2f}, reward={all_avg_final_rewards[i]:.2f}, loss={losses[-1]:.3f})")
         if (i + 1) % update_target_model_every_n_rounds == 0:
             model_target.set_weights(model_main.get_weights())
         completed_rounds += 1
