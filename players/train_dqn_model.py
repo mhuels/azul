@@ -91,6 +91,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     all_avg_scores: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     all_avg_sum_of_rewards: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
+    all_avg_q_chosen: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     pbar = tqdm(range(num_training_rounds), desc="Training rounds")
     best_round: int = -1
     completed_rounds: int = 0
@@ -108,6 +109,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         all_avg_sum_of_rewards[i] = kpis_curr_run["red_avg_sum_of_rewards"]
+        all_avg_q_chosen[i] = kpis_curr_run["red_avg_q_chosen"]
         for element in sink_curr_run:
             replay_buffer.add(**element)
         if i > 0 and all_avg_scores[i] > all_avg_scores[:i].max():
@@ -128,7 +130,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
         # Update progress bar with current stats
         pbar.set_description(
             f"Training rounds (score={all_avg_scores[i]:.1f}, "
-            f"winrate={all_avg_winrates[i]:.2f}, return={all_avg_sum_of_rewards[i]:.2f}, loss={losses[-1]:.3f})")
+            f"winrate={all_avg_winrates[i]:.2f}, return={all_avg_sum_of_rewards[i]:.2f}, Q={all_avg_q_chosen[i]:.2f}, loss={losses[-1]:.3f})")
         if (i + 1) % update_target_model_every_n_rounds == 0:
             model_target.set_weights(model_main.get_weights())
         completed_rounds += 1
@@ -141,10 +143,12 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     print(f"Average scores per round: {all_avg_scores}")
     print(f"Average winrates per round: {all_avg_winrates}")
     print(f"Average sum of rewards per round: {all_avg_sum_of_rewards}")
+    print(f"Average Q-values per round: {all_avg_q_chosen}")
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
     print(f"Average score (last round): {all_avg_scores[-1]:.1f}")
     print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
     print(f"Average sum of rewards (last round): {all_avg_sum_of_rewards[-1]:.3f}")
+    print(f"Average Q-value (last round): {all_avg_q_chosen[-1]:.3f}")
     with measure_time(times, "validation-play"):
         pgr.set_weights(model_main)
         sink_validation_run, kpis_validation_run = pgr.run_games(
@@ -163,6 +167,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     print(f"Validation average score: {kpis_validation_run['red_avg_score']}")
     print(f"Validation average winrate: {kpis_validation_run['red_win_rate']}")
     print(f"Validation average sum of rewards: {kpis_validation_run['red_avg_sum_of_rewards']}")
+    print(f"Validation average Q-value: {kpis_validation_run['red_avg_q_chosen']}")
 
     # Save replay buffer
     replay_buffer_path = Path("output/replay_buffer.h5")
@@ -219,11 +224,13 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "validation_avg_score": kpis_validation_run['red_avg_score'],
                     "validation_avg_winrate": kpis_validation_run['red_win_rate'],
                     "validation_avg_sum_of_rewards": kpis_validation_run['red_avg_sum_of_rewards'],
+                    "validation_avg_q_chosen": kpis_validation_run['red_avg_q_chosen'],
                     "final_loss_per_round": all_losses[:, -1].tolist(),
                     "losses": all_losses.tolist(),
                     "avg_scores": all_avg_scores.tolist(),
                     "avg_winrates": all_avg_winrates.tolist(),
                     "avg_sum_of_rewards": all_avg_sum_of_rewards.tolist(),
+                    "avg_q_chosen": all_avg_q_chosen.tolist(),
                     "best_round": best_round,
                     "best_avg_score": float(all_avg_scores[best_round]),
                     "best_avg_winrate": float(all_avg_winrates[best_round]),

@@ -16,6 +16,7 @@ class Sink:
         self.a_list: list[int] = []
         self.a_mask_list: list[np.ndarray] = []
         self.R_list: list[float] = []
+        self.Q_chosen_list: list[float] = []
         self.s2_list: list[np.ndarray] = []
         self.a2_mask_list: list[np.ndarray] = []
         self.done_list: list[bool] = []
@@ -27,6 +28,7 @@ class Sink:
         a: int,
         a_mask: np.ndarray,
         R: float,
+        Q_chosen: float,
         s2: np.ndarray,
         done: bool,
         a2_mask: np.ndarray,
@@ -36,6 +38,7 @@ class Sink:
         self.a_list.append(a)
         self.a_mask_list.append(a_mask)
         self.R_list.append(R)
+        self.Q_chosen_list.append(Q_chosen)
         self.s2_list.append(s2)
         self.done_list.append(done)
         self.a2_mask_list.append(a2_mask)
@@ -47,6 +50,7 @@ class Sink:
             f.create_dataset("a", data=np.array(self.a_list, dtype=np.int32))
             f.create_dataset("a_mask", data=np.stack(self.a_mask_list))
             f.create_dataset("R", data=np.array(self.R_list, dtype=np.float32))
+            f.create_dataset("Q_chosen", data=np.array(self.Q_chosen_list, dtype=np.float32))
             s2_dataset = f.create_dataset("s2", data=np.stack(self.s2_list))
             f.create_dataset("done", data=np.array(self.done_list, dtype=bool))
             f.create_dataset("a2_mask", data=np.stack(self.a2_mask_list))
@@ -61,6 +65,7 @@ class Sink:
             "a": tf.convert_to_tensor(self.a_list),
             "a_mask": tf.convert_to_tensor(self.a_mask_list),
             "R": tf.convert_to_tensor(self.R_list),
+            "Q_chosen": tf.convert_to_tensor(self.Q_chosen_list),
             "s2": tf.convert_to_tensor(self.s2_list),
             "done": tf.convert_to_tensor(self.done_list),
             "a2_mask": tf.convert_to_tensor(self.a2_mask_list),
@@ -75,6 +80,7 @@ class Sink:
                 "a": self.a_list[i],
                 "a_mask": self.a_mask_list[i],
                 "R": self.R_list[i],
+                "Q_chosen": self.Q_chosen_list[i],
                 "s2": self.s2_list[i],
                 "a2_mask": self.a2_mask_list[i],
                 "done": self.done_list[i],
@@ -94,6 +100,7 @@ class RingBuffer:
         self.a: np.ndarray = np.zeros((max_size, ), dtype=np.int32)
         self.a_mask: np.ndarray = np.zeros((max_size, A), dtype=np.bool_)
         self.R: np.ndarray = np.zeros((max_size), dtype=np.float32)
+        self.Q_chosen: np.ndarray = np.zeros((max_size), dtype=np.float32)
         self.s2: np.ndarray = np.zeros((max_size, S), dtype=np.float32)
         self.a2_mask: np.ndarray = np.zeros((max_size, A), dtype=np.bool_)
         self.done: np.ndarray = np.zeros((max_size, ), dtype=np.float32)
@@ -107,6 +114,7 @@ class RingBuffer:
         a: int,
         a_mask: np.ndarray,
         R: float,
+        Q_chosen: float,
         s2: np.ndarray,
         a2_mask: np.ndarray,
         done: bool,
@@ -121,6 +129,7 @@ class RingBuffer:
         self.a[self.idx] = a
         self.a_mask[self.idx] = a_mask
         self.R[self.idx] = R
+        self.Q_chosen[self.idx] = Q_chosen
         self.s2[self.idx] = s2
         self.a2_mask[self.idx] = a2_mask
         self.done[self.idx] = done
@@ -141,6 +150,7 @@ class RingBuffer:
             f.create_dataset("a", data=self.a)
             f.create_dataset("a_mask", data=self.a_mask)
             f.create_dataset("R", data=np.array(self.R, dtype=np.float32))
+            f.create_dataset("Q_chosen", data=np.array(self.Q_chosen, dtype=np.float32))
             s2_dataset = f.create_dataset("s2", data=self.s2)
             f.create_dataset("a2_mask", data=self.a2_mask)
             f.create_dataset("done", data=self.done)
@@ -156,6 +166,7 @@ class RingBuffer:
             "a": tf.convert_to_tensor(self.a[indices]),
             "a_mask": tf.convert_to_tensor(self.a_mask[indices]),
             "R": tf.convert_to_tensor(self.R[indices]),
+            "Q_chosen": tf.convert_to_tensor(self.Q_chosen[indices]),
             "s2": tf.convert_to_tensor(self.s2[indices]),
             "a2_mask": tf.convert_to_tensor(self.a2_mask[indices]),
             "done": tf.convert_to_tensor(self.done[indices]),
@@ -176,6 +187,8 @@ class RecordingPlayer:
             a = rl_utils.encode_action(move)
             a_mask = rl_utils.encode_legal_mask(moves)
             R = rl_utils.reward_for_move(game_state=game_state, move=move)
+            # Get Q-value from DQNPlayer if available
+            Q_chosen = getattr(self._base, 'last_q_chosen', float('nan'))
             s2 = np.zeros_like(s)  # added later from outside after the move is applied
             a2_mask = np.zeros_like(a_mask)  # added later from outside after the move is applied
             done = False  # added later from outside after the game ends
@@ -185,6 +198,7 @@ class RecordingPlayer:
                 a=a,
                 a_mask=a_mask,
                 R=R,
+                Q_chosen=Q_chosen,
                 s2=s2,
                 a2_mask=a2_mask,
                 done=done,

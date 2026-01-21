@@ -23,6 +23,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     avg_scores = training_history.get('avg_scores', [])
     avg_winrates = training_history.get('avg_winrates', [])
     avg_sum_of_rewards = training_history.get('avg_sum_of_rewards', [])
+    avg_q_chosen = training_history.get('avg_q_chosen', [])
 
     # Handle final_loss_per_round - if missing, extract from losses array
     final_loss_per_round = training_history.get('final_loss_per_round', [])
@@ -33,6 +34,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     avg_winrates = avg_winrates[:num_rounds]
     final_loss_per_round = final_loss_per_round[:num_rounds]
     avg_sum_of_rewards = avg_sum_of_rewards[:num_rounds]
+    avg_q_chosen = avg_q_chosen[:num_rounds]
 
     # Get the number of training rounds
     training_rounds = np.arange(1, num_rounds + 1)
@@ -91,14 +93,36 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     ax2.set_title('Final Loss per Round')
     ax2.grid(True, alpha=0.3)
 
-    # Hide unused subplot
-    axes[0, 2].axis('off')
+    # Plot 3: Average Q-value per Round
+    ax3 = axes[0, 2]
+    if len(avg_q_chosen) > 0:
+        # Plot raw noisy data with transparency
+        ax3.plot(training_rounds[:len(avg_q_chosen)],
+                 avg_q_chosen,
+                 marker='*',
+                 linewidth=1,
+                 markersize=3,
+                 color='#C1121F',
+                 alpha=0.3,
+                 label='Raw')
+        # Plot smoothed data as thick line
+        smoothed_q_chosen = sliding_window_average(avg_q_chosen, window_size)
+        ax3.plot(training_rounds[:len(avg_q_chosen)],
+                 smoothed_q_chosen,
+                 linewidth=3,
+                 color='#C1121F',
+                 label=f'Smoothed (window={window_size})')
+        ax3.legend(loc='best', fontsize=8)
+    ax3.set_xlabel('Training Round')
+    ax3.set_ylabel('Average Q-value')
+    ax3.set_title('Average Q-value (Predicted Return) per Round')
+    ax3.grid(True, alpha=0.3)
 
-    # Plot 3: Average Win Rate per Round
-    ax3 = axes[1, 0]
+    # Plot 4: Average Win Rate per Round
+    ax4 = axes[1, 0]
     if len(avg_winrates) > 0:
         # Plot raw noisy data with transparency
-        ax3.plot(training_rounds[:len(avg_winrates)],
+        ax4.plot(training_rounds[:len(avg_winrates)],
                  avg_winrates,
                  marker='^',
                  linewidth=1,
@@ -108,23 +132,23 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
                  label='Raw')
         # Plot smoothed data as thick line
         smoothed_winrates = sliding_window_average(avg_winrates, window_size)
-        ax3.plot(training_rounds[:len(avg_winrates)],
+        ax4.plot(training_rounds[:len(avg_winrates)],
                  smoothed_winrates,
                  linewidth=3,
                  color='#F18F01',
                  label=f'Smoothed (window={window_size})')
-        ax3.legend(loc='best', fontsize=8)
-    ax3.set_xlabel('Training Round')
-    ax3.set_ylabel('Average Win Rate')
-    ax3.set_title('Average Win Rate per Round')
-    ax3.grid(True, alpha=0.3)
-    ax3.set_ylim([-0.05, 1.05])
+        ax4.legend(loc='best', fontsize=8)
+    ax4.set_xlabel('Training Round')
+    ax4.set_ylabel('Average Win Rate')
+    ax4.set_title('Average Win Rate per Round')
+    ax4.grid(True, alpha=0.3)
+    ax4.set_ylim([-0.05, 1.05])
 
-    # Plot 4: Average Sum of Rewards (Return) per Round
-    ax4 = axes[1, 1]
+    # Plot 5: Average Sum of Rewards (Return) per Round
+    ax5 = axes[1, 1]
     if len(avg_sum_of_rewards) > 0:
         # Plot raw noisy data with transparency
-        ax4.plot(training_rounds[:len(avg_sum_of_rewards)],
+        ax5.plot(training_rounds[:len(avg_sum_of_rewards)],
                  avg_sum_of_rewards,
                  marker='d',
                  linewidth=1,
@@ -134,20 +158,20 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
                  label='Raw')
         # Plot smoothed data as thick line
         smoothed_sum_of_rewards = sliding_window_average(avg_sum_of_rewards, window_size)
-        ax4.plot(training_rounds[:len(avg_sum_of_rewards)],
+        ax5.plot(training_rounds[:len(avg_sum_of_rewards)],
                  smoothed_sum_of_rewards,
                  linewidth=3,
                  color='#6A994E',
                  label=f'Smoothed (window={window_size})')
-        ax4.legend(loc='best', fontsize=8)
-    ax4.set_xlabel('Training Round')
-    ax4.set_ylabel('Average Sum of Rewards')
-    ax4.set_title('Average Sum of Rewards (Return) per Round')
-    ax4.grid(True, alpha=0.3)
+        ax5.legend(loc='best', fontsize=8)
+    ax5.set_xlabel('Training Round')
+    ax5.set_ylabel('Average Sum of Rewards')
+    ax5.set_title('Average Sum of Rewards (Return) per Round')
+    ax5.grid(True, alpha=0.3)
 
-    # Plot 5: Summary statistics
-    ax5 = axes[1, 2]
-    ax5.axis('off')
+    # Plot 6: Summary statistics
+    ax6 = axes[1, 2]
+    ax6.axis('off')
 
     # Display key training parameters and final metrics
     training_params = data.get('training_parameters', {})
@@ -162,6 +186,7 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
                     f"  Validation Avg Score: {training_history.get('validation_avg_score', 0):.2f}\n"
                     f"  Validation Win Rate: {training_history.get('validation_avg_winrate', 0):.2f}\n"
                     f"  Validation Sum of Rewards: {training_history.get('validation_avg_sum_of_rewards', 0):.3f}\n"
+                    f"  Validation Avg Q-value: {training_history.get('validation_avg_q_chosen', 0):.3f}\n"
                     f"\n"
                     f"Training Parameters:\n"
                     f"  Batch Size: {training_params.get('batch_size', 'N/A')}\n"
@@ -169,10 +194,10 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
                     f"  Buffer Size: {training_params.get('buffer_size', 'N/A')}\n"
                     f"  Games/Round: {training_params.get('num_games_per_round', 'N/A')}\n")
 
-    ax5.text(0.1,
+    ax6.text(0.1,
              0.9,
              summary_text,
-             transform=ax5.transAxes,
+             transform=ax6.transAxes,
              fontsize=10,
              verticalalignment='top',
              fontfamily='monospace',

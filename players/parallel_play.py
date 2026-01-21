@@ -117,6 +117,8 @@ class ParallelGameRunner:
             "tie_count": 0,
             "red_total_sum_of_rewards": 0,
             "red_avg_sum_of_rewards": 0,
+            "red_total_q_chosen": 0,
+            "red_avg_q_chosen": 0,
         }
 
         for sink, kpis in results:
@@ -125,6 +127,7 @@ class ParallelGameRunner:
             merged_sink.a_list.extend(sink.a_list)
             merged_sink.a_mask_list.extend(sink.a_mask_list)
             merged_sink.R_list.extend(sink.R_list)
+            merged_sink.Q_chosen_list.extend(sink.Q_chosen_list)
             merged_sink.s2_list.extend(sink.s2_list)
             merged_sink.a2_mask_list.extend(sink.a2_mask_list)
             merged_sink.done_list.extend(sink.done_list)
@@ -135,11 +138,15 @@ class ParallelGameRunner:
             merged_kpis["blue_win_count"] += kpis["blue_win_count"]
             merged_kpis["tie_count"] += kpis["tie_count"]
             merged_kpis["red_total_sum_of_rewards"] += kpis["red_total_sum_of_rewards"]
+            merged_kpis["red_total_q_chosen"] += kpis["red_total_q_chosen"]
 
         merged_kpis["red_avg_score"] = merged_kpis["red_total_score"] / num_games
         merged_kpis["blue_avg_score"] = merged_kpis["blue_total_score"] / num_games
         merged_kpis["red_win_rate"] = merged_kpis["red_win_count"] / num_games
         merged_kpis["blue_win_rate"] = merged_kpis["blue_win_count"] / num_games
         merged_kpis["red_avg_sum_of_rewards"] = merged_kpis["red_total_sum_of_rewards"] / num_games
+        num_decisions = len(merged_sink.Q_chosen_list)
+        merged_kpis["red_avg_q_chosen"] = merged_kpis[
+            "red_total_q_chosen"] / num_decisions if num_decisions > 0 else float('nan')
 
         return merged_sink, merged_kpis

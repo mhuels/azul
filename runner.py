@@ -290,6 +290,9 @@ def run_simple(model: keras.Model,
     b_win_rate = b_win / num_games
     # Calculate average sum of rewards per game (the return/cumulative reward)
     r_total_sum_of_rewards = sum(players[0].sink.R_list)
+    # Calculate average Q-value across all decisions
+    r_total_q_chosen = sum(players[0].sink.Q_chosen_list)
+    num_decisions = len(players[0].sink.Q_chosen_list)
     kpis = {
         "red_total_score": r_total,
         "blue_total_score": b_total,
@@ -302,6 +305,8 @@ def run_simple(model: keras.Model,
         "tie_count": tie,
         "red_total_sum_of_rewards": r_total_sum_of_rewards,
         "red_avg_sum_of_rewards": r_total_sum_of_rewards / num_games,
+        "red_total_q_chosen": r_total_q_chosen,
+        "red_avg_q_chosen": r_total_q_chosen / num_decisions if num_decisions > 0 else float('nan'),
     }
     if verbose:
         print(
