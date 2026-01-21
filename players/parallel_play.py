@@ -115,6 +115,8 @@ class ParallelGameRunner:
             "red_win_rate": 0,
             "blue_win_rate": 0,
             "tie_count": 0,
+            "red_total_final_reward": 0,
+            "red_avg_final_reward": 0,
         }
 
         for sink, kpis in results:
@@ -132,10 +134,12 @@ class ParallelGameRunner:
             merged_kpis["red_win_count"] += kpis["red_win_count"]
             merged_kpis["blue_win_count"] += kpis["blue_win_count"]
             merged_kpis["tie_count"] += kpis["tie_count"]
+            merged_kpis["red_total_final_reward"] += kpis["red_total_final_reward"]
 
         merged_kpis["red_avg_score"] = merged_kpis["red_total_score"] / num_games
         merged_kpis["blue_avg_score"] = merged_kpis["blue_total_score"] / num_games
         merged_kpis["red_win_rate"] = merged_kpis["red_win_count"] / num_games
         merged_kpis["blue_win_rate"] = merged_kpis["blue_win_count"] / num_games
+        merged_kpis["red_avg_final_reward"] = merged_kpis["red_total_final_reward"] / num_games
 
         return merged_sink, merged_kpis
