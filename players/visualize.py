@@ -91,6 +91,9 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     ax2.set_title('Final Loss per Round')
     ax2.grid(True, alpha=0.3)
 
+    # Hide unused subplot
+    axes[0, 2].axis('off')
+
     # Plot 3: Average Win Rate per Round
     ax3 = axes[1, 0]
     if len(avg_winrates) > 0:
