@@ -125,12 +125,12 @@ def decode_action_id(single_id: int,
     return source_idx, color_idx, line_idx
 
 
-def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray, epsilon: float = 0.) -> int:
+def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray, epsilon: float = 0.) -> tuple[int, float]:
     """
     :type s: np.ndarray (shape=(N,))
     :type mask: np.ndarray (shape=(num_actions,))
-    :return: action index
-    :rtype: tuple (source_idx, color_idx, line_idx)
+    :return: action index and Q-value of chosen action
+    :rtype: tuple[int, float]
     """
     if not mask.any():
         raise ValueError("No legal actions in mask.")
@@ -142,7 +142,8 @@ def policy(model: keras.Model, s: np.ndarray, mask: np.ndarray, epsilon: float =
         a = int(np.random.choice(legal_actions))
     else:
         a = int(tf.argmax(q_masked_tf))
-    return a
+    q_chosen = float(q_tf[a].numpy())
+    return a, q_chosen
 
 
 def decode_action(action_idx: int, moves: list[Move]) -> Move:
