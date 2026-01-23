@@ -11,7 +11,8 @@
             "module": "runner",
             "args": [
                 "--delay=0",
-                "-q",
+                "--modelPath",
+                "models\\dqn\\network_size\\DQN_128x128x128_nrounds=42000_20260122-073636.keras",
                 "--saveDecisionData"
             ]
         },
