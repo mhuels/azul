@@ -78,8 +78,12 @@ play time goes down significantly; overhead at higher number of cores as expecte
 * during the training, these both increase over time; predicted return lags behind; as the predicted return improves, the policy improves, which let's the measured return improve; convergence after around 40k training rounds, but still slowly increasing
 * average measured return is currently higher than average score -> sign of a bug within the reward function
   * this became a lot more apparent for a run without prepayment (already getting scores while filling a line instead of only at the end)
-  * one bug fixed which led to the model always prioritizing the rightmost column -> fixing it led to an score increase from 31 -> 47
-  * there should still be a bug somewhere, because the measured return is still higher than the measured scores
+  * fixed one bug which led to the model always prioritizing the rightmost column -> fixing it led to an score increase from 31 -> 47
+  * fixed another bug in the reward function which rewarded "bad" moves (like putting stones to the floor line) when the tile color matched a line which was already full -> fixing it led to another score increase from 47 -> 55
+  * now, the average measured return is slightly lower than the average score
+  * the return could be identical to the score with two more adjustments
+    1. account for already finished lines when estimating the reward for placing a tile -> return is too low because this is missing
+    2. remove prepayment -> return is currently too high because some prepayed rewards are not fulfilled later by actual scoring; prepayment should not be necessary for DQN, because Bellman's equation allows DQN to "learn" future rewards; however, training might be slower without prepayment
 * convergence is slower now -> increased training rounds from 6k to 42k
 
 <table>
@@ -98,5 +102,13 @@ play time goes down significantly; overhead at higher number of cores as expecte
 ![After bugfix with 50% prepayment](dqn_rounds=42000_bug_fixed.png)
 
 </td>
+<td>
+
+**After second bugfix with 50% prepayment**
+
+![After second bugfix with 50% prepayment](dqn_rounds=42000_bug_fixed2.png)
+
+</td>
 </tr>
 </table>
+

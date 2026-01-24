@@ -12,7 +12,7 @@
             "args": [
                 "--delay=0",
                 "--modelPath",
-                "models\\dqn\\network_size\\DQN_128x128x128_nrounds=42000_20260122-073636.keras",
+                "models\\dqn\\reward_fixes_and_improvements\\DQN_128x128x128_nrounds=42000_20260124-075243.keras",
                 "--saveDecisionData"
             ]
         },
