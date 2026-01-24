@@ -8,7 +8,7 @@ from pathlib import Path
 from tqdm import tqdm
 
 from players.custom_imports import keras
-from players.recording_player import Sink
+from players.recording_player import RewardMethod, Sink
 from runner import run_simple
 
 _WORKER_MODEL: keras.Model | None = None  # each worker has its own model instance
@@ -28,7 +28,7 @@ def _worker_set_weights(weights):
     return True
 
 
-def _worker_run_game(seed: int, epsilon: float = 0.):
+def _worker_run_game(seed: int, epsilon: float = 0., reward_method: RewardMethod = "immediate"):
     """Run a single game with the given seed."""
     global _WORKER_MODEL
     return run_simple(
@@ -36,6 +36,7 @@ def _worker_run_game(seed: int, epsilon: float = 0.):
         num_games=1,
         seeds=[seed],
         epsilon=epsilon,
+        reward_method=reward_method,
         verbose=False,
         show_progress=False,
     )
@@ -43,7 +44,7 @@ def _worker_run_game(seed: int, epsilon: float = 0.):
 
 class ParallelGameRunner:
 
-    def __init__(self, model: keras.Model, num_processes: int | None = None):
+    def __init__(self, model: keras.Model, num_processes: int | None = None, reward_method: RewardMethod = "immediate"):
         if num_processes is None:
             num_processes = os.cpu_count() or 1
         self.num_processes = max(1, num_processes)
@@ -53,6 +54,7 @@ class ParallelGameRunner:
         tmp.close()
         model.save(tmp.name)
         self.model_path = Path(tmp.name)
+        self.reward_method = reward_method
 
         # each worker will load its own model instance (_WORKER_MODEL is NOT shared)
         ctx = get_context("spawn")
@@ -98,7 +100,9 @@ class ParallelGameRunner:
             seeds = [secrets.randbits(64) for _ in range(num_games)]
 
         # Each task is now a single game; workers pick them up as they become available
-        async_results = self.pool.starmap(_worker_run_game, list(zip(seeds, [epsilon] * num_games)), chunksize=1)
+        async_results = self.pool.starmap(_worker_run_game,
+                                          list(zip(seeds, [epsilon] * num_games, [self.reward_method] * num_games)),
+                                          chunksize=1)
         if show_progress:
             async_results = tqdm(async_results, total=num_games, desc=progress_desc)
         results = list(async_results)

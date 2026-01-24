@@ -52,7 +52,8 @@ def main(debug: bool = False, visualize: bool = False) -> int:
     learning_rate = 1e-4
     soft_update_factor = 0.01  # set to 1.0 for hard update
     epsilon = 0.01  # for epsilon-greedy policy in workers, choose 0.0 for greedy
-    num_training_rounds = 500
+    reward_method = "delayed"  # "immediate" or "delayed"
+    num_training_rounds = 100
     update_target_model_every_n_rounds = 5
     num_validation_games = 100
 
@@ -78,7 +79,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
 
     times: dict[str, float] = {}
 
-    pgr = ParallelGameRunner(model_main, num_processes=num_processes)
+    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_method=reward_method)
 
     # warm-up replay buffer
     with measure_time(times, "warm-up-play"):
@@ -210,6 +211,7 @@ def main(debug: bool = False, visualize: bool = False) -> int:
                     "learning_rate": learning_rate,
                     "soft_update_factor": soft_update_factor,
                     "epsilon": epsilon,
+                    "reward_method": reward_method,
                     "num_training_rounds": num_training_rounds,
                     "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
                     "num_validation_games": num_validation_games,

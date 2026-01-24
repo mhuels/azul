@@ -173,7 +173,17 @@ class AdvanceGameRunner:
                 continue
 
             # It is the end of round
+            # Store previous scores
+            prev_scores = [plr.score for plr in self.game_state.players]
             self.game_state.ExecuteEndOfRound()
+
+            # Update recording players with actual score changes
+            for i in player_order:
+                player = self.players[i]
+                if hasattr(player, 'update_last_reward'):
+                    score_change = self.game_state.players[i].score - prev_scores[i]
+                    player.update_last_reward(score_change)
+
             if self.displayer is not None:
                 self.displayer.EndRound(self.game_state)
 

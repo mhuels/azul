@@ -1,3 +1,5 @@
+from typing import Literal
+
 import h5py
 import numpy as np
 import tensorflow as tf
@@ -5,6 +7,8 @@ import tensorflow as tf
 from advance_model import AdvancePlayer
 from model import GameState, Move
 from players import rl_utils
+
+RewardMethod = Literal["immediate", "delayed"]
 
 
 class Sink:
@@ -175,10 +179,11 @@ class RingBuffer:
 
 class RecordingPlayer:
 
-    def __init__(self, base_player: AdvancePlayer, enabled: bool = True):
+    def __init__(self, base_player: AdvancePlayer, enabled: bool = True, reward_method: str = "immediate"):
         self._base = base_player
         self.sink = Sink()
         self.enabled = enabled
+        self.reward_method = reward_method
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         move = self._base.SelectMove(moves, game_state)
@@ -186,7 +191,10 @@ class RecordingPlayer:
             s, s_labels = rl_utils.encode_state(game_state)
             a = rl_utils.encode_action(move)
             a_mask = rl_utils.encode_legal_mask(moves)
-            R = rl_utils.reward_for_move(game_state=game_state, move=move)
+            if self.reward_method == "immediate":
+                R = rl_utils.reward_for_move(game_state=game_state, move=move)
+            else:
+                R = 0.0  # delayed reward to be filled later
             # Get Q-value from DQNPlayer if available
             Q_chosen = getattr(self._base, 'last_q_chosen', float('nan'))
             s2 = np.zeros_like(s)  # added later from outside after the move is applied
@@ -206,6 +214,11 @@ class RecordingPlayer:
             if s_labels is not None and self.sink.s_labels is None:
                 self.sink.s_labels = s_labels
         return move
+
+    def update_last_reward(self, score_change: int | float):
+        """Update the reward of the most recent move with actual score change."""
+        if self.enabled and self.reward_method == "delayed" and len(self.sink.R_list) > 0:
+            self.sink.R_list[-1] = float(score_change)
 
     def __getattr__(self, name):
         # Called only if attribute is not found on RecordingPlayer

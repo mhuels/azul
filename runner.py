@@ -15,7 +15,7 @@ from players.custom_imports import keras
 from players.dqn_player import DQNPlayer
 from players.imitation_player import ImitationPlayer
 from players.naive_player import NaivePlayer
-from players.recording_player import RecordingPlayer, Sink
+from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
 class HidePrint:
@@ -48,7 +48,8 @@ def run(options):
     players = [
         # NaivePlayer(0),
         RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
-                        enabled=options.saveDecisionData),
+                        enabled=options.saveDecisionData,
+                        reward_method="delayed"),
         # ImitationPlayer(0),
         # DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
         NaivePlayer(1),
@@ -231,6 +232,7 @@ def run_simple(model: keras.Model,
                num_games: int = 1,
                seeds: list[int] | None = None,
                epsilon: float = 0.,
+               reward_method: RewardMethod = "immediate",
                verbose: bool = False,
                show_progress: bool = True,
                progress_desc: str = "Running games") -> tuple[Sink, dict]:
@@ -240,7 +242,7 @@ def run_simple(model: keras.Model,
     :rtype: tuple[Sink, dict]
     """
     players = [
-        RecordingPlayer(DQNPlayer(0, model=model, epsilon=epsilon), enabled=True),
+        RecordingPlayer(DQNPlayer(0, model=model, epsilon=epsilon), enabled=True, reward_method=reward_method),
         NaivePlayer(1),
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
