@@ -205,6 +205,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
                     "num_units": units,
                 },
                 "training_parameters": {
+                    "init_model_path": str(init_model_path) if init_model_path is not None else None,
                     "buffer_size": buffer_size,
                     "num_warmup_games": num_warmup_games,
                     "approx_num_warmup_decisions": approx_num_warmup_decisions,
