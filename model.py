@@ -435,6 +435,16 @@ class PlayerState:
         self.grid_state[row, col] = 0  # undo placement
         return bonus
 
+    def _penalty_for_placing_floor_tiles(self, num_to_floor: int) -> float:
+        penalty = 0.0
+        already_on_floor = sum(self.floor)
+        for i in range(num_to_floor):
+            floor_position = already_on_floor + i
+            if floor_position < len(self.FLOOR_SCORES):
+                penalty += self.FLOOR_SCORES[floor_position]
+            # tiles beyond position 6 don't incur additional penalty (they're discarded)
+        return penalty
+
 
 # The GameState class encapsulates the state of the game: the game
 # state for each player; the state of the factory displays and
