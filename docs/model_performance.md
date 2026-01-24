@@ -67,3 +67,25 @@ play time goes down significantly; overhead at higher number of cores as expecte
 * try different reward functions and then epsilon-greedy learning
 * interesting observation: this run's policy tries to complete the first column and first two rows
   * both the best model (after ~400 rounds) as well as the final model (after 6000 rounds), but the best one was doing it better
+
+## fixing the reward function
+
+* added epsilon-greedy method -> slight improvement (will investigate impact later)
+* added another hidden layer (now 128x128x128) to the neural net to allow for more precise Q predictions (will investigate impact later)
+* added two new metrics
+  * average sum of rewards (return) per round -> actual measured return per played game
+  * average Q-value (predicted return) per round -> predicted return over the span of a played game
+* during the training, these both increase over time; predicted return lags behind; as the predicted return improves, the policy improves, which let's the measured return improve; convergence after around 40k training rounds, but still slowly increasing
+* average measured return is currently higher than average score -> sign of a bug within the reward function
+  * this became a lot more apparent for a run without prepayment (already getting scores while filling a line instead of only at the end)
+  * one bug fixed which led to the model always prioritizing the rightmost column -> fixing it led to an score increase from 31 -> 47
+  * there should still be a bug somewhere, because the measured return is still higher than the measured scores
+* convergence is slower now -> increased training rounds from 6k to 42k
+
+Before bugfix without prepayment
+
+![Before bugfix without prepayment](dqn_rounds=42000_no_prepayment.png)
+
+After bugfix with 50% prepayment
+
+![After bugfix with 50% prepayment](dqn_rounds=42000_bug_fixed.png)
