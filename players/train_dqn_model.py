@@ -36,35 +36,8 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
 
     # Initialize model
     model_main = rl_utils.initialize_model()
-
-    # Load weights from file if specified
     if init_model_path is not None:
-        print(f"Loading model weights from {init_model_path}")
-        try:
-            loaded_model = keras.models.load_model(init_model_path)
-            loaded_weights = loaded_model.get_weights()
-
-            # Check weight compatibility before setting
-            main_weights = model_main.get_weights()
-            if len(loaded_weights) != len(main_weights):
-                raise ValueError(f"Weight incompatibility: loaded model has {len(loaded_weights)} weight arrays, "
-                                 f"but initialized model has {len(main_weights)} weight arrays. "
-                                 f"Model architectures must match.")
-
-            for i, (loaded_w, main_w) in enumerate(zip(loaded_weights, main_weights)):
-                if loaded_w.shape != main_w.shape:
-                    raise ValueError(f"Weight incompatibility at layer {i}: "
-                                     f"loaded shape {loaded_w.shape} != initialized shape {main_w.shape}. "
-                                     f"Model architectures must match.")
-
-            # If we got here, weights are compatible
-            model_main.set_weights(loaded_weights)
-            print(f"Successfully loaded {len(loaded_weights)} weight arrays from {init_model_path}")
-
-        except Exception as e:
-            print(f"\nERROR: Failed to load model weights from {init_model_path}")
-            print(f"Error details: {e}")
-            raise
+        load_model_weights(model_main, init_model_path)
 
     model_target = deepcopy(model_main)
     model_best = deepcopy(model_main)
@@ -348,6 +321,36 @@ def calc_loss(
     y = tf.stop_gradient(y)
     loss = tf.keras.losses.Huber()(y, q_sa)
     return loss
+
+
+def load_model_weights(model: keras.Model, from_path: Path | None) -> None:
+    """Load weights from file if specified"""
+    print(f"Loading model weights from {from_path}")
+    try:
+        loaded_model = keras.models.load_model(from_path)
+        loaded_weights = loaded_model.get_weights()
+
+        # Check weight compatibility before setting
+        weights = model.get_weights()
+        if len(loaded_weights) != len(weights):
+            raise ValueError(f"Weight incompatibility: loaded model has {len(loaded_weights)} weight arrays, "
+                             f"but initialized model has {len(weights)} weight arrays. "
+                             f"Model architectures must match.")
+
+        for i, (loaded_w, main_w) in enumerate(zip(loaded_weights, weights)):
+            if loaded_w.shape != main_w.shape:
+                raise ValueError(f"Weight incompatibility at layer {i}: "
+                                 f"loaded shape {loaded_w.shape} != initialized shape {main_w.shape}. "
+                                 f"Model architectures must match.")
+
+        # If we got here, weights are compatible
+        model.set_weights(loaded_weights)
+        print(f"Successfully loaded {len(loaded_weights)} weight arrays from {from_path}")
+
+    except Exception as e:
+        print(f"\nERROR: Failed to load model weights from {from_path}")
+        print(f"Error details: {e}")
+        raise
 
 
 if __name__ == "__main__":
