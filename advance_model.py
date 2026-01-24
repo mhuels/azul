@@ -6,6 +6,7 @@
 # - args players_namelist, name to display
 # - return replay, a dict
 
+from contextlib import contextmanager
 import copy
 import random
 
@@ -173,16 +174,8 @@ class AdvanceGameRunner:
                 continue
 
             # It is the end of round
-            # Store previous scores
-            prev_scores = [plr.score for plr in self.game_state.players]
-            self.game_state.ExecuteEndOfRound()
-
-            # Update recording players with actual score changes
-            for i in player_order:
-                player = self.players[i]
-                if hasattr(player, 'update_last_reward'):
-                    score_change = self.game_state.players[i].score - prev_scores[i]
-                    player.update_last_reward(score_change)
+            with self._track_score_changes(player_order):
+                self.game_state.ExecuteEndOfRound()
 
             if self.displayer is not None:
                 self.displayer.EndRound(self.game_state)
@@ -231,10 +224,23 @@ class AdvanceGameRunner:
                     self.displayer.StartRound(self.game_state)
 
         # Score player bonuses
-        player_traces = self._EndGame(player_order, isTimeOut=False)
+        with self._track_score_changes(player_order):
+            player_traces = self._EndGame(player_order, isTimeOut=False)
 
         # Return scores
         return player_traces
+
+    @contextmanager
+    def _track_score_changes(self, player_order: list[int]):
+        """Context manager to track and update score changes for recording players."""
+        prev_scores = [plr.score for plr in self.game_state.players]
+        yield
+        # After the yield, update recording players with actual score changes
+        for i in player_order:
+            player = self.players[i]
+            if hasattr(player, 'update_last_reward'):
+                score_change = self.game_state.players[i].score - prev_scores[i]
+                player.update_last_reward(score_change)
 
 
 class ReplayRunner:
