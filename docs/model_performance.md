@@ -85,6 +85,10 @@ play time goes down significantly; overhead at higher number of cores as expecte
     1. account for already finished lines when estimating the reward for placing a tile -> return is too low because this is missing
     2. remove prepayment -> return is currently too high because some prepayed rewards are not fulfilled later by actual scoring; prepayment should not be necessary for DQN, because Bellman's equation allows DQN to "learn" future rewards; however, training might be slower without prepayment
 * convergence is slower now -> increased training rounds from 6k to 42k
+* playstyle inspection (after both bugfixes):
+  * prioritizes column 2 and rows 1+2, then column 1 -> then row 3
+  * no set bonusses yet
+  * first round uses diagonal placement + connects them in next round (total of 6 points for 3 tiles) -> better than vertical placement + horizontal in next round (total of 5 points for 3 tiles)
 
 <table>
 <tr>

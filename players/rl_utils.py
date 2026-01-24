@@ -83,8 +83,10 @@ def reward_for_move(game_state: GameState, move: Move, prepay_ratio: float = 0.5
     if player_state.lines_number[pline_dest] + tgrab.num_to_pattern_line >= player_state.lines_capacity[pline_dest]:
         reward += (1 - prepay_ratio) * ratio_finished * expected_reward_for_line_completion
     reward -= float(tgrab.num_to_floor_line)
+    # TODO: use actual penalty values (more penalty the more tiles go to floor line [scaling])
     if not game_state.first_player_taken and move_type == MoveType.TAKE_FROM_CENTRE:
         reward -= 1.0
+    # TODO: negative reward can't be larger than current score
     return reward
 
 
