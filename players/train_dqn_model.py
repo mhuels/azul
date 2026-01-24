@@ -56,7 +56,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
     soft_update_factor = 0.01  # set to 1.0 for hard update
     epsilon = 0.01  # for epsilon-greedy policy in workers, choose 0.0 for greedy
     reward_method = "delayed"  # "immediate" or "delayed"
-    num_training_rounds = 100
+    num_training_rounds = 500
     update_target_model_every_n_rounds = 5
     num_validation_games = 100
 
@@ -144,11 +144,6 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
         print(f"Training interrupted by user (round {completed_rounds}/{num_training_rounds}).")
 
     np.set_printoptions(precision=3)
-    print(f"Final loss per round: {all_losses[:, -1]}")
-    print(f"Average scores per round: {all_avg_scores}")
-    print(f"Average winrates per round: {all_avg_winrates}")
-    print(f"Average sum of rewards per round: {all_avg_sum_of_rewards}")
-    print(f"Average Q-values per round: {all_avg_q_chosen}")
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
     print(f"Average score (last round): {all_avg_scores[-1]:.1f}")
     print(f"Average winrate (last round): {all_avg_winrates[-1]:.2f}")
