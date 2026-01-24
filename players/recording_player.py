@@ -215,10 +215,10 @@ class RecordingPlayer:
                 self.sink.s_labels = s_labels
         return move
 
-    def update_last_reward(self, score_change: int | float):
-        """Update the reward of the most recent move with actual score change."""
+    def accumulate_last_reward(self, score_change: int | float):
+        """Accumulate additional reward for the most recent move with actual score change."""
         if self.enabled and self.reward_method == "delayed" and len(self.sink.R_list) > 0:
-            self.sink.R_list[-1] = float(score_change)
+            self.sink.R_list[-1] += float(score_change)
 
     def __getattr__(self, name):
         # Called only if attribute is not found on RecordingPlayer

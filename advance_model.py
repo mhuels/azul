@@ -238,9 +238,9 @@ class AdvanceGameRunner:
         # After the yield, update recording players with actual score changes
         for i in player_order:
             player = self.players[i]
-            if hasattr(player, 'update_last_reward'):
+            if hasattr(player, 'accumulate_last_reward'):
                 score_change = self.game_state.players[i].score - prev_scores[i]
-                player.update_last_reward(score_change)
+                player.accumulate_last_reward(score_change)
 
 
 class ReplayRunner:
