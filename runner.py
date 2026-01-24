@@ -47,10 +47,10 @@ def run(options):
     players_names = []
     players = [
         # NaivePlayer(0),
-        # RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
-        #                 enabled=options.saveDecisionData),
+        RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
+                        enabled=options.saveDecisionData),
         # ImitationPlayer(0),
-        DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
+        # DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
         NaivePlayer(1),
     ]
     random_seed = 90054

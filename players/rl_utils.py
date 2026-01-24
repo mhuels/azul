@@ -76,12 +76,12 @@ def reward_for_move(game_state: GameState, move: Move, prepay_ratio: float = 0.5
         player_state._score_for_placing_tile(row=pline_dest, col=col) +
         player_state._EndOfGameScoreForPlacingTile(row=pline_dest, col=col))
     # TODO: account for other completed tiles in this round
-    # Reward for filling pattern line (first half)
+    # Reward for filling pattern line (prepayment)
     ratio_finished = float(tgrab.num_to_pattern_line) / player_state.lines_capacity[pline_dest]
     reward += prepay_ratio * ratio_finished * expected_reward_for_line_completion
-    # Final reward for completing a line (other half)
+    # Final reward for completing a line (remaining payment)
     if player_state.lines_number[pline_dest] + tgrab.num_to_pattern_line >= player_state.lines_capacity[pline_dest]:
-        reward += (1 - prepay_ratio) * expected_reward_for_line_completion
+        reward += (1 - prepay_ratio) * ratio_finished * expected_reward_for_line_completion
     reward -= float(tgrab.num_to_floor_line)
     if not game_state.first_player_taken and move_type == MoveType.TAKE_FROM_CENTRE:
         reward -= 1.0
