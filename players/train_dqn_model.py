@@ -28,7 +28,7 @@ def _signal_handler(signum, frame):
     _interrupt_requested = True
 
 
-def main(debug: bool = False, visualize: bool = False) -> int:
+def main(debug: bool = False, visualize: bool = False, init_model_path: Path | None = None) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
 
@@ -36,6 +36,36 @@ def main(debug: bool = False, visualize: bool = False) -> int:
 
     # Initialize model
     model_main = rl_utils.initialize_model()
+
+    # Load weights from file if specified
+    if init_model_path is not None:
+        print(f"Loading model weights from {init_model_path}")
+        try:
+            loaded_model = keras.models.load_model(init_model_path)
+            loaded_weights = loaded_model.get_weights()
+
+            # Check weight compatibility before setting
+            main_weights = model_main.get_weights()
+            if len(loaded_weights) != len(main_weights):
+                raise ValueError(f"Weight incompatibility: loaded model has {len(loaded_weights)} weight arrays, "
+                                 f"but initialized model has {len(main_weights)} weight arrays. "
+                                 f"Model architectures must match.")
+
+            for i, (loaded_w, main_w) in enumerate(zip(loaded_weights, main_weights)):
+                if loaded_w.shape != main_w.shape:
+                    raise ValueError(f"Weight incompatibility at layer {i}: "
+                                     f"loaded shape {loaded_w.shape} != initialized shape {main_w.shape}. "
+                                     f"Model architectures must match.")
+
+            # If we got here, weights are compatible
+            model_main.set_weights(loaded_weights)
+            print(f"Successfully loaded {len(loaded_weights)} weight arrays from {init_model_path}")
+
+        except Exception as e:
+            print(f"\nERROR: Failed to load model weights from {init_model_path}")
+            print(f"Error details: {e}")
+            raise
+
     model_target = deepcopy(model_main)
     model_best = deepcopy(model_main)
 
@@ -327,5 +357,10 @@ if __name__ == "__main__":
                         action="store_true",
                         default=False,
                         help="Visualize training history after training completes")
+    parser.add_argument(
+        "--init-model",
+        type=Path,
+        default=None,
+        help="Path to a model file to load weights from. The model architecture must match the initialized model.")
     args = parser.parse_args()
-    main(debug=args.debug, visualize=args.visualize)
+    main(debug=args.debug, visualize=args.visualize, init_model_path=args.init_model)
