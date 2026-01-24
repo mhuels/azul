@@ -82,10 +82,21 @@ play time goes down significantly; overhead at higher number of cores as expecte
   * there should still be a bug somewhere, because the measured return is still higher than the measured scores
 * convergence is slower now -> increased training rounds from 6k to 42k
 
-Before bugfix without prepayment
+<table>
+<tr>
+<td>
+
+**Before bugfix without prepayment**
 
 ![Before bugfix without prepayment](dqn_rounds=42000_no_prepayment.png)
 
-After bugfix with 50% prepayment
+</td>
+<td>
+
+**After bugfix with 50% prepayment**
 
 ![After bugfix with 50% prepayment](dqn_rounds=42000_bug_fixed.png)
+
+</td>
+</tr>
+</table>
