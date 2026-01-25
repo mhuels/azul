@@ -116,3 +116,18 @@ play time goes down significantly; overhead at higher number of cores as expecte
 </tr>
 </table>
 
+### Removing prepayment
+
+* use real scores of the game engine as reward 
+* boosts average score from 55 -> 62 (40k training rounds -> score = 58, 50k+ training rounds -> score = 62)
+
+![Real game scores](dqn_rounds=40k_delayed_rewards.png)
+
+* play style inspection:
+  * prioritizes middle column and row 1+2 then builds row 3 from middle outward (for small points)
+  * very rarely goes for white set bonus
+* highest average score in a competitive [tournament](https://github.com/mgsweet/Azul-MCTS-AI/tree/master) was 57 -> our score should be good enough for now
+* next steps/goals:
+  * [ ] add more features to game state embedding (information about opponent)
+  * [ ] optional: add a reward for winning the game
+  * [ ] allow playing against itself
