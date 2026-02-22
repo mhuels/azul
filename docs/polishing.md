@@ -4,17 +4,18 @@ make project presentable
 
 # Main Steps:
 1. clean up code (remove unnecessary stuff, restructure CLI)
-2. add interactive player (to be able to play against a model)
-3. add basic tests
+2. add basic tests
+3. integrate interactive player (to be able to play against a model)
 4. polish README (how-tos, purpose of the project, roadmap)
 
 # Tasks
 
-* [ ] implement clean command line interface (CLI)
-* [ ] add interactive player (accept actions via command line)
+* [ ] clean up code (replays, logging, random_player, imitation_player)
+* [ ] implement clean command line interface (CLI) + package entrypoint
 * [ ] add end to end tests for each CLI subcommand
-* [ ] create narrative for README based (purpose, story via docs/model_performance)
+* [ ] integrate interactive player (accept actions via command line)
 * [ ] add how-tos to README
+* [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
 
 # Definitions
