@@ -1,13 +1,25 @@
-# Collect (imitation) training data
+# Azul
+
+Azul game engine and reinforcement-learning experiments.
+
+This repository is currently being polished. The immediate focus is a cleaner public interface for:
+
+- playing games (`play`)
+- training a DQN agent (`train`)
+- visualizing training runs (`visualize`)
+
+## Current Status
+
+- Core game engine and DQN training code are present.
+- Legacy scripts and interfaces are being removed/refactored.
+- A unified `azul` CLI and improved documentation are planned next.
+
+## Development
+
+Run tests with:
 
 ```bash
-python -m runner -q --saveDecisionData --delay 0 -m 4000
+python -m pytest
 ```
 
-4000 games correspond to roughly 100k decisions
-
-# Train model via imitation
-
-```bash
-python -m players.train_imitation_model decision_data-NaivePlayer-20260103-151655-584937.h5 --epochs=100
-```
+More complete usage documentation and project narrative will be added as part of the polishing roadmap in `docs/polishing.md`.
