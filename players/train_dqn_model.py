@@ -76,6 +76,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
         n_epochs_per_round = 2
         num_training_rounds = 5
         update_target_model_every_n_rounds = 2
+        num_validation_games = 10
 
     optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
     replay_buffer = RingBuffer(max_size=buffer_size)
@@ -171,6 +172,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
 
     # Save replay buffer
     replay_buffer_path = Path("output/replay_buffer.h5")
+    replay_buffer_path.parent.mkdir(parents=True, exist_ok=True)
     replay_buffer.to_hdf5(replay_buffer_path)
     print(f"Replay buffer saved to {replay_buffer_path}")
 
@@ -179,6 +181,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
     units_str = "x".join(str(u) for u in units)
     ts = datetime.now().strftime(config.TIMESTAMP_FORMAT)
     model_path = Path("models") / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
+    model_path.parent.mkdir(parents=True, exist_ok=True)
     model_main.save(model_path)
     print(f"Last model trained and saved to {model_path}")
     # Save best model
