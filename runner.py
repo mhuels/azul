@@ -17,11 +17,9 @@ from players.recording_player import RecordingPlayer, RewardMethod, Sink
 def run(options):
     players_names = []
     players = [
-        # NaivePlayer(0),
         RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
                         enabled=options.saveDecisionData,
                         reward_method="delayed"),
-        # DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
         NaivePlayer(1),
     ]
     random_seed = 90054
@@ -36,13 +34,6 @@ def run(options):
         displayer = TextGameDisplayer()
     elif options.quiet or options.superQuiet:
         displayer = None
-    # elif options.quiet:
-    #     import textDisplay
-    #     args['display'] = textDisplay.NullGraphics()
-    # elif options.super_quiet:
-    #     import textDisplay
-    #     args['display'] = textDisplay.NullGraphics()
-    #     args['muteAgents'] = True
 
     players_names.append(options.redName)
     players_names.append(options.blueName)
@@ -129,8 +120,6 @@ def run_simple(model: keras.Model,
                                warning_limit=3,
                                displayer=None,
                                players_namelist=["red", "blue"])
-        # with HidePrint(options.saveLog, file_path, f_name):
-        #     replay = gr.Run()
         replay = gr.Run()
 
         # fill in s2 using s of next move (except for the last move)
@@ -154,9 +143,6 @@ def run_simple(model: keras.Model,
             b_win = b_win + 1
         else:
             r_win = r_win + 1
-        # if verbose:
-        #     print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
-        #         i + 1, num_games, gr.players_namelist[0], r_score, gr.players_namelist[1], b_score))
         games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
 
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
