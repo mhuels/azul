@@ -2,7 +2,6 @@ import os
 import secrets
 import time
 from datetime import datetime
-from optparse import OptionParser
 
 from tqdm import tqdm
 
@@ -102,67 +101,6 @@ def run(options):
                 print("Decision data saved to %s" % decision_file)
 
 
-def loadParameter():
-    """
-    Processes the command used to run Azul from the command line.
-    """
-    usageStr = """
-    USAGE:      python runner.py <options>
-    EXAMPLES:   (1) python runner.py
-                    - starts a game with two NaivePlayer
-                (2) python runner.py -r naive_player -b myPlayer
-                    - starts a fully automated game where the red team is a NaivePlayer and blue team is myPlayer
-    """
-    parser = OptionParser(usageStr)
-
-    parser.add_option('--modelPath',
-                      help='Path to the trained DQN model',
-                      default='models/dqn/DQN_128x128_nrounds=6000.keras')
-    parser.add_option('-r',
-                      '--red',
-                      help='Red team player file (default: imitation_player)',
-                      default='imitation_player')
-    parser.add_option('-b', '--blue', help='Blue team player file (default: naive_player)', default='naive_player')
-    parser.add_option('--redName', help='Red team name (default: Red NaivePlayer)', default='Red RL Player')
-    parser.add_option('--blueName', help='Blue team name (default: Blue NaivePlayer)', default='Blue NaivePlayer')
-    parser.add_option('-t',
-                      '--textgraphics',
-                      action='store_true',
-                      help='Display output as text only (default: False)',
-                      default=False)
-    parser.add_option('-q',
-                      '--quiet',
-                      action='store_true',
-                      help='No text nor graphics output, only show game info',
-                      default=False)
-    parser.add_option('-Q', '--superQuiet', action='store_true', help='No output at all', default=False)
-    parser.add_option('-w',
-                      '--warningTimeLimit',
-                      type='float',
-                      help='Time limit for a warning of one move in seconds (default: 1)',
-                      default=1.0)
-    parser.add_option('-n',
-                      '--numOfWarnings',
-                      type='int',
-                      help='Num of warnings a team can get before fail (default: 3)',
-                      default=3)
-    parser.add_option('-m', '--multipleGames', type='int', help='Run multiple games in a row', default=1)
-    parser.add_option('--setRandomSeed',
-                      type='int',
-                      help='Set the random seed, otherwise it will be completely random (default: 90054)',
-                      default=90054)
-    parser.add_option('-o', '--output', help='output directory for replay and log (default: output)', default='output')
-    parser.add_option('--delay',
-                      type='float',
-                      help='Delay action in a game by input (float) seconds (default 0.1)',
-                      default=0.1)
-    parser.add_option('--saveDecisionData', action='store_true', help='Save decision data for RL player', default=False)
-
-    options, otherjunk = parser.parse_args(sys.argv[1:])
-    assert len(otherjunk) == 0, "Unrecognized options: " + str(otherjunk)
-    return options
-
-
 def run_simple(model: keras.Model,
                num_games: int = 1,
                seeds: list[int] | None = None,
@@ -255,16 +193,4 @@ def run_simple(model: keras.Model,
 
 
 if __name__ == '__main__':
-    """
-    The main function called when advance_model.py is run
-    from the command line:
-
-    > python runner.py
-
-    See the usage string for more details.
-
-    > python runner.py --help
-    """
-
-    options = loadParameter()
-    run(options)
+    raise SystemExit("runner.py CLI has been removed. Use the new azul CLI entrypoint (to be added).")
