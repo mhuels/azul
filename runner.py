@@ -1,45 +1,18 @@
 import os
-import pickle
 import secrets
-import sys
 import time
 from datetime import datetime
 from optparse import OptionParser
 
 from tqdm import tqdm
 
-from advance_model import AdvanceGameRunner, ReplayRunner
+from advance_model import AdvanceGameRunner
 from displayer import GUIGameDisplayer, TextGameDisplayer
 from players import rl_utils
 from players.custom_imports import keras
 from players.dqn_player import DQNPlayer
 from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
-
-
-class HidePrint:
-    # setting output steam
-    def __init__(self, flag, file_path, f_name):
-        self.flag = flag
-        self.file_path = file_path
-        self.f_name = f_name
-        self._original_stdout = sys.stdout
-
-    def __enter__(self):
-        if self.flag:
-            if not os.path.exists(self.file_path):
-                os.makedirs(self.file_path)
-            sys.stdout = open(self.file_path + "/log-" + self.f_name + ".log", 'w')
-            sys.stderr = sys.stdout
-        else:
-            sys.stdout = open(os.devnull, 'w')
-            sys.stderr = sys.stdout
-
-    # Restore
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        sys.stdout.close()
-        sys.stdout = self._original_stdout
-        sys.stderr = sys.stdout
 
 
 def run(options):
@@ -82,75 +55,51 @@ def run(options):
     num_of_warning = options.numOfWarnings
     file_path = options.output
 
-    if options.replay is not None:
-        if not options.superQuiet:
-            print('Replaying recorded game %s.' % options.replay)
-        replay_dir = options.replay
-        replay_dir = os.path.join(options.output, replay_dir)
-        if "." not in replay_dir:
-            replay_dir += ".replay"
-        replay = pickle.load(open(replay_dir, 'rb'), encoding="bytes")
-        ReplayRunner(replay, displayer).Run()
-    else:
-        for i in range(options.multipleGames):
-            f_name = players_names[0] + '-vs-' + players_names[1] + datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f")
+    for i in range(options.multipleGames):
+        if options.setRandomSeed == 90054:
+            random_seed = int(str(time.time()).replace('.', ''))
 
-            if options.setRandomSeed == 90054:
-                random_seed = int(str(time.time()).replace('.', ''))
+        gr = AdvanceGameRunner(players,
+                               seed=random_seed,
+                               time_limit=warnning_time,
+                               warning_limit=num_of_warning,
+                               displayer=displayer,
+                               players_namelist=players_names)
+        replay = gr.Run()
 
-            gr = AdvanceGameRunner(players,
-                                   seed=random_seed,
-                                   time_limit=warnning_time,
-                                   warning_limit=num_of_warning,
-                                   displayer=displayer,
-                                   players_namelist=players_names)
-            # print(file_path)
-            with HidePrint(options.saveLog, file_path, f_name):
-                replay = gr.Run()
-
-            _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
-            r_score = replay[0][0]
-            b_score = replay[1][0]
-            r_total = r_total + r_score
-            b_total = b_total + b_score
-            if r_score == b_score:
-                tie = tie + 1
-            elif r_score < b_score:
-                b_win = b_win + 1
-            else:
-                r_win = r_win + 1
-            if not options.superQuiet:
-                print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
-                    i + 1, options.multipleGames, players_names[0], r_score, players_names[1], b_score))
-            games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
-
-            if options.saveGameRecord:
-                # f_name = (file_path + "/replay-" + players_names[0] + '-vs-' + players_names[1] +
-                #           datetime.now().strftime("%d-%b-%Y-%H-%M-%S-%f") + '.replay')
-                if not os.path.exists(file_path):
-                    os.makedirs(file_path)
-                if not options.superQuiet:
-                    print("Game ({}/{}) has been recorded!\n".format(i + 1, options.multipleGames))
-                record = pickle.dumps(replay)
-                with open(file_path + "/replay-" + f_name + ".reply", 'wb') as f:
-                    f.write(record)
         _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
-        r_avg = r_total / options.multipleGames
-        b_avg = b_total / options.multipleGames
-        r_win_rate = r_win / options.multipleGames * 100
-        b_win_rate = b_win / options.multipleGames * 100
+        r_score = replay[0][0]
+        b_score = replay[1][0]
+        r_total = r_total + r_score
+        b_total = b_total + b_score
+        if r_score == b_score:
+            tie = tie + 1
+        elif r_score < b_score:
+            b_win = b_win + 1
+        else:
+            r_win = r_win + 1
         if not options.superQuiet:
-            print(
-                "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
-                .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
-                        b_win, b_win_rate, tie))
-        if options.saveDecisionData:
-            if isinstance(player := players[0], RecordingPlayer):
-                name = type(player._base).__name__
-                decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.h5"
-                player.sink.to_hdf5(decision_file)
-                if not options.superQuiet:
-                    print("Decision data saved to %s" % decision_file)
+            print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
+                i + 1, options.multipleGames, players_names[0], r_score, players_names[1], b_score))
+        games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
+
+    _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
+    r_avg = r_total / options.multipleGames
+    b_avg = b_total / options.multipleGames
+    r_win_rate = r_win / options.multipleGames * 100
+    b_win_rate = b_win / options.multipleGames * 100
+    if not options.superQuiet:
+        print(
+            "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
+            .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
+                    b_win, b_win_rate, tie))
+    if options.saveDecisionData:
+        if isinstance(player := players[0], RecordingPlayer):
+            name = type(player._base).__name__
+            decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.h5"
+            player.sink.to_hdf5(decision_file)
+            if not options.superQuiet:
+                print("Decision data saved to %s" % decision_file)
 
 
 def loadParameter():
@@ -202,22 +151,10 @@ def loadParameter():
                       type='int',
                       help='Set the random seed, otherwise it will be completely random (default: 90054)',
                       default=90054)
-    parser.add_option(
-        '-s',
-        '--saveGameRecord',
-        action='store_true',
-        help='Writes game histories to a file (named by teams\' names and the time they were played) (default: False)',
-        default=False)
     parser.add_option('-o', '--output', help='output directory for replay and log (default: output)', default='output')
-    parser.add_option('-l',
-                      '--saveLog',
-                      action='store_true',
-                      help='Writes player printed information into a log file(named by the time they were played)',
-                      default=False)
-    parser.add_option('--replay', default=None, help='Replays a recorded game file by a relative path')
     parser.add_option('--delay',
                       type='float',
-                      help='Delay action in a play or replay by input (float) seconds (default 0.1)',
+                      help='Delay action in a game by input (float) seconds (default 0.1)',
                       default=0.1)
     parser.add_option('--saveDecisionData', action='store_true', help='Save decision data for RL player', default=False)
 
