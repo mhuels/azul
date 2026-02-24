@@ -3,6 +3,7 @@
 make project presentable
 
 # Main Steps:
+
 1. clean up code (remove unnecessary stuff, restructure CLI)
 2. add basic tests
 3. integrate interactive player (to be able to play against a model)
@@ -10,14 +11,14 @@ make project presentable
 
 # Tasks
 
-* [ ] clean up uncritical code (replays, logging, random_player, imitation_player)
-  * [ ] Delete random_player.py
-  * [ ] Delete imitation_player.py
-  * [ ] Delete train_imitation_model.py
-  * [ ] Remove replay/logging/save-record code and options from runner.py
-  * [ ] Remove optparse CLI from runner.py (replace with new CLI later)
-  * [ ] Remove commented-out code in runner.py
-  * [ ] Replace README.md entirely
+* [X] clean up uncritical code (replays, logging, random_player, imitation_player)
+  * [X] Delete random_player.py
+  * [X] Delete imitation_player.py
+  * [X] Delete train_imitation_model.py
+  * [X] Remove replay/logging/save-record code and options from runner.py
+  * [X] Remove optparse CLI from runner.py (replace with new CLI later)
+  * [X] Remove commented-out code in runner.py
+  * [X] Replace README.md entirely
 * [ ] implement clean command line interface (CLI) + package entrypoint
 * [ ] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
@@ -52,4 +53,3 @@ make project presentable
 
 * visualize training results from metadata
 * use latest training by default
-
