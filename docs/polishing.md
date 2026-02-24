@@ -20,6 +20,12 @@ make project presentable
   * [X] Remove commented-out code in runner.py
   * [X] Replace README.md entirely
 * [ ] implement clean command line interface (CLI) + package entrypoint
+  * [ ] Add pyproject.toml with console script azul
+  * [ ] Add cli.py with argparse + subcommands skeleton
+  * [ ] Implement train by delegating to players.train_dqn_model.main(...)
+  * [ ] Implement visualize by delegating to players.visualize.visualize_training_run(...)
+  * [ ] Implement play using a cleaned wrapper around current runner.run(...) logic
+  * [ ] Add CLI smoke tests for azul play/train/visualize --help and basic paths
 * [ ] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
   * [ ] Remove ReplayRunner from advance_model.py after CLI no longer references it
