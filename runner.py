@@ -1,7 +1,6 @@
 import argparse
 from pathlib import Path
 import secrets
-import time
 
 from tqdm import tqdm
 
@@ -23,14 +22,15 @@ def run(
     super_quiet: bool = False,
     red_name: str = "red",
     blue_name: str = "blue",
-    set_random_seed: int = 90054,
+    seeds: list[int] | None = None,
 ):
     players_names = []
     players = [
         DQNPlayer(0, model=keras.models.load_model(model_path)),
         NaivePlayer(1),
     ]
-    random_seed = 90054
+    if seeds is None:
+        seeds = [secrets.randbits(64) for _ in range(num_games)]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
 
     # text displayer, will disable GUI
@@ -45,13 +45,8 @@ def run(
     for i in range(2):
         players_names[i] = players_names[i].replace(" ", "_")
 
-    random_seed = set_random_seed
-
     for i in range(num_games):
-        if set_random_seed == 90054:
-            random_seed = int(str(time.time()).replace('.', ''))
-
-        gr = AdvanceGameRunner(players, seed=random_seed, displayer=displayer, players_namelist=players_names)
+        gr = AdvanceGameRunner(players, seed=seeds[i], displayer=displayer, players_namelist=players_names)
         replay = gr.Run()
 
         _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
@@ -92,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--super-quiet", action="store_true", help="Suppress per-game and summary output")
     parser.add_argument("--red-name", default="red", help="Display name for the red player")
     parser.add_argument("--blue-name", default="blue", help="Display name for the blue player")
-    parser.add_argument("--set-random-seed", type=int, default=90054, help="Fixed seed (90054 means time-based seed)")
+    parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
     return parser
 
 
