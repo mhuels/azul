@@ -1,3 +1,4 @@
+import argparse
 import os
 import secrets
 import time
@@ -14,11 +15,23 @@ from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
-def run(options):
+def run(model_path,
+        save_decision_data=False,
+        delay=0,
+        textgraphics=False,
+        quiet=False,
+        super_quiet=False,
+        red_name="red",
+        blue_name="blue",
+        set_random_seed=90054,
+        warning_time_limit=1,
+        num_of_warnings=3,
+        output="",
+        multiple_games=1):
     players_names = []
     players = [
-        RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(options.modelPath)),
-                        enabled=options.saveDecisionData,
+        RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(model_path)),
+                        enabled=save_decision_data,
                         reward_method="delayed"),
         NaivePlayer(1),
     ]
@@ -29,24 +42,24 @@ def run(options):
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
 
     # text displayer, will disable GUI
-    displayer = GUIGameDisplayer(options.delay)
-    if options.textgraphics:
+    displayer = GUIGameDisplayer(delay)
+    if textgraphics:
         displayer = TextGameDisplayer()
-    elif options.quiet or options.superQuiet:
+    elif quiet or super_quiet:
         displayer = None
 
-    players_names.append(options.redName)
-    players_names.append(options.blueName)
+    players_names.append(red_name)
+    players_names.append(blue_name)
     for i in range(2):
         players_names[i] = players_names[i].replace(" ", "_")
 
-    random_seed = options.setRandomSeed
-    warnning_time = options.warningTimeLimit
-    num_of_warning = options.numOfWarnings
-    file_path = options.output
+    random_seed = set_random_seed
+    warnning_time = warning_time_limit
+    num_of_warning = num_of_warnings
+    file_path = output
 
-    for i in range(options.multipleGames):
-        if options.setRandomSeed == 90054:
+    for i in range(multiple_games):
+        if set_random_seed == 90054:
             random_seed = int(str(time.time()).replace('.', ''))
 
         gr = AdvanceGameRunner(players,
@@ -68,28 +81,54 @@ def run(options):
             b_win = b_win + 1
         else:
             r_win = r_win + 1
-        if not options.superQuiet:
+        if not super_quiet:
             print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
-                i + 1, options.multipleGames, players_names[0], r_score, players_names[1], b_score))
+                i + 1, multiple_games, players_names[0], r_score, players_names[1], b_score))
         games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
 
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
-    r_avg = r_total / options.multipleGames
-    b_avg = b_total / options.multipleGames
-    r_win_rate = r_win / options.multipleGames * 100
-    b_win_rate = b_win / options.multipleGames * 100
-    if not options.superQuiet:
+    r_avg = r_total / multiple_games
+    b_avg = b_total / multiple_games
+    r_win_rate = r_win / multiple_games * 100
+    b_win_rate = b_win / multiple_games * 100
+    if not super_quiet:
         print(
             "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
-            .format(options.multipleGames, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
+            .format(multiple_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
                     b_win, b_win_rate, tie))
-    if options.saveDecisionData:
+    if save_decision_data:
         if isinstance(player := players[0], RecordingPlayer):
             name = type(player._base).__name__
             decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.h5"
             player.sink.to_hdf5(decision_file)
-            if not options.superQuiet:
+            if not super_quiet:
                 print("Decision data saved to %s" % decision_file)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
+    parser.add_argument("--model-path", required=True, help="Path to the Keras model file")
+    parser.add_argument("--save-decision-data",
+                        action="store_true",
+                        help="Record and save decision data to an HDF5 file")
+    parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
+    parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
+    parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
+    parser.add_argument("--super-quiet", action="store_true", help="Suppress per-game and summary output")
+    parser.add_argument("--red-name", default="red", help="Display name for the red player")
+    parser.add_argument("--blue-name", default="blue", help="Display name for the blue player")
+    parser.add_argument("--set-random-seed", type=int, default=90054, help="Fixed seed (90054 means time-based seed)")
+    parser.add_argument("--warning-time-limit", type=float, default=1, help="Per-move warning time limit in seconds")
+    parser.add_argument("--num-of-warnings", type=int, default=3, help="Maximum warnings before forfeiting")
+    parser.add_argument("--output", default="", help="Output directory for saved decision data")
+    parser.add_argument("--multiple-games", type=int, default=1, help="Number of games to run")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    run(**vars(args))
+    return 0
 
 
 def run_simple(model: keras.Model,
@@ -179,4 +218,4 @@ def run_simple(model: keras.Model,
 
 
 if __name__ == '__main__':
-    raise SystemExit("runner.py CLI has been removed. Use the new azul CLI entrypoint (to be added).")
+    raise SystemExit(main())
