@@ -14,15 +14,17 @@ from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
-def run(model_path: Path,
-        delay: float = 0.,
-        textgraphics: bool = False,
-        quiet: bool = False,
-        super_quiet: bool = False,
-        red_name: str = "red",
-        blue_name: str = "blue",
-        set_random_seed: int = 90054,
-        multiple_games: int = 1):
+def run(
+    model_path: Path,
+    num_games: int = 1,
+    delay: float = 0.,
+    textgraphics: bool = False,
+    quiet: bool = False,
+    super_quiet: bool = False,
+    red_name: str = "red",
+    blue_name: str = "blue",
+    set_random_seed: int = 90054,
+):
     players_names = []
     players = [
         DQNPlayer(0, model=keras.models.load_model(model_path)),
@@ -45,7 +47,7 @@ def run(model_path: Path,
 
     random_seed = set_random_seed
 
-    for i in range(multiple_games):
+    for i in range(num_games):
         if set_random_seed == 90054:
             random_seed = int(str(time.time()).replace('.', ''))
 
@@ -65,24 +67,25 @@ def run(model_path: Path,
             r_win = r_win + 1
         if not super_quiet:
             print("Result of game ({}/{}): Player {} earned {} points; Player {} earned {} points".format(
-                i + 1, multiple_games, players_names[0], r_score, players_names[1], b_score))
+                i + 1, num_games, players_names[0], r_score, players_names[1], b_score))
         games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
 
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
-    r_avg = r_total / multiple_games
-    b_avg = b_total / multiple_games
-    r_win_rate = r_win / multiple_games * 100
-    b_win_rate = b_win / multiple_games * 100
+    r_avg = r_total / num_games
+    b_avg = b_total / num_games
+    r_win_rate = r_win / num_games * 100
+    b_win_rate = b_win / num_games * 100
     if not super_quiet:
         print(
             "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
-            .format(multiple_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg, b_win,
-                    b_win_rate, tie))
+            .format(num_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg, b_win, b_win_rate,
+                    tie))
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
     parser.add_argument("--model-path", required=True, help="Path to the Keras model file")
+    parser.add_argument("-m", "--num_games", type=int, default=1, help="Number of games to run")
     parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
     parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
     parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
@@ -90,7 +93,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--red-name", default="red", help="Display name for the red player")
     parser.add_argument("--blue-name", default="blue", help="Display name for the blue player")
     parser.add_argument("--set-random-seed", type=int, default=90054, help="Fixed seed (90054 means time-based seed)")
-    parser.add_argument("--multiple-games", type=int, default=1, help="Number of games to run")
     return parser
 
 
