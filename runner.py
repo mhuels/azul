@@ -1,9 +1,7 @@
 import argparse
-import os
 from pathlib import Path
 import secrets
 import time
-from datetime import datetime
 
 from tqdm import tqdm
 
@@ -17,7 +15,6 @@ from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
 def run(model_path: Path,
-        save_decision_data: bool = False,
         delay: float = 0.,
         textgraphics: bool = False,
         quiet: bool = False,
@@ -25,21 +22,13 @@ def run(model_path: Path,
         red_name: str = "red",
         blue_name: str = "blue",
         set_random_seed: int = 90054,
-        warning_time_limit: int = 1,
-        num_of_warnings: int = 3,
-        output: str = "",
         multiple_games: int = 1):
     players_names = []
     players = [
-        RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(model_path)),
-                        enabled=save_decision_data,
-                        reward_method="delayed"),
+        DQNPlayer(0, model=keras.models.load_model(model_path)),
         NaivePlayer(1),
     ]
     random_seed = 90054
-    warnning_time = 1
-    num_of_warning = 3
-    file_path = ""
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
 
     # text displayer, will disable GUI
@@ -55,9 +44,6 @@ def run(model_path: Path,
         players_names[i] = players_names[i].replace(" ", "_")
 
     random_seed = set_random_seed
-    warnning_time = warning_time_limit
-    num_of_warning = num_of_warnings
-    file_path = output
 
     for i in range(multiple_games):
         if set_random_seed == 90054:
@@ -65,8 +51,6 @@ def run(model_path: Path,
 
         gr = AdvanceGameRunner(players,
                                seed=random_seed,
-                               time_limit=warnning_time,
-                               warning_limit=num_of_warning,
                                displayer=displayer,
                                players_namelist=players_names)
         replay = gr.Run()
@@ -97,21 +81,11 @@ def run(model_path: Path,
             "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
             .format(multiple_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg, b_win,
                     b_win_rate, tie))
-    if save_decision_data:
-        if isinstance(player := players[0], RecordingPlayer):
-            name = type(player._base).__name__
-            decision_file = f"{file_path}/decision_data-{name}-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.h5"
-            player.sink.to_hdf5(decision_file)
-            if not super_quiet:
-                print("Decision data saved to %s" % decision_file)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
     parser.add_argument("--model-path", required=True, help="Path to the Keras model file")
-    parser.add_argument("--save-decision-data",
-                        action="store_true",
-                        help="Record and save decision data to an HDF5 file")
     parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
     parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
     parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
@@ -119,9 +93,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--red-name", default="red", help="Display name for the red player")
     parser.add_argument("--blue-name", default="blue", help="Display name for the blue player")
     parser.add_argument("--set-random-seed", type=int, default=90054, help="Fixed seed (90054 means time-based seed)")
-    parser.add_argument("--warning-time-limit", type=float, default=1, help="Per-move warning time limit in seconds")
-    parser.add_argument("--num-of-warnings", type=int, default=3, help="Maximum warnings before forfeiting")
-    parser.add_argument("--output", default="", help="Output directory for saved decision data")
     parser.add_argument("--multiple-games", type=int, default=1, help="Number of games to run")
     return parser
 
