@@ -20,15 +20,13 @@ def run(
     textgraphics: bool = False,
     quiet: bool = False,
     super_quiet: bool = False,
-    red_name: str = "red",
-    blue_name: str = "blue",
     seeds: list[int] | None = None,
 ):
-    players_names = []
     players = [
         DQNPlayer(0, model=keras.models.load_model(model_path)),
         NaivePlayer(1),
     ]
+    players_names = [type(player).__name__.replace(" ", "_") for player in players]
     if seeds is None:
         seeds = [secrets.randbits(64) for _ in range(num_games)]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
@@ -39,11 +37,6 @@ def run(
         displayer = TextGameDisplayer()
     elif quiet or super_quiet:
         displayer = None
-
-    players_names.append(red_name)
-    players_names.append(blue_name)
-    for i in range(2):
-        players_names[i] = players_names[i].replace(" ", "_")
 
     for i in range(num_games):
         gr = AdvanceGameRunner(players, seed=seeds[i], displayer=displayer, players_namelist=players_names)
@@ -85,8 +78,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
     parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
     parser.add_argument("--super-quiet", action="store_true", help="Suppress per-game and summary output")
-    parser.add_argument("--red-name", default="red", help="Display name for the red player")
-    parser.add_argument("--blue-name", default="blue", help="Display name for the blue player")
     parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
     return parser
 
