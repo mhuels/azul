@@ -49,10 +49,7 @@ def run(model_path: Path,
         if set_random_seed == 90054:
             random_seed = int(str(time.time()).replace('.', ''))
 
-        gr = AdvanceGameRunner(players,
-                               seed=random_seed,
-                               displayer=displayer,
-                               players_namelist=players_names)
+        gr = AdvanceGameRunner(players, seed=random_seed, displayer=displayer, players_namelist=players_names)
         replay = gr.Run()
 
         _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
