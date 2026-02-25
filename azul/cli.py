@@ -37,7 +37,18 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     play_parser = subparsers.add_parser("play", help="Play Azul games")
-    play_parser.set_defaults(func=_not_implemented)
+    play_parser.add_argument("--red", default="interactive", help="Red player (default: interactive)")
+    play_parser.add_argument("--blue", default="dqn:latest", help="Blue player (default: dqn:latest)")
+    play_parser.add_argument("--model-path",
+                             type=Path,
+                             default=None,
+                             help="Model file used by dqn player specs without an explicit path")
+    play_parser.add_argument("-m", "--games", type=int, default=1, help="Run multiple games in a row")
+    play_parser.add_argument("--delay", type=float, default=0.1, help="GUI delay in seconds (default: 0.1)")
+    play_parser.add_argument("-t", "--text", action="store_true", help="Use text output instead of GUI")
+    play_parser.add_argument("-q", "--quiet", action="store_true", help="Suppress game output")
+    play_parser.add_argument("--seed", type=int, default=None, help="Random seed")
+    play_parser.set_defaults(func=_cmd_play)
 
     train_parser = subparsers.add_parser("train", help="Train a DQN model")
     train_parser.add_argument("--debug", action="store_true", help="Enable debug mode")
