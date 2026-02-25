@@ -1,5 +1,6 @@
 import argparse
 import os
+from pathlib import Path
 import secrets
 import time
 from datetime import datetime
@@ -15,19 +16,19 @@ from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
-def run(model_path,
-        save_decision_data=False,
-        delay=0,
-        textgraphics=False,
-        quiet=False,
-        super_quiet=False,
-        red_name="red",
-        blue_name="blue",
-        set_random_seed=90054,
-        warning_time_limit=1,
-        num_of_warnings=3,
-        output="",
-        multiple_games=1):
+def run(model_path: Path,
+        save_decision_data: bool = False,
+        delay: float = 0.,
+        textgraphics: bool = False,
+        quiet: bool = False,
+        super_quiet: bool = False,
+        red_name: str = "red",
+        blue_name: str = "blue",
+        set_random_seed: int = 90054,
+        warning_time_limit: int = 1,
+        num_of_warnings: int = 3,
+        output: str = "",
+        multiple_games: int = 1):
     players_names = []
     players = [
         RecordingPlayer(DQNPlayer(0, model=keras.models.load_model(model_path)),
@@ -94,8 +95,8 @@ def run(model_path,
     if not super_quiet:
         print(
             "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
-            .format(multiple_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg,
-                    b_win, b_win_rate, tie))
+            .format(multiple_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg, b_win,
+                    b_win_rate, tie))
     if save_decision_data:
         if isinstance(player := players[0], RecordingPlayer):
             name = type(player._base).__name__
