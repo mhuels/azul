@@ -14,7 +14,7 @@ from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
 def run(
-    model_path: Path,
+    model: Path | keras.Model,
     num_games: int = 1,
     delay: float = 0.,
     textgraphics: bool = False,
@@ -22,8 +22,11 @@ def run(
     super_quiet: bool = False,
     seeds: list[int] | None = None,
 ):
+    if isinstance(model, Path):
+        model = keras.models.load_model(model)
+
     players = [
-        DQNPlayer(0, model=keras.models.load_model(model_path)),
+        DQNPlayer(0, model=model),
         NaivePlayer(1),
     ]
     players_names = [type(player).__name__.replace(" ", "_") for player in players]
@@ -166,6 +169,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
     parser.add_argument(
         "--model-path",
+        dest="model",
         type=Path,
         default=_find_default_model_path(),
         help="Path to the Keras model file (defaults to newest models/*.keras)",
