@@ -6,7 +6,9 @@ import runner
 
 
 def _patch_runner(monkeypatch):
+
     class FakeSink:
+
         def __init__(self):
             self.s_list = [np.zeros((1, 1))]
             self.a_list = [0]
@@ -18,10 +20,12 @@ def _patch_runner(monkeypatch):
             self.done_list = [False]
 
     class FakeRecordingPlayer:
+
         def __init__(self, *_args, **_kwargs):
             self.sink = FakeSink()
 
     class FakeGameRunner:
+
         def __init__(self, players, **_kwargs):
             self.game_state = object()
             self.players_namelist = ["red", "blue"]
@@ -39,5 +43,5 @@ def _patch_runner(monkeypatch):
 
 def test_run_simple_smoke(monkeypatch):
     _patch_runner(monkeypatch)
-    sink, kpis = runner.run_simple(model=object(), num_games=1, show_progress=False)
+    sink, kpis = runner.run(model=object(), num_games=1, show_progress=False)
     assert sink.done_list == [True] and kpis["red_avg_score"] == 5 and kpis["red_win_rate"] == 1.0

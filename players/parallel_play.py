@@ -9,7 +9,7 @@ from tqdm import tqdm
 
 from players.custom_imports import keras
 from players.recording_player import RewardMethod, Sink
-from runner import run_simple
+from runner import DisplayerMode, run
 
 _WORKER_MODEL: keras.Model | None = None  # each worker has its own model instance
 
@@ -31,15 +31,14 @@ def _worker_set_weights(weights):
 def _worker_run_game(seed: int, epsilon: float = 0., reward_method: RewardMethod = "immediate"):
     """Run a single game with the given seed."""
     global _WORKER_MODEL
-    return run_simple(
-        model=_WORKER_MODEL,
-        num_games=1,
-        seeds=[seed],
-        epsilon=epsilon,
-        reward_method=reward_method,
-        verbose=False,
-        show_progress=False,
-    )
+    return run(model=_WORKER_MODEL,
+               num_games=1,
+               seeds=[seed],
+               epsilon=epsilon,
+               reward_method=reward_method,
+               displayer=DisplayerMode.NONE,
+               verbose=False,
+               show_progress=False)
 
 
 class ParallelGameRunner:
