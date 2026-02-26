@@ -19,6 +19,9 @@ make project presentable
   * [X] Remove optparse CLI from runner.py (replace with new CLI later)
   * [X] Remove commented-out code in runner.py
   * [X] Replace README.md entirely
+* [X] simplify runner.py
+  * [X] simplify run() by removing unnecessary parameters
+  * [X] merge run_simple() into run()
 * [ ] implement clean command line interface (CLI) + package entrypoint
   * [ ] Add pyproject.toml with console script azul
   * [ ] Add cli.py with argparse + subcommands skeleton
