@@ -13,16 +13,6 @@ from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
-def _find_default_model_path() -> Path:
-    models_dir = Path("models")
-    model_paths = [path for path in models_dir.glob("*.keras") if path.is_file()]
-    if not model_paths:
-        raise FileNotFoundError(
-            "No model file found in 'models/' (*.keras). Specify one explicitly with --model-path."
-        )
-    return max(model_paths, key=lambda path: path.stat().st_mtime)
-
-
 def run(
     model_path: Path,
     num_games: int = 1,
@@ -78,29 +68,6 @@ def run(
             "Over {} games: \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nPlayer {} earned {:+.2f} points on average and won {} games, winning rate {:.2f}%; \nAnd {} games tied."  # noqa
             .format(num_games, players_names[0], r_avg, r_win, r_win_rate, players_names[1], b_avg, b_win, b_win_rate,
                     tie))
-
-
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
-    parser.add_argument(
-        "--model-path",
-        type=Path,
-        default=_find_default_model_path(),
-        help="Path to the Keras model file (defaults to newest models/*.keras)",
-    )
-    parser.add_argument("-m", "--num_games", type=int, default=1, help="Number of games to run")
-    parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
-    parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
-    parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
-    parser.add_argument("--super-quiet", action="store_true", help="Suppress per-game and summary output")
-    parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
-    return parser
-
-
-def main(argv=None):
-    args = build_parser().parse_args(argv)
-    run(**vars(args))
-    return 0
 
 
 def run_simple(model: keras.Model,
@@ -187,6 +154,37 @@ def run_simple(model: keras.Model,
             .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
                     b_win_rate, tie))
     return players[0].sink, kpis
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    run(**vars(args))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
+    parser.add_argument(
+        "--model-path",
+        type=Path,
+        default=_find_default_model_path(),
+        help="Path to the Keras model file (defaults to newest models/*.keras)",
+    )
+    parser.add_argument("-m", "--num_games", type=int, default=1, help="Number of games to run")
+    parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
+    parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
+    parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
+    parser.add_argument("--super-quiet", action="store_true", help="Suppress per-game and summary output")
+    parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
+    return parser
+
+
+def _find_default_model_path() -> Path:
+    models_dir = Path("models")
+    model_paths = [path for path in models_dir.glob("*.keras") if path.is_file()]
+    if not model_paths:
+        raise FileNotFoundError("No model file found in 'models/' (*.keras). Specify one explicitly with --model-path.")
+    return max(model_paths, key=lambda path: path.stat().st_mtime)
 
 
 if __name__ == '__main__':
