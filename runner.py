@@ -1,7 +1,7 @@
 import argparse
+from enum import StrEnum
 from pathlib import Path
 import secrets
-from typing import Literal
 
 from tqdm import tqdm
 
@@ -14,12 +14,18 @@ from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
+class DisplayerMode(StrEnum):
+    GUI = "gui"
+    TEXT = "text"
+    NONE = "none"
+
+
 def run(model: Path | keras.Model | None,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
         reward_method: RewardMethod = "immediate",
-        displayer: Literal["gui", "text", "none"] = "gui",
+        displayer: DisplayerMode = DisplayerMode.GUI,
         delay: float = 0.,
         verbose: bool = False,
         show_progress: bool = True,
@@ -37,9 +43,9 @@ def run(model: Path | keras.Model | None,
     if seeds is None:
         seeds = [secrets.randbits(64) for _ in range(num_games)]
 
-    if displayer == "gui":
+    if displayer is DisplayerMode.GUI:
         displayer_ = GUIGameDisplayer(delay)
-    elif displayer == "text":
+    elif displayer is DisplayerMode.TEXT:
         displayer_ = TextGameDisplayer()
     else:
         displayer_ = None
@@ -216,8 +222,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument("--displayer",
-                        choices=("gui", "text", "none"),
-                        default="gui",
+                        type=DisplayerMode,
+                        choices=list(DisplayerMode),
+                        default=DisplayerMode.GUI,
                         help="Display mode: gui, text, or none")
     parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
     parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
