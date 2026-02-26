@@ -74,8 +74,8 @@ def run(model: Path | keras.Model | None,
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
     r_avg = r_total / num_games
     b_avg = b_total / num_games
-    r_win_rate = r_win / num_games * 100
-    b_win_rate = b_win / num_games * 100
+    r_win_rate = r_win / num_games
+    b_win_rate = b_win / num_games
     # Calculate average sum of rewards per game (the return/cumulative reward)
     r_total_sum_of_rewards = sum(players[0].sink.R_list)
     # Calculate average Q-value across all decisions
