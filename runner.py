@@ -215,7 +215,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to the Keras model file (defaults to newest models/*.keras)",
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
-    parser.add_argument("--displayer", type=str, default="gui", help="Displayer for the game")
+    parser.add_argument("--displayer",
+                        choices=("gui", "text", "none"),
+                        default="gui",
+                        help="Display mode: gui, text, or none")
     parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
     parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
     parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
