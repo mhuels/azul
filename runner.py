@@ -13,6 +13,16 @@ from players.naive_player import NaivePlayer
 from players.recording_player import RecordingPlayer, RewardMethod, Sink
 
 
+def _find_default_model_path() -> Path:
+    models_dir = Path("models")
+    model_paths = [path for path in models_dir.glob("*.keras") if path.is_file()]
+    if not model_paths:
+        raise FileNotFoundError(
+            "No model file found in 'models/' (*.keras). Specify one explicitly with --model-path."
+        )
+    return max(model_paths, key=lambda path: path.stat().st_mtime)
+
+
 def run(
     model_path: Path,
     num_games: int = 1,
@@ -72,7 +82,12 @@ def run(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run Azul games using a DQN model against the naive player")
-    parser.add_argument("--model-path", required=True, help="Path to the Keras model file")
+    parser.add_argument(
+        "--model-path",
+        type=Path,
+        default=_find_default_model_path(),
+        help="Path to the Keras model file (defaults to newest models/*.keras)",
+    )
     parser.add_argument("-m", "--num_games", type=int, default=1, help="Number of games to run")
     parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
     parser.add_argument("--textgraphics", action="store_true", help="Use text output instead of GUI")
