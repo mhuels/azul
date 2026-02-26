@@ -30,6 +30,11 @@ def run(model: Path | keras.Model | None,
         verbose: bool = False,
         show_progress: bool = True,
         progress_desc: str = "Running games") -> tuple[Sink, dict]:
+    """
+    :return: the Sink object containing recorded data from the DQN player,
+             and a dict of KPIs from the games played
+    :rtype: tuple[Sink, dict]
+    """
     if model is None:
         model = _find_default_model_path()
     if isinstance(model, Path):
