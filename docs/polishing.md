@@ -26,9 +26,9 @@ make project presentable
 * [ ] implement clean command line interface (CLI) + package entrypoint
   * [ ] Add pyproject.toml with console script azul
   * [ ] Add cli.py with argparse + subcommands skeleton
-  * [ ] Implement train by delegating to players.train_dqn_model.main(...)
-  * [ ] Implement visualize by delegating to players.visualize.visualize_training_run(...)
-  * [ ] Implement play using a cleaned wrapper around current runner.run(...) logic
+  * [ ] Implement train by delegating to azul.train.train.main(...)
+  * [ ] Implement visualize by delegating to azul.train.visualize.visualize_training_run(...)
+  * [ ] Implement play using by delegating to azul.play.run(...)
   * [ ] Add CLI smoke tests for azul play/train/visualize --help and basic paths
 * [ ] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
