@@ -70,13 +70,21 @@ make project presentable
 azul/
   __init__.py
   cli.py
+  config.py
+  play.py
 
-  # Core game/runtime
-  model.py
-  advance_model.py
-  utils.py
-  displayer.py
-  display_utils.py
+  # Core game engine
+  engine/
+    __init__.py
+    model.py
+    advance_model.py
+    utils.py
+
+  # Presentation/UI layer
+  ui/
+    __init__.py
+    displayer.py
+    display_utils.py
 
   # Runtime player implementations only
   players/
@@ -84,15 +92,15 @@ azul/
     iplayer.py
     naive_player.py
     dqn_player.py
-    recording_player.py   # keep (contains "player")
+    recording_player.py
 
   # Training pipeline and tooling
   train/
     __init__.py
-    train_dqn_model.py
+    train.py
     rl_utils.py
     parallel_play.py
-    train_utils.py
+    utils.py
     visualize.py
     custom_imports.py
 ```
