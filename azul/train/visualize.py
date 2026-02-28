@@ -232,7 +232,7 @@ def sliding_window_average(data, window_size: int):
 
 
 def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
-    candidates = [p for p in root.rglob("*.json") if p.is_file()]
+    candidates = [p for p in root.glob("*.json") if p.is_file()]
     if not candidates:
         raise SystemExit(f"No training metadata JSON files found under {root}.")
     return max(candidates, key=lambda p: p.stat().st_mtime)
