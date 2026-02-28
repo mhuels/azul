@@ -244,7 +244,11 @@ if __name__ == "__main__":
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Example:\n  python -m visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
 
-    parser.add_argument('json_file', type=Path, help='Path to the JSON file containing training history')
+    parser.add_argument('json_file',
+                        type=Path,
+                        nargs='?',
+                        default=None,
+                        help='Path to the JSON file containing training history (defaults to latest under models/)')
     parser.add_argument('--window-size',
                         type=int,
                         default=10,
@@ -258,6 +262,6 @@ if __name__ == "__main__":
         json_path = args.json_file
 
     if not json_path.exists():
-        parser.error(f"File '{args.json_file}' not found.")
+        parser.error(f"File '{json_path}' not found.")
 
     visualize_training_run(json_path, window_size=args.window_size)
