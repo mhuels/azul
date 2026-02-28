@@ -22,7 +22,7 @@ make project presentable
 * [X] simplify runner.py
   * [X] simplify run() by removing unnecessary parameters
   * [X] merge run_simple() into run()
-* [ ] refactor code structure (see below under Architecture)
+* [X] refactor code structure (see below under Architecture)
 * [ ] implement clean command line interface (CLI) + package entrypoint
   * [ ] Add pyproject.toml with console script azul
   * [ ] Add cli.py with argparse + subcommands skeleton
