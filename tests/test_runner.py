@@ -2,7 +2,7 @@ import types
 
 import numpy as np
 
-import runner
+from azul import runner
 
 
 def _patch_runner(monkeypatch):

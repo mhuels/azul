@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from tqdm import tqdm
 
-import config
+from azul import config
 from azul.players.recording_player import RingBuffer
 from azul.train import rl_utils
 from azul.train import visualize as viz
