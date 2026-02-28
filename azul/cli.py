@@ -7,7 +7,7 @@ def _not_implemented(_args: argparse.Namespace) -> int:
 
 
 def _cmd_train(args: argparse.Namespace) -> int:
-    from players import train_dqn_model
+    from azul.train import train_dqn_model
 
     return int(
         train_dqn_model.main(
@@ -25,7 +25,7 @@ def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
 
 
 def _cmd_visualize(args: argparse.Namespace) -> int:
-    from players import visualize as viz
+    from azul.train import visualize as viz
 
     json_path = args.json_file or _find_latest_metadata_json()
     viz.visualize_training_run(json_path, window_size=args.window_size)

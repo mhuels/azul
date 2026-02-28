@@ -11,12 +11,12 @@ import numpy as np
 from tqdm import tqdm
 
 import config
-from players import rl_utils
-from players import visualize as viz
-from players.custom_imports import keras, tf
-from players.parallel_play import ParallelGameRunner
-from players.recording_player import RingBuffer
-from players.train_utils import measure_time
+from azul.players.recording_player import RingBuffer
+from azul.train import rl_utils
+from azul.train import visualize as viz
+from azul.train.custom_imports import keras, tf
+from azul.train.parallel_play import ParallelGameRunner
+from azul.train.train_utils import measure_time
 
 # Global flag for interruption
 _interrupt_requested = False

@@ -1,7 +1,7 @@
-from advance_model import AdvancePlayer
-from model import GameState, Move
-from players import rl_utils
-from players.custom_imports import keras
+from azul.advance_model import AdvancePlayer
+from azul.model import GameState, Move
+from azul.train import rl_utils
+from azul.train.custom_imports import keras
 
 
 class DQNPlayer(AdvancePlayer):

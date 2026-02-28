@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from players import train_dqn_model as mod
+from azul.train import train_dqn_model as mod
 
 
 def _patch_train(monkeypatch):

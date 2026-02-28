@@ -7,8 +7,8 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from players.custom_imports import keras
-from players.recording_player import RewardMethod, Sink
+from azul.players.recording_player import RewardMethod, Sink
+from azul.train.custom_imports import keras
 from runner import DisplayerMode, run
 
 _WORKER_MODEL: keras.Model | None = None  # each worker has its own model instance

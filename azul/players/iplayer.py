@@ -13,8 +13,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-from advance_model import AdvancePlayer
-from utils import (BoardToString, MoveToString, MoveType, PlayerToString, SameTG, Tile, TileGrab, TileToShortString)
+from azul.advance_model import AdvancePlayer
+from azul.utils import (BoardToString, MoveToString, MoveType, PlayerToString, SameTG, Tile, TileGrab, TileToShortString)
 
 
 class myPlayer(AdvancePlayer):

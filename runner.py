@@ -5,13 +5,13 @@ import secrets
 
 from tqdm import tqdm
 
-from advance_model import AdvanceGameRunner
-from displayer import GUIGameDisplayer, TextGameDisplayer
-from players import rl_utils
-from players.custom_imports import keras
-from players.dqn_player import DQNPlayer
-from players.naive_player import NaivePlayer
-from players.recording_player import RecordingPlayer, RewardMethod, Sink
+from azul.advance_model import AdvanceGameRunner
+from azul.displayer import GUIGameDisplayer, TextGameDisplayer
+from azul.players.dqn_player import DQNPlayer
+from azul.players.naive_player import NaivePlayer
+from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink
+from azul.train import rl_utils
+from azul.train.custom_imports import keras
 
 
 class DisplayerMode(StrEnum):

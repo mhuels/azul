@@ -1,4 +1,4 @@
-from players import rl_utils
+from azul.train import rl_utils
 
 
 def test_action_id_encoding_decoding():

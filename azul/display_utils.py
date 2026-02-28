@@ -1,7 +1,7 @@
 import os
 from tkinter import *
 
-import utils
+from azul import utils
 
 # from PIL import ImageTk,Image
 

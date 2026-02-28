@@ -12,8 +12,8 @@ import random
 
 from func_timeout import FunctionTimedOut, func_timeout
 
-from model import GameState, Move, Player
-from utils import ValidMove
+from azul.model import GameState, Move, Player
+from azul.utils import ValidMove
 
 
 class AdvancePlayer(Player):

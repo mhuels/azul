@@ -4,9 +4,9 @@ import h5py
 import numpy as np
 import tensorflow as tf
 
-from advance_model import AdvancePlayer
-from model import GameState, Move
-from players import rl_utils
+from azul.advance_model import AdvancePlayer
+from azul.model import GameState, Move
+from azul.train import rl_utils
 
 RewardMethod = Literal["immediate", "delayed"]
 
