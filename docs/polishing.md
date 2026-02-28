@@ -99,17 +99,17 @@ azul/
 
 ### Tests
 
-Tests are kept on a module level, next to the module it is testing.
+Unit tests are colocated; integration/E2E tests stay in top-level tests/.
 
 Example:
 
 ```
 azul/
   cli.py
-  tests/
-    test_cli.py
   train/
     rl_utils.py
     tests/
-      test_rl_utils.py
+      test_rl_utils.py  # unit tests
+tests/
+  test_cli.py  # E2E tests
 ```
