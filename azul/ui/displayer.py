@@ -2,7 +2,7 @@ import copy
 import time
 import tkinter
 
-from azul.ui import display_utils
+from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
 
 
@@ -70,7 +70,7 @@ class GUIGameDisplayer(GameDisplayer):
                 var.set("0")
 
         for i in range(5):
-            factory = display_utils.BoardFactory(i)
+            factory = utils.BoardFactory(i)
             factory.factory_displayer = tkinter.Frame(self.fb_frame,
                                                       highlightbackground="black",
                                                       highlightcolor="black",
@@ -80,7 +80,7 @@ class GUIGameDisplayer(GameDisplayer):
             # factory.factory_displayer.grid_propagate(False)
             self._GenerateFactory(factory, i, 5)
             self.board_factories.append(factory)
-        self.cf_board = display_utils.BoardFactory(6)
+        self.cf_board = utils.BoardFactory(6)
         self.cf_board.factory_displayer = tkinter.Frame(self.fb_frame,
                                                         highlightbackground="black",
                                                         highlightcolor="black",
@@ -97,8 +97,8 @@ class GUIGameDisplayer(GameDisplayer):
         for i in range(2):
             name = tkinter.StringVar()
             name.set("Player (" + str(i) + "): " + str(runner.players_namelist[i]) + "")
-            pb1 = display_utils.PlayerBoard(i, tkinter.Canvas(self.pb_frame, width=405, height=265),
-                                            tkinter.Entry(self.pb_frame, textvariable=name, width=40))
+            pb1 = utils.PlayerBoard(i, tkinter.Canvas(self.pb_frame, width=405, height=265),
+                                    tkinter.Entry(self.pb_frame, textvariable=name, width=40))
             pb1.naming.grid(row=i * 2, column=0)
             pb1.display_board.grid(row=i * 2 + 1, column=0)
             pb1.display_board.create_image(0, 0, anchor=tkinter.NW, image=self.player_borad_img)
