@@ -1,12 +1,4 @@
 import argparse
-from pathlib import Path
-
-
-def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
-    candidates = [p for p in root.rglob("*.json") if p.is_file()]
-    if not candidates:
-        raise SystemExit(f"No training metadata JSON files found under {root}.")
-    return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
 def build_parser() -> argparse.ArgumentParser:

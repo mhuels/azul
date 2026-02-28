@@ -231,13 +231,20 @@ def sliding_window_average(data, window_size: int):
     return smoothed
 
 
+def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
+    candidates = [p for p in root.rglob("*.json") if p.is_file()]
+    if not candidates:
+        raise SystemExit(f"No training metadata JSON files found under {root}.")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Visualize training history from a DQN model JSON file.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Example:\n  python -m visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
 
-    parser.add_argument('json_file', type=str, help='Path to the JSON file containing training history')
+    parser.add_argument('json_file', type=Path, help='Path to the JSON file containing training history')
     parser.add_argument('--window-size',
                         type=int,
                         default=10,
@@ -245,7 +252,10 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    json_path = Path(args.json_file)
+    if args.json_file is None:
+        json_path = _find_latest_metadata_json()
+    else:
+        json_path = args.json_file
 
     if not json_path.exists():
         parser.error(f"File '{args.json_file}' not found.")
