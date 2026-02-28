@@ -22,6 +22,7 @@ make project presentable
 * [X] simplify runner.py
   * [X] simplify run() by removing unnecessary parameters
   * [X] merge run_simple() into run()
+* [ ] refactor code structure (source code into azul/, training code into train/, remove stuff from players/)
 * [ ] implement clean command line interface (CLI) + package entrypoint
   * [ ] Add pyproject.toml with console script azul
   * [ ] Add cli.py with argparse + subcommands skeleton
@@ -62,3 +63,53 @@ make project presentable
 
 * visualize training results from metadata
 * use latest training by default
+
+## Architecture
+
+```
+azul/
+  __init__.py
+  cli.py
+
+  # Core game/runtime
+  model.py
+  advance_model.py
+  utils.py
+  displayer.py
+  display_utils.py
+
+  # Runtime player implementations only
+  players/
+    __init__.py
+    iplayer.py
+    naive_player.py
+    dqn_player.py
+    recording_player.py   # keep (contains "player")
+
+  # Training pipeline and tooling
+  train/
+    __init__.py
+    train_dqn_model.py
+    rl_utils.py
+    parallel_play.py
+    train_utils.py
+    visualize.py
+    custom_imports.py
+```
+
+### Tests
+
+Tests are kept on a module level, next to the module it is testing.
+
+Example:
+
+```
+azul/
+  cli.py
+  tests/
+    test_cli.py
+  train/
+    rl_utils.py
+    tests/
+      test_rl_utils.py
+```
