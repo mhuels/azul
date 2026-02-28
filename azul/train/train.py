@@ -16,7 +16,7 @@ from azul.train import rl_utils
 from azul.train import visualize as viz
 from azul.train.custom_imports import keras, tf
 from azul.train.parallel_play import ParallelGameRunner
-from azul.train.train_utils import measure_time
+from azul.train.utils import measure_time
 
 # Global flag for interruption
 _interrupt_requested = False

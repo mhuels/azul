@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from azul.train import train_dqn_model as mod
+from azul.train import train as mod
 
 
 def _patch_train(monkeypatch):
@@ -92,7 +92,7 @@ def _patch_train(monkeypatch):
     monkeypatch.setattr(mod.keras.optimizers, "Adam", lambda *_a, **_k: object())
 
 
-def test_train_dqn_model_debug_smoke(tmp_path, monkeypatch):
+def test_train_debug_smoke(tmp_path, monkeypatch):
     _patch_train(monkeypatch)
     monkeypatch.chdir(tmp_path)
     assert mod.main(debug=True) == 0 and (tmp_path / "models").exists() and (tmp_path / "output").exists()
