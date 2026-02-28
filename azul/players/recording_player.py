@@ -2,7 +2,7 @@ from typing import Literal
 
 import h5py
 import numpy as np
-import tensorflow as tf
+from azul.train.custom_imports import tf
 
 from azul.advance_model import AdvancePlayer
 from azul.model import GameState, Move
