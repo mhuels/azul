@@ -1,8 +1,8 @@
 import numpy as np
 
-from azul.model import GameState, Move
+from azul.engine.model import GameState, Move
 from azul.train.custom_imports import keras, tf
-from azul.utils import MoveType, Tile
+from azul.engine.utils import MoveType, Tile
 
 
 def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:

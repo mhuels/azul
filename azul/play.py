@@ -5,8 +5,8 @@ import secrets
 
 from tqdm import tqdm
 
-from azul.advance_model import AdvanceGameRunner
-from azul.displayer import GUIGameDisplayer, TextGameDisplayer
+from azul.engine.advance_model import AdvanceGameRunner
+from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
 from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink

@@ -2,8 +2,8 @@ import copy
 import time
 import tkinter
 
-from azul import display_utils
-from azul.utils import MoveToString, PlayerToString
+from azul.ui import display_utils
+from azul.engine.utils import MoveToString, PlayerToString
 
 
 class GameDisplayer:

@@ -1,5 +1,5 @@
-from azul.advance_model import AdvancePlayer
-from azul.model import GameState, Move
+from azul.engine.advance_model import AdvancePlayer
+from azul.engine.model import GameState, Move
 from azul.train import rl_utils
 from azul.train.custom_imports import keras
 

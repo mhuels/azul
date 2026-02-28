@@ -19,7 +19,7 @@ import uuid
 
 import numpy
 
-from azul.utils import (MoveToString, MoveType, PlayerToString, PlayerTrace, Tile, TileGrab, ValidMove)
+from azul.engine.utils import (MoveToString, MoveType, PlayerToString, PlayerTrace, Tile, TileGrab, ValidMove)
 
 FactoryID = int
 Move = tuple[MoveType, FactoryID, TileGrab]
