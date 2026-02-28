@@ -234,7 +234,7 @@ def sliding_window_average(data, window_size: int):
 def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
     candidates = [p for p in root.glob("*.json") if p.is_file()]
     if not candidates:
-        raise SystemExit(f"No training metadata JSON files found under {root}.")
+        raise FileNotFoundError(f"No training metadata JSON files found under {root}.")
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
@@ -257,7 +257,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.json_file is None:
-        json_path = _find_latest_metadata_json()
+        try:
+            json_path = _find_latest_metadata_json()
+        except FileNotFoundError as exc:
+            parser.error(str(exc))
     else:
         json_path = args.json_file
 
