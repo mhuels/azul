@@ -4,7 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 
+
+@pytest.mark.slow
 def test_azul_train(tmp_path: Path):
     models_dir = tmp_path / "models"
     env = os.environ.copy()
@@ -29,6 +32,7 @@ def test_azul_train(tmp_path: Path):
     assert len(json_files) >= 1
 
 
+@pytest.mark.slow
 def test_azul_play(tmp_path: Path):
     models_dir = tmp_path / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
@@ -50,6 +54,7 @@ def test_azul_play(tmp_path: Path):
     assert result.returncode == 0, output
 
 
+@pytest.mark.slow
 def test_azul_visualize(tmp_path: Path):
     models_dir = tmp_path / "models"
     models_dir.mkdir(parents=True, exist_ok=True)

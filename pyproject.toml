@@ -14,3 +14,8 @@ azul = "azul.cli:main"
 
 [tool.setuptools]
 packages = ["azul"]
+
+[tool.pytest.ini_options]
+markers = [
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

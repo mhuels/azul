@@ -14,12 +14,18 @@ This repository is currently being polished. The immediate focus is a cleaner pu
 - Legacy scripts and interfaces are being removed/refactored.
 - A unified `azul` CLI and improved documentation are planned next.
 
-## Development
+## Testing
 
-Run tests with:
+Run all tests:
 
 ```bash
-python -m pytest
+pytest
+```
+
+Run non-slow tests only:
+
+```bash
+pytest -m "not slow"
 ```
 
 More complete usage documentation and project narrative will be added as part of the polishing roadmap in `docs/polishing.md`.
