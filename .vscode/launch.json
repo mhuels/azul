@@ -5,23 +5,21 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "runner",
+            "name": "play",
             "type": "debugpy",
             "request": "launch",
-            "module": "runner",
+            "module": "azul.cli",
             "args": [
-                "--delay=0",
-                "--modelPath",
-                "models\\dqn\\reward_fixes_and_improvements\\DQN_128x128x128_nrounds=42000_20260124-075243.keras",
-                "--saveDecisionData"
+                "play"
             ]
         },
         {
-            "name": "train_model",
+            "name": "train",
             "type": "debugpy",
             "request": "launch",
-            "module": "players.train_dqn_model",
+            "module": "azul.cli",
             "args": [
+                "train",
                 "--debug"
             ]
         },
@@ -33,6 +31,6 @@
             "args": [
                 "visualize"
             ]
-        }
+        },
     ]
 }
