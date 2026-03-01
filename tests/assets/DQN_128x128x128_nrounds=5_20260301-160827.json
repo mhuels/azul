@@ -1,0 +1,105 @@
+{
+    "model_parameters": {
+        "num_layers": 3,
+        "num_units": [
+            128,
+            128,
+            128
+        ]
+    },
+    "training_parameters": {
+        "init_model_path": null,
+        "buffer_size": 2000,
+        "num_warmup_games": 10,
+        "approx_num_warmup_decisions": 250,
+        "num_games_per_round": 2,
+        "batch_size": 200,
+        "n_epochs_per_round": 2,
+        "learning_rate": 0.0001,
+        "soft_update_factor": 0.01,
+        "epsilon": 0.01,
+        "reward_method": "delayed",
+        "num_training_rounds": 5,
+        "update_target_model_every_n_rounds": 2,
+        "num_validation_games": 10
+    },
+    "execution_details": {
+        "num_processes": 10,
+        "time_spent": {
+            "warm-up-play": 3.258174180984497,
+            "play": 0.851517915725708,
+            "train": 0.35816359519958496,
+            "validation-play": 0.23885536193847656,
+            "total": 4.953970432281494
+        },
+        "completed_rounds": 5,
+        "interrupted": false
+    },
+    "training_history": {
+        "validation_loss": 0.0038763440679758787,
+        "validation_avg_score": 0.0,
+        "validation_avg_winrate": 0.0,
+        "validation_avg_sum_of_rewards": 0.0,
+        "validation_avg_q_chosen": 0.14949798825057564,
+        "final_loss_per_round": [
+            0.00459397304803133,
+            0.00475448789075017,
+            0.00695871002972126,
+            0.002062247833237052,
+            0.002085635904222727
+        ],
+        "losses": [
+            [
+                0.004669764079153538,
+                0.00459397304803133
+            ],
+            [
+                0.00482559809461236,
+                0.00475448789075017
+            ],
+            [
+                0.007003307342529297,
+                0.00695871002972126
+            ],
+            [
+                0.0020967544987797737,
+                0.002062247833237052
+            ],
+            [
+                0.0021285973489284515,
+                0.002085635904222727
+            ]
+        ],
+        "avg_scores": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ],
+        "avg_winrates": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ],
+        "avg_sum_of_rewards": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ],
+        "avg_q_chosen": [
+            0.15752097964286804,
+            0.15688972175121307,
+            0.15686197578907013,
+            0.15369658172130585,
+            0.1501176655292511
+        ],
+        "best_round": -1,
+        "best_avg_score": 0.0,
+        "best_avg_winrate": 0.0
+    }
+}
