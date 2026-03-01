@@ -344,5 +344,3 @@ def load_model_weights(model: keras.Model, from_path: Path | None) -> None:
         print(f"\nERROR: Failed to load model weights from {from_path}")
         print(f"Error details: {e}")
         raise
-
-
