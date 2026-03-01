@@ -19,7 +19,24 @@ def build_parser() -> argparse.ArgumentParser:
 
 def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser("play", help="Play Azul games")
-    parser.set_defaults(func=_not_implemented)
+    parser.add_argument(
+        "--model-path",
+        dest="model",
+        type=Path,
+        help="Path to the Keras model file (defaults to newest models/*.keras)",
+    )
+    parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
+    parser.add_argument(
+        "--displayer",
+        type=str,
+        choices=("gui", "text", "none"),
+        default="gui",
+        help="Display mode: gui, text, or none",
+    )
+    parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
+    parser.add_argument("--quiet", action="store_true", help="Disable GUI/game display output")
+    parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
+    parser.set_defaults(func=_run_play)
     return parser
 
 
@@ -74,6 +91,23 @@ def _run_visualize(args) -> int:
     except FileNotFoundError as e:
         raise SystemExit(str(e))
     visualize.visualize_training_run(json_path, window_size=args.window_size)
+    return 0
+
+
+def _run_play(args) -> int:
+    from azul import play
+
+    play.run(
+        model=args.model,
+        num_games=args.num_games,
+        seeds=args.seeds,
+        epsilon=0.0,
+        reward_method="delayed",
+        displayer=play.DisplayerMode(args.displayer),
+        delay=args.delay,
+        verbose=not args.quiet,
+        show_progress=not args.quiet,
+    )
     return 0
 
 
