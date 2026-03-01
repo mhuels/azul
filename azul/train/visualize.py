@@ -231,19 +231,33 @@ def sliding_window_average(data, window_size: int):
     return smoothed
 
 
-def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
-    candidates = [p for p in root.glob("*.json") if p.is_file()]
-    if not candidates:
-        raise FileNotFoundError(f"No training metadata JSON files found under {root}.")
-    return max(candidates, key=lambda p: p.stat().st_mtime)
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return _run_from_args(args)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Visualize training history from a DQN model JSON file.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Example:\n  python -m visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
+def build_parser(subparsers=None) -> argparse.ArgumentParser:
+    parser_kwargs = {
+        "description": "Visualize training history from a DQN model JSON file.",
+        "formatter_class": argparse.RawDescriptionHelpFormatter,
+    }
+    if subparsers is None:
+        parser = argparse.ArgumentParser(
+            **parser_kwargs, epilog="Example:\n  python -m visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
+    else:
+        parser = subparsers.add_parser(
+            "visualize",
+            help="Visualize training results",
+            **parser_kwargs,
+            epilog="Example:\n  azul visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
+        parser.set_defaults(func=_run_from_args)
 
+    _add_arguments(parser)
+    return parser
+
+
+def _add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument('json_file',
                         type=Path,
                         nargs='?',
@@ -254,17 +268,30 @@ if __name__ == "__main__":
                         default=10,
                         help='Size of sliding window for smoothing (default: 10)')
 
-    args = parser.parse_args()
 
-    if args.json_file is None:
-        try:
-            json_path = _find_latest_metadata_json()
-        except FileNotFoundError as exc:
-            parser.error(str(exc))
-    else:
-        json_path = args.json_file
-
-    if not json_path.exists():
-        parser.error(f"File '{json_path}' not found.")
-
+def _run_from_args(args) -> int:
+    try:
+        json_path = resolve_json_path(args.json_file)
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
     visualize_training_run(json_path, window_size=args.window_size)
+    return 0
+
+
+def resolve_json_path(json_file: Path | None, root: Path = Path("models")) -> Path:
+    if json_file is None:
+        return _find_latest_metadata_json(root)
+    if not json_file.exists():
+        raise FileNotFoundError(f"File '{json_file}' not found.")
+    return json_file
+
+
+def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
+    candidates = [p for p in root.glob("*.json") if p.is_file()]
+    if not candidates:
+        raise FileNotFoundError(f"No training metadata JSON files found under {root}.")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
