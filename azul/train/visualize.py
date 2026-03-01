@@ -3,6 +3,7 @@ Visualization tools for training history from DQN models.
 """
 import json
 from pathlib import Path
+from typing import Literal
 import matplotlib.pyplot as plt
 
 import numpy as np
@@ -10,7 +11,12 @@ import numpy as np
 from azul.config import get_models_dir
 
 
-def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
+def visualize_training_run(
+    json_path: Path,
+    window_size: int = 10,
+    mode: Literal["show", "save"] = "show",
+    output_png: Path | None = None,
+) -> None:
     """
     Create an interactive plot of training metrics from a JSON training history file.
     """
@@ -205,7 +211,15 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
              bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.3))
 
     plt.tight_layout()
-    plt.show()
+    if mode == "show":
+        plt.show()
+    else:
+        if output_png is None:
+            output_png = json_path.with_suffix(".png")
+        output_png.parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(output_png, dpi=150)
+        print(f"Saved image to {output_png}")
+    plt.close(fig)
 
 
 def sliding_window_average(data, window_size: int):

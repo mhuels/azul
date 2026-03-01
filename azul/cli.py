@@ -117,6 +117,18 @@ def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.A
         default=10,
         help="Size of sliding window for smoothing (default: 10)",
     )
+    parser.add_argument(
+        "--save",
+        action="store_true",
+        default=False,
+        help="Save visualization to PNG instead of opening an interactive window",
+    )
+    parser.add_argument(
+        "--output-png",
+        type=Path,
+        default=None,
+        help="PNG output path when --save is used (default: same name as JSON with .png suffix)",
+    )
     parser.set_defaults(func=_run_visualize)
     return parser
 
@@ -151,7 +163,13 @@ def _run_visualize(args) -> int:
         json_path = visualize.resolve_json_path(args.json_file)
     except FileNotFoundError as e:
         raise SystemExit(str(e))
-    visualize.visualize_training_run(json_path, window_size=args.window_size)
+    mode = "save" if args.save else "show"
+    visualize.visualize_training_run(
+        json_path,
+        window_size=args.window_size,
+        mode=mode,
+        output_png=args.output_png,
+    )
     return 0
 
 

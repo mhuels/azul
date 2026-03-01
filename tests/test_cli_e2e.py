@@ -48,3 +48,36 @@ def test_azul_play(tmp_path: Path):
     )
     output = f"{result.stdout}\n{result.stderr}"
     assert result.returncode == 0, output
+
+
+def test_azul_visualize(tmp_path: Path):
+    models_dir = tmp_path / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    source_json = Path("tests/assets/DQN_128x128x128_nrounds=5_20260301-160827.json")
+    target_json = models_dir / source_json.name
+    shutil.copy2(source_json, target_json)
+    output_png = tmp_path / "viz.png"
+
+    env = os.environ.copy()
+    env["AZUL_MODELS_DIR"] = str(models_dir)
+    env["MPLBACKEND"] = "Agg"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "visualize",
+            "--save",
+            "--output-png",
+            str(output_png),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+    assert output_png.exists()
+    assert output_png.stat().st_size > 0
