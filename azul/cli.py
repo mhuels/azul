@@ -86,19 +86,8 @@ def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.A
     return parser
 
 
-def _run_visualize(args) -> int:
-    from azul.train import visualize
-    try:
-        json_path = visualize.resolve_json_path(args.json_file)
-    except FileNotFoundError as e:
-        raise SystemExit(str(e))
-    visualize.visualize_training_run(json_path, window_size=args.window_size)
-    return 0
-
-
 def _run_play(args) -> int:
     from azul import play
-
     play.run(
         model=args.model,
         num_games=args.num_games,
@@ -115,12 +104,17 @@ def _run_play(args) -> int:
 
 def _run_train(args) -> int:
     from azul.train.train import main
-
     return main(debug=args.debug, visualize=args.visualize, init_model_path=args.init_model)
 
 
-def _not_implemented(_args) -> int:
-    raise NotImplementedError("This subcommand is not wired yet.")
+def _run_visualize(args) -> int:
+    from azul.train import visualize
+    try:
+        json_path = visualize.resolve_json_path(args.json_file)
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
+    visualize.visualize_training_run(json_path, window_size=args.window_size)
+    return 0
 
 
 if __name__ == "__main__":
