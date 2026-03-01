@@ -209,11 +209,11 @@ def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
 def sliding_window_average(data, window_size: int):
     """
     Compute sliding window average of data.
-    
+
     Args:
         data: List or array of values
         window_size: Size of the sliding window
-        
+
     Returns:
         Array of smoothed values with same length as input
     """
