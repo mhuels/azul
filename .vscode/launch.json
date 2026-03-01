@@ -29,9 +29,9 @@
             "name": "visualize",
             "type": "debugpy",
             "request": "launch",
-            "module": "players.visualize",
+            "module": "azul.cli",
             "args": [
-                "models/DQN_128x128_nrounds=6000_20260118-212549.json"
+                "visualize"
             ]
         }
     ]

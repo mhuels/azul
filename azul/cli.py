@@ -18,40 +18,40 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def build_parser_play(subparsers) -> argparse.ArgumentParser:
-    play_parser = subparsers.add_parser("play", help="Play Azul games")
-    play_parser.set_defaults(func=_not_implemented)
-    return play_parser
+    parser = subparsers.add_parser("play", help="Play Azul games")
+    parser.set_defaults(func=_not_implemented)
+    return parser
 
 
 def build_parser_train(subparsers) -> argparse.ArgumentParser:
-    train_parser = subparsers.add_parser("train", help="Train a DQN model")
-    train_parser.set_defaults(func=_not_implemented)
-    return train_parser
+    parser = subparsers.add_parser("train", help="Train a DQN model")
+    parser.set_defaults(func=_not_implemented)
+    return parser
 
 
 def build_parser_visualize(subparsers) -> argparse.ArgumentParser:
-    visualize_parser = subparsers.add_parser(
+    parser = subparsers.add_parser(
         "visualize",
         help="Visualize training results",
         description="Visualize training history from a DQN model JSON file.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Example:\n  azul visualize models/DQN_128x128_nrounds=5_20260112-183112.json",
     )
-    visualize_parser.add_argument(
+    parser.add_argument(
         "json_file",
         type=Path,
         nargs="?",
         default=None,
         help="Path to the JSON file containing training history (defaults to latest under models/)",
     )
-    visualize_parser.add_argument(
+    parser.add_argument(
         "--window-size",
         type=int,
         default=10,
         help="Size of sliding window for smoothing (default: 10)",
     )
-    visualize_parser.set_defaults(func=_run_visualize)
-    return visualize_parser
+    parser.set_defaults(func=_run_visualize)
+    return parser
 
 
 def _run_visualize(args) -> int:
