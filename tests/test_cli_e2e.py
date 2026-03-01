@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,3 +27,24 @@ def test_azul_train(tmp_path: Path):
     assert len(keras_files) >= 2  # last + best
     assert any(p.stem.endswith("_best") for p in keras_files)
     assert len(json_files) >= 1
+
+
+def test_azul_play(tmp_path: Path):
+    models_dir = tmp_path / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    source_model = Path("tests/assets/DQN_128x128x128_nrounds=5_20260301-160827.keras")
+    target_model = models_dir / source_model.name
+    shutil.copy2(source_model, target_model)
+
+    env = os.environ.copy()
+    env["AZUL_MODELS_DIR"] = str(models_dir)
+
+    result = subprocess.run(
+        [sys.executable, "-m", "azul.cli", "play", "--displayer", "none"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
