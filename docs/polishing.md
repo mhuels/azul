@@ -29,7 +29,7 @@ make project presentable
   * [X] Implement train by delegating to azul.train.train.main(...)
   * [X] Implement visualize by delegating to azul.train.visualize.visualize_training_run(...)
   * [X] Implement play using by delegating to azul.play.run(...)
-  * [ ] Add CLI smoke tests for azul play/train/visualize --help and basic paths
+  * [X] Add CLI smoke tests for azul play/train/visualize --help and basic paths
 * [ ] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
   * [ ] Remove ReplayRunner from advance_model.py after CLI no longer references it
