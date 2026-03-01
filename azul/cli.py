@@ -88,17 +88,20 @@ def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.A
 
 def _run_play(args) -> int:
     from azul import play
-    play.run(
-        model=args.model,
-        num_games=args.num_games,
-        seeds=args.seeds,
-        epsilon=0.0,
-        reward_method="delayed",
-        displayer=args.displayer,
-        delay=args.delay,
-        verbose=not args.quiet,
-        show_progress=not args.quiet,
-    )
+    try:
+        play.run(
+            model=args.model,
+            num_games=args.num_games,
+            seeds=args.seeds,
+            epsilon=0.0,
+            reward_method="delayed",
+            displayer=args.displayer,
+            delay=args.delay,
+            verbose=not args.quiet,
+            show_progress=not args.quiet,
+        )
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
     return 0
 
 
