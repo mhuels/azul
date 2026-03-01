@@ -20,7 +20,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
-    parser = subparsers.add_parser("play", help="Play Azul games")
+    help_text = "Play Azul games"
+    description = (f"Azul CLI: {help_text}.\n"
+                   "Run one or more games using a selected model and display mode.")
+    parser = subparsers.add_parser("play", help=help_text, description=description)
     parser.add_argument(
         "--model-path",
         dest="model",
@@ -43,7 +46,10 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
 
 
 def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
-    parser = subparsers.add_parser("train", help="Train a DQN model")
+    help_text = "Train a DQN model"
+    description = (f"Azul CLI: {help_text}.\n"
+                   "Start or continue training and optionally visualize the run at the end.")
+    parser = subparsers.add_parser("train", help=help_text, description=description)
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
         "--visualize",
@@ -62,10 +68,13 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
 
 
 def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    help_text = "Visualize training results"
+    description = (f"Azul CLI: {help_text}.\n"
+                   "Load a training-history JSON file and plot smoothed performance metrics.")
     parser = subparsers.add_parser(
         "visualize",
-        help="Visualize training results",
-        description="Visualize training history from a DQN model JSON file.",
+        help=help_text,
+        description=description,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Example:\n  azul visualize models/DQN_128x128_nrounds=5_20260112-183112.json",
     )
