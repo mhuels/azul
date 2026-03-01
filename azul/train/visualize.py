@@ -1,11 +1,10 @@
 """
 Visualization tools for training history from DQN models.
 """
-import argparse
 import json
 from pathlib import Path
-
 import matplotlib.pyplot as plt
+
 import numpy as np
 
 
@@ -231,53 +230,6 @@ def sliding_window_average(data, window_size: int):
     return smoothed
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    return _run_from_args(args)
-
-
-def build_parser(subparsers=None) -> argparse.ArgumentParser:
-    parser_kwargs = {
-        "description": "Visualize training history from a DQN model JSON file.",
-        "formatter_class": argparse.RawDescriptionHelpFormatter,
-    }
-    if subparsers is None:
-        parser = argparse.ArgumentParser(
-            **parser_kwargs, epilog="Example:\n  python -m visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
-    else:
-        parser = subparsers.add_parser(
-            "visualize",
-            help="Visualize training results",
-            **parser_kwargs,
-            epilog="Example:\n  azul visualize models/DQN_128x128_nrounds=5_20260112-183112.json")
-        parser.set_defaults(func=_run_from_args)
-
-    _add_arguments(parser)
-    return parser
-
-
-def _add_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument('json_file',
-                        type=Path,
-                        nargs='?',
-                        default=None,
-                        help='Path to the JSON file containing training history (defaults to latest under models/)')
-    parser.add_argument('--window-size',
-                        type=int,
-                        default=10,
-                        help='Size of sliding window for smoothing (default: 10)')
-
-
-def _run_from_args(args) -> int:
-    try:
-        json_path = resolve_json_path(args.json_file)
-    except FileNotFoundError as e:
-        raise SystemExit(str(e))
-    visualize_training_run(json_path, window_size=args.window_size)
-    return 0
-
-
 def resolve_json_path(json_file: Path | None, root: Path = Path("models")) -> Path:
     if json_file is None:
         return _find_latest_metadata_json(root)
@@ -291,7 +243,3 @@ def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
     if not candidates:
         raise FileNotFoundError(f"No training metadata JSON files found under {root}.")
     return max(candidates, key=lambda p: p.stat().st_mtime)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
