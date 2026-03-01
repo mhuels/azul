@@ -23,12 +23,12 @@ make project presentable
   * [X] simplify run() by removing unnecessary parameters
   * [X] merge run_simple() into run()
 * [X] refactor code structure (see below under Architecture)
-* [ ] implement clean command line interface (CLI) + package entrypoint
-  * [ ] Add pyproject.toml with console script azul
-  * [ ] Add cli.py with argparse + subcommands skeleton
-  * [ ] Implement train by delegating to azul.train.train.main(...)
-  * [ ] Implement visualize by delegating to azul.train.visualize.visualize_training_run(...)
-  * [ ] Implement play using by delegating to azul.play.run(...)
+* [X] implement clean command line interface (CLI) + package entrypoint
+  * [X] Add pyproject.toml with console script azul
+  * [X] Add cli.py with argparse + subcommands skeleton
+  * [X] Implement train by delegating to azul.train.train.main(...)
+  * [X] Implement visualize by delegating to azul.train.visualize.visualize_training_run(...)
+  * [X] Implement play using by delegating to azul.play.run(...)
   * [ ] Add CLI smoke tests for azul play/train/visualize --help and basic paths
 * [ ] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
