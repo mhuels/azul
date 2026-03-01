@@ -11,12 +11,22 @@ def main(argv: list[str] | None = None) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="azul", description="Azul CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    play_parser = subparsers.add_parser("play", help="Play Azul games")
-    play_parser.set_defaults(func=_not_implemented)
-    train_parser = subparsers.add_parser("train", help="Train a DQN model")
-    train_parser.set_defaults(func=_not_implemented)
+    build_parser_play(subparsers)
+    build_parser_train(subparsers)
     build_parser_visualize(subparsers)
     return parser
+
+
+def build_parser_play(subparsers) -> argparse.ArgumentParser:
+    play_parser = subparsers.add_parser("play", help="Play Azul games")
+    play_parser.set_defaults(func=_not_implemented)
+    return play_parser
+
+
+def build_parser_train(subparsers) -> argparse.ArgumentParser:
+    train_parser = subparsers.add_parser("train", help="Train a DQN model")
+    train_parser.set_defaults(func=_not_implemented)
+    return train_parser
 
 
 def build_parser_visualize(subparsers) -> argparse.ArgumentParser:
