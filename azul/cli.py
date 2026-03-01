@@ -11,7 +11,15 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="azul", description="Azul CLI")
+    parser = argparse.ArgumentParser(
+        prog="azul",
+        description="Azul CLI",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=("Examples:\n"
+                "  azul play --num-games 5\n"
+                "  azul train --debug\n"
+                "  azul visualize"),
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
     build_parser_play(subparsers)
     build_parser_train(subparsers)
@@ -23,7 +31,16 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
     help_text = "Play Azul games"
     description = (f"Azul CLI: {help_text}.\n"
                    "Run one or more games using a selected model and display mode.")
-    parser = subparsers.add_parser("play", help=help_text, description=description)
+    parser = subparsers.add_parser(
+        "play",
+        help=help_text,
+        description=description,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=("Examples:\n"
+                "  azul play\n"
+                "  azul play --num-games 10\n"
+                "  azul play --model-path models/DQN_128x128_nrounds=5_20260112-183112.keras"),
+    )
     parser.add_argument(
         "--model-path",
         dest="model",
@@ -49,7 +66,16 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
     help_text = "Train a DQN model"
     description = (f"Azul CLI: {help_text}.\n"
                    "Start or continue training and optionally visualize the run at the end.")
-    parser = subparsers.add_parser("train", help=help_text, description=description)
+    parser = subparsers.add_parser(
+        "train",
+        help=help_text,
+        description=description,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=("Examples:\n"
+                "  azul train\n"
+                "  azul train --debug\n"
+                "  azul train --init-model models/DQN_128x128_nrounds=5_20260112-183112.keras"),
+    )
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
         "--visualize",
