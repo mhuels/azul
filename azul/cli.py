@@ -17,19 +17,32 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def build_parser_play(subparsers) -> argparse.ArgumentParser:
+def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser("play", help="Play Azul games")
     parser.set_defaults(func=_not_implemented)
     return parser
 
 
-def build_parser_train(subparsers) -> argparse.ArgumentParser:
+def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser("train", help="Train a DQN model")
-    parser.set_defaults(func=_not_implemented)
+    parser.add_argument("--debug", action="store_true", help="Enable debug mode")
+    parser.add_argument(
+        "--visualize",
+        action="store_true",
+        default=False,
+        help="Visualize training history after training completes",
+    )
+    parser.add_argument(
+        "--init-model",
+        type=Path,
+        default=None,
+        help="Path to a model file to load weights from. The model architecture must match the initialized model.",
+    )
+    parser.set_defaults(func=_run_train)
     return parser
 
 
-def build_parser_visualize(subparsers) -> argparse.ArgumentParser:
+def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     parser = subparsers.add_parser(
         "visualize",
         help="Visualize training results",
@@ -62,6 +75,12 @@ def _run_visualize(args) -> int:
         raise SystemExit(str(e))
     visualize.visualize_training_run(json_path, window_size=args.window_size)
     return 0
+
+
+def _run_train(args) -> int:
+    from azul.train.train import main
+
+    return main(debug=args.debug, visualize=args.visualize, init_model_path=args.init_model)
 
 
 def _not_implemented(_args) -> int:

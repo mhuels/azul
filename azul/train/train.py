@@ -2,7 +2,6 @@ import json
 import os
 import signal
 import time
-from argparse import ArgumentParser
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
@@ -353,17 +352,3 @@ def load_model_weights(model: keras.Model, from_path: Path | None) -> None:
         raise
 
 
-if __name__ == "__main__":
-    parser = ArgumentParser()
-    parser.add_argument("--debug", action="store_true", help="Enable debug mode")
-    parser.add_argument("--visualize",
-                        action="store_true",
-                        default=False,
-                        help="Visualize training history after training completes")
-    parser.add_argument(
-        "--init-model",
-        type=Path,
-        default=None,
-        help="Path to a model file to load weights from. The model architecture must match the initialized model.")
-    args = parser.parse_args()
-    main(debug=args.debug, visualize=args.visualize, init_model_path=args.init_model)
