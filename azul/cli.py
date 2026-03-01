@@ -1,6 +1,8 @@
 import argparse
 from pathlib import Path
 
+from azul.types import DisplayerMode
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
@@ -28,9 +30,9 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument(
         "--displayer",
-        type=str,
-        choices=("gui", "text", "none"),
-        default="gui",
+        type=DisplayerMode,
+        choices=list(DisplayerMode),
+        default=DisplayerMode.GUI,
         help="Display mode: gui, text, or none",
     )
     parser.add_argument("--delay", type=float, default=0, help="GUI delay in seconds")
@@ -103,7 +105,7 @@ def _run_play(args) -> int:
         seeds=args.seeds,
         epsilon=0.0,
         reward_method="delayed",
-        displayer=play.DisplayerMode(args.displayer),
+        displayer=args.displayer,
         delay=args.delay,
         verbose=not args.quiet,
         show_progress=not args.quiet,

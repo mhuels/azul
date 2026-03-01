@@ -1,4 +1,3 @@
-from enum import StrEnum
 from pathlib import Path
 import secrets
 
@@ -11,12 +10,7 @@ from azul.players.naive_player import NaivePlayer
 from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink
 from azul.train import rl_utils
 from azul.train.custom_imports import keras
-
-
-class DisplayerMode(StrEnum):
-    GUI = "gui"
-    TEXT = "text"
-    NONE = "none"
+from azul.types import DisplayerMode
 
 
 def run(model: Path | keras.Model | None,
