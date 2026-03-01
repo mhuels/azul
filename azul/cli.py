@@ -5,7 +5,10 @@ from pathlib import Path
 def _run_visualize(args) -> int:
     from azul.train import visualize
 
-    json_path = visualize.resolve_json_path(args.json_file)
+    try:
+        json_path = visualize.resolve_json_path(args.json_file)
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
     visualize.visualize_training_run(json_path, window_size=args.window_size)
     return 0
 
