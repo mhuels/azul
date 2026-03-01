@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from tqdm import tqdm
 
-from azul.train import config
+from azul.config import TIMESTAMP_FORMAT, get_models_dir
 from azul.players.recording_player import RingBuffer
 from azul.train import rl_utils
 from azul.train import visualize as viz
@@ -170,17 +170,11 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
     print(f"Validation average sum of rewards: {kpis_validation_run['red_avg_sum_of_rewards']}")
     print(f"Validation average Q-value: {kpis_validation_run['red_avg_q_chosen']}")
 
-    # Save replay buffer
-    replay_buffer_path = Path("output/replay_buffer.h5")
-    replay_buffer_path.parent.mkdir(parents=True, exist_ok=True)
-    replay_buffer.to_hdf5(replay_buffer_path)
-    print(f"Replay buffer saved to {replay_buffer_path}")
-
     # Save trained model
     units = [layer.units for layer in model_main.layers[:-1]]
     units_str = "x".join(str(u) for u in units)
-    ts = datetime.now().strftime(config.TIMESTAMP_FORMAT)
-    model_path = Path("models") / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
+    ts = datetime.now().strftime(TIMESTAMP_FORMAT)
+    model_path = get_models_dir() / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
     model_path.parent.mkdir(parents=True, exist_ok=True)
     model_main.save(model_path)
     print(f"Last model trained and saved to {model_path}")

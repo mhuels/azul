@@ -3,6 +3,7 @@ import secrets
 
 from tqdm import tqdm
 
+from azul.config import get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
@@ -109,8 +110,9 @@ def run(model: Path | keras.Model | None,
 
 
 def _find_default_model_path() -> Path:
-    models_dir = Path("models")
+    models_dir = get_models_dir()
     model_paths = [path for path in models_dir.glob("*.keras") if path.is_file()]
     if not model_paths:
-        raise FileNotFoundError("No model file found in 'models/' (*.keras). Specify one explicitly with --model-path.")
+        raise FileNotFoundError(f"No model file found in '{models_dir}' (*.keras). "
+                                "Specify one explicitly with --model-path.")
     return max(model_paths, key=lambda path: path.stat().st_mtime)

@@ -7,6 +7,8 @@ import matplotlib.pyplot as plt
 
 import numpy as np
 
+from azul.config import get_models_dir
+
 
 def visualize_training_run(json_path: Path, window_size: int = 10) -> None:
     """
@@ -230,7 +232,9 @@ def sliding_window_average(data, window_size: int):
     return smoothed
 
 
-def resolve_json_path(json_file: Path | None, root: Path = Path("models")) -> Path:
+def resolve_json_path(json_file: Path | None, root: Path | None = None) -> Path:
+    if root is None:
+        root = get_models_dir()
     if json_file is None:
         return _find_latest_metadata_json(root)
     if not json_file.exists():
@@ -238,7 +242,9 @@ def resolve_json_path(json_file: Path | None, root: Path = Path("models")) -> Pa
     return json_file
 
 
-def _find_latest_metadata_json(root: Path = Path("models")) -> Path:
+def _find_latest_metadata_json(root: Path | None = None) -> Path:
+    if root is None:
+        root = get_models_dir()
     candidates = [p for p in root.glob("*.json") if p.is_file()]
     if not candidates:
         raise FileNotFoundError(f"No training metadata JSON files found under {root}.")

@@ -45,7 +45,7 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
         "--model-path",
         dest="model",
         type=Path,
-        help="Path to the Keras model file (defaults to newest models/*.keras)",
+        help="Path to the Keras model file (defaults to newest $AZUL_MODELS_DIR/*.keras)",
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument(
@@ -109,7 +109,7 @@ def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.A
         type=Path,
         nargs="?",
         default=None,
-        help="Path to the JSON file containing training history (defaults to latest under models/)",
+        help="Path to the JSON file containing training history (defaults to latest under $AZUL_MODELS_DIR/)",
     )
     parser.add_argument(
         "--window-size",
