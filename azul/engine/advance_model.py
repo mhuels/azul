@@ -41,7 +41,7 @@ class AdvanceGameRunner:
 
         self.seed = seed
         random.seed(self.seed)
-        self.seed_list = [random.randint(0, 1e10) for _ in range(1000)]
+        self.seed_list = [random.randint(0, 10**10) for _ in range(1000)]
         self.seed_idx = 0
 
         # Make sure we are forming a valid game, and that player
@@ -250,7 +250,7 @@ class ReplayRunner:
 
         self.seed = self.replay["seed"]
         random.seed(self.seed)
-        self.seed_list = [random.randint(0, 1e10) for _ in range(1000)]
+        self.seed_list = [random.randint(0, 10**10) for _ in range(1000)]
         self.seed_idx = 0
 
         self.player_num = self.replay["player_num"]
