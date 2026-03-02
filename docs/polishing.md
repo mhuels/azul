@@ -32,7 +32,7 @@ make project presentable
   * [X] Add CLI smoke tests for azul play/train/visualize --help and basic paths
 * [X] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
-  * [ ] Remove ReplayRunner from advance_model.py after CLI no longer references it
+  * [X] Remove ReplayRunner from advance_model.py after CLI no longer references it
 * [ ] integrate interactive player (accept actions via command line)
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)

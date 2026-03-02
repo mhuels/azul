@@ -51,7 +51,7 @@ def run(model: Path | keras.Model | None,
 
     for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
         gr = AdvanceGameRunner(players, seed=seeds[i], displayer=displayer_, players_namelist=players_names)
-        replay = gr.Run()
+        game_result = gr.Run()
 
         # fill in s2 using s of next move (except for the last move)
         # attention: this includes the action of the opponent as well
@@ -64,8 +64,8 @@ def run(model: Path | keras.Model | None,
         # last a2_mask can be left as zeros since there are no legal moves after game end
 
         _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
-        r_score = replay[0][0]
-        b_score = replay[1][0]
+        r_score = game_result[0][0]
+        b_score = game_result[1][0]
         r_total = r_total + r_score
         b_total = b_total + b_score
         if r_score == b_score:
