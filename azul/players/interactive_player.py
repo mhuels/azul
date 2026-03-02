@@ -16,6 +16,7 @@
 from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import (BoardToString, MoveToString, MoveType, PlayerToString, SameTG, Tile, TileGrab,
                                TileToShortString)
+from azul.players.naive_player import NaivePlayer
 
 
 class InteractivePlayer(AdvancePlayer):
@@ -45,6 +46,7 @@ class InteractivePlayer(AdvancePlayer):
             print("(1) See available moves")
             print("(2) Take tiles from a factory display")
             print("(3) Take tiles from the centre")
+            print("(4) Pick move via naive policy")
 
             option = input()
 
@@ -306,6 +308,10 @@ class InteractivePlayer(AdvancePlayer):
                     tgrab.num_to_floor_line = number - toline
 
                 move = (MoveType.TAKE_FROM_CENTRE, -1, tgrab)
+                break
+
+            elif ioption == 4:
+                move = NaivePlayer(self.id).SelectMove(moves, game_state)
                 break
 
             else:
