@@ -18,7 +18,7 @@ from azul.engine.utils import (BoardToString, MoveToString, MoveType, PlayerToSt
                                TileToShortString)
 
 
-class myPlayer(AdvancePlayer):
+class InteractivePlayer(AdvancePlayer):
 
     def __init__(self, _id):
         super().__init__(_id)
@@ -322,6 +322,7 @@ class myPlayer(AdvancePlayer):
                 found = True
                 break
 
-        assert found
+        if not found:
+            raise ValueError("Selected move is not in the legal move set.")
 
         return move

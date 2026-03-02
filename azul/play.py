@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 from azul.config import get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
-from azul.players.iplayer import myPlayer
+from azul.players.iplayer import InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
@@ -135,7 +135,7 @@ def _build_player(
         model: keras.Model | None,
         epsilon: float) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
-        return myPlayer(player_id)
+        return InteractivePlayer(player_id)
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
     if model is None:
