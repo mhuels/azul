@@ -13,13 +13,12 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-import copy
 import random
 import uuid
 
 import numpy
 
-from azul.engine.utils import (MoveToString, MoveType, PlayerToString, PlayerTrace, Tile, TileGrab, ValidMove)
+from azul.engine.utils import MoveType, PlayerTrace, Tile, TileGrab
 
 FactoryID = int
 Move = tuple[MoveType, FactoryID, TileGrab]
@@ -626,105 +625,3 @@ class Player(object):
     # select one of the moves to execute.
     def SelectMove(self, moves, game_state):
         return random.choice(moves)
-
-
-# Class that facilities a simulation of a game of AZUL.
-class GameRunner:
-
-    def __init__(self, player_list, seed):
-        random.seed(seed)
-
-        # Make sure we are forming a valid game, and that player
-        # id's range from 0 to N-1, where N is the number of players.
-        if len(player_list) > 4:
-            raise ValueError("At most 4 players are supported")
-        if len(player_list) <= 1:
-            raise ValueError("At least 2 players are required")
-
-        i = 0
-        for plyr in player_list:
-            if plyr.id != i:
-                raise ValueError(f"Expected player id {i}, got {plyr.id}")
-            i += 1
-
-        self.game_state = GameState(len(player_list))
-        self.players = player_list
-
-    def Run(self, log_state):
-        player_order = []
-        for i in range(self.game_state.first_player, len(self.players)):
-            player_order.append(i)
-
-        for i in range(0, self.game_state.first_player):
-            player_order.append(i)
-
-        game_continuing = True
-        for plr in self.game_state.players:
-            plr.player_trace.StartRound()
-
-        while game_continuing:
-            for i in player_order:
-                plr_state = self.game_state.players[i]
-                moves = plr_state.GetAvailableMoves(self.game_state)
-
-                gs_copy = copy.deepcopy(self.game_state)
-                moves_copy = copy.deepcopy(moves)
-                selected = self.players[i].SelectMove(moves_copy, gs_copy)
-
-                if not ValidMove(selected, moves):
-                    raise ValueError(f"Invalid move selected by player {i}: {selected}")
-
-                if log_state:
-                    print("\nPlayer {} has chosen the following move:".format(i))
-                    print(MoveToString(i, selected))
-                    print("\n")
-
-                self.game_state.ExecuteMove(i, selected)
-                if log_state:
-                    print("The new player state is:")
-                    print(PlayerToString(i, plr_state))
-
-                if not self.game_state.TilesRemaining():
-                    break
-
-            # Have we reached the end of round?
-            if self.game_state.TilesRemaining():
-                continue
-
-            # It is the end of round
-            if log_state:
-                print("ROUND HAS ENDED")
-
-            self.game_state.ExecuteEndOfRound()
-
-            # Is it the end of the game?
-            for i in player_order:
-                plr_state = self.game_state.players[i]
-                completed_rows = plr_state.GetCompletedRows()
-
-                if completed_rows > 0:
-                    game_continuing = False
-                    break
-
-            # Set up the next round
-            if game_continuing:
-                self.game_state.SetupNewRound()
-                player_order = []
-                for i in range(self.game_state.first_player, len(self.players)):
-                    player_order.append(i)
-
-                for i in range(0, self.game_state.first_player):
-                    player_order.append(i)
-
-        if log_state:
-            print("THE GAME HAS ENDED")
-
-        # Score player bonuses
-        player_traces = {}
-        for i in player_order:
-            plr_state = self.game_state.players[i]
-            plr_state.EndOfGameScore()
-            player_traces[i] = (plr_state.score, plr_state.player_trace)
-
-        # Return scores
-        return player_traces
