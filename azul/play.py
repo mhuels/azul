@@ -15,6 +15,8 @@ from azul.types import DisplayerMode
 
 
 def run(model: Path | keras.Model | None,
+        red_player: str = "interactive",
+        blue_player: str = "dqn",
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
@@ -33,6 +35,7 @@ def run(model: Path | keras.Model | None,
         model = _find_default_model_path()
     if isinstance(model, Path):
         model = keras.models.load_model(model)
+    _ = (red_player, blue_player)
     players = [
         RecordingPlayer(DQNPlayer(0, model=model, epsilon=epsilon), enabled=True, reward_method=reward_method),
         NaivePlayer(1),

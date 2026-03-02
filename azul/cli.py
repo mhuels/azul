@@ -47,6 +47,18 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
         type=Path,
         help="Path to the Keras model file (defaults to newest $AZUL_MODELS_DIR/*.keras)",
     )
+    parser.add_argument(
+        "--red",
+        choices=["interactive", "naive", "dqn"],
+        default="interactive",
+        help="Red player type",
+    )
+    parser.add_argument(
+        "--blue",
+        choices=["interactive", "naive", "dqn"],
+        default="dqn",
+        help="Blue player type",
+    )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument(
         "--displayer",
@@ -138,6 +150,8 @@ def _run_play(args) -> int:
     try:
         play.run(
             model=args.model,
+            red_player=args.red,
+            blue_player=args.blue,
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,
