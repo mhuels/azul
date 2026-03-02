@@ -11,12 +11,12 @@ from azul.players.naive_player import NaivePlayer
 from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink
 from azul.train import rl_utils
 from azul.train.custom_imports import keras
-from azul.types import DisplayerMode
+from azul.types import DisplayerMode, PlayerType
 
 
 def run(model: Path | keras.Model | None,
-        red_player: str = "interactive",
-        blue_player: str = "dqn",
+        red_player: PlayerType = PlayerType.INTERACTIVE,
+        blue_player: PlayerType = PlayerType.DQN,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,

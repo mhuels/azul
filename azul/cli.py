@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from azul.types import DisplayerMode
+from azul.types import DisplayerMode, PlayerType
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -49,14 +49,16 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
     )
     parser.add_argument(
         "--red",
-        choices=["interactive", "naive", "dqn"],
-        default="interactive",
+        type=PlayerType,
+        choices=list(PlayerType),
+        default=PlayerType.INTERACTIVE,
         help="Red player type",
     )
     parser.add_argument(
         "--blue",
-        choices=["interactive", "naive", "dqn"],
-        default="dqn",
+        type=PlayerType,
+        choices=list(PlayerType),
+        default=PlayerType.DQN,
         help="Blue player type",
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
