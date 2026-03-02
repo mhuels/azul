@@ -66,7 +66,7 @@ class AdvanceGameRunner:
         if self.displayer is not None:
             self.displayer.InitDisplayer(self)
 
-    def _EndGame(self, player_order, isTimeOut=True, id=None):
+    def _EndGame(self, player_order, isTimeOut=True, player_id=None):
         player_traces = {
             "seed": self.seed,
             "player_num": len(player_order),
@@ -77,11 +77,11 @@ class AdvanceGameRunner:
 
         if isTimeOut:
             player_traces.update({
-                id: [0, plr_state.player_trace]
-                for id, plr_state in enumerate(self.game_state.players)
+                pid: [0, plr_state.player_trace]
+                for pid, plr_state in enumerate(self.game_state.players)
             })
-            player_traces[id][0] = -1
-            self.game_state.players[id].score = -1
+            player_traces[player_id][0] = -1
+            self.game_state.players[player_id].score = -1
         else:
             for i in player_order:
                 plr_state = self.game_state.players[i]
@@ -122,7 +122,7 @@ class AdvanceGameRunner:
                 self.warning_positions.append((i, round_count, -1))
 
                 if self.warnings[i] == self.warning_limit:
-                    player_traces = self._EndGame(player_order, isTimeOut=True, id=i)
+                    player_traces = self._EndGame(player_order, isTimeOut=True, player_id=i)
                     return player_traces
 
         random.seed(self.seed_list[self.seed_idx])
@@ -149,7 +149,7 @@ class AdvanceGameRunner:
                     self.warning_positions.append((i, round_count, move_count))
 
                     if self.warnings[i] == self.warning_limit:
-                        player_traces = self._EndGame(player_order, isTimeOut=True, id=i)
+                        player_traces = self._EndGame(player_order, isTimeOut=True, player_id=i)
                         return player_traces
 
                     selected = random.choice(moves)
@@ -213,7 +213,7 @@ class AdvanceGameRunner:
                         self.warning_positions.append((i, round_count, -1))
 
                         if self.warnings[i] == self.warning_limit:
-                            player_traces = self._EndGame(player_order, isTimeOut=True, id=i)
+                            player_traces = self._EndGame(player_order, isTimeOut=True, player_id=i)
                             return player_traces
 
                 random.seed(self.seed_list[self.seed_idx])
