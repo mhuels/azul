@@ -47,6 +47,10 @@ def run(model: Path | keras.Model | None,
     players_names = [type(player).__name__.replace(" ", "_") for player in players]
     if seeds is None:
         seeds = [secrets.randbits(64) for _ in range(num_games)]
+    has_interactive_player = (
+        red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE
+    )
+    move_time_limit = 24 * 60 * 60 if has_interactive_player else 1
 
     if displayer is DisplayerMode.GUI:
         displayer_ = GUIGameDisplayer(delay)
@@ -56,7 +60,13 @@ def run(model: Path | keras.Model | None,
         displayer_ = None
 
     for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
-        gr = AdvanceGameRunner(players, seed=seeds[i], displayer=displayer_, players_namelist=players_names)
+        gr = AdvanceGameRunner(
+            players,
+            seed=seeds[i],
+            time_limit=move_time_limit,
+            displayer=displayer_,
+            players_namelist=players_names,
+        )
         game_result = gr.Run()
 
         # fill in s2 using s of next move (except for the last move)
