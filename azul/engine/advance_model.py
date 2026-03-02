@@ -38,12 +38,15 @@ class AdvanceGameRunner:
 
         # Make sure we are forming a valid game, and that player
         # id's range from 0 to N-1, where N is the number of players.
-        assert (len(player_list) <= 4)
-        assert (len(player_list) > 1)
+        if len(player_list) > 4:
+            raise ValueError("At most 4 players are supported")
+        if len(player_list) <= 1:
+            raise ValueError("At least 2 players are required")
 
         i = 0
         for plyr in player_list:
-            assert (plyr.id == i)
+            if plyr.id != i:
+                raise ValueError(f"Expected player id {i}, got {plyr.id}")
             i += 1
 
         self.game_state = GameState(len(player_list))
@@ -151,7 +154,8 @@ class AdvanceGameRunner:
 
                     selected = random.choice(moves)
 
-                assert (ValidMove(selected, moves))
+                if not ValidMove(selected, moves):
+                    raise ValueError(f"Invalid move selected by player {i}: {selected}")
                 random.seed(self.seed_list[self.seed_idx])
                 self.seed_idx += 1
                 self.game_state.ExecuteMove(i, selected)

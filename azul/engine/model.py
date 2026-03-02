@@ -636,12 +636,15 @@ class GameRunner:
 
         # Make sure we are forming a valid game, and that player
         # id's range from 0 to N-1, where N is the number of players.
-        assert (len(player_list) <= 4)
-        assert (len(player_list) > 1)
+        if len(player_list) > 4:
+            raise ValueError("At most 4 players are supported")
+        if len(player_list) <= 1:
+            raise ValueError("At least 2 players are required")
 
         i = 0
         for plyr in player_list:
-            assert (plyr.id == i)
+            if plyr.id != i:
+                raise ValueError(f"Expected player id {i}, got {plyr.id}")
             i += 1
 
         self.game_state = GameState(len(player_list))
@@ -668,7 +671,8 @@ class GameRunner:
                 moves_copy = copy.deepcopy(moves)
                 selected = self.players[i].SelectMove(moves_copy, gs_copy)
 
-                assert (ValidMove(selected, moves))
+                if not ValidMove(selected, moves):
+                    raise ValueError(f"Invalid move selected by player {i}: {selected}")
 
                 if log_state:
                     print("\nPlayer {} has chosen the following move:".format(i))
