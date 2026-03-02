@@ -110,8 +110,11 @@ class AdvanceGameRunner:
 
         for i in player_order:
             gs_copy = copy.deepcopy(self.game_state)
+            start_round = getattr(self.players[i], "StartRound", None)
+            if start_round is None:
+                continue
             try:
-                func_timeout(self.startRound_time_limit, self.players[i].StartRound, args=(gs_copy, ))
+                func_timeout(self.startRound_time_limit, start_round, args=(gs_copy, ))
             except FunctionTimedOut:
                 self.warnings[i] += 1
                 if self.displayer is not None:
@@ -121,9 +124,6 @@ class AdvanceGameRunner:
                 if self.warnings[i] == self.warning_limit:
                     player_traces = self._EndGame(player_order, isTimeOut=True, id=i)
                     return player_traces
-
-            except AttributeError:
-                pass
 
         random.seed(self.seed_list[self.seed_idx])
         self.seed_idx += 1
@@ -201,8 +201,11 @@ class AdvanceGameRunner:
 
                 for i in player_order:
                     gs_copy = copy.deepcopy(self.game_state)
+                    start_round = getattr(self.players[i], "StartRound", None)
+                    if start_round is None:
+                        continue
                     try:
-                        func_timeout(self.startRound_time_limit, self.players[i].StartRound, args=(gs_copy, ))
+                        func_timeout(self.startRound_time_limit, start_round, args=(gs_copy, ))
                     except FunctionTimedOut:
                         self.warnings[i] += 1
                         if self.displayer is not None:
@@ -212,8 +215,6 @@ class AdvanceGameRunner:
                         if self.warnings[i] == self.warning_limit:
                             player_traces = self._EndGame(player_order, isTimeOut=True, id=i)
                             return player_traces
-                    except AttributeError:
-                        pass
 
                 random.seed(self.seed_list[self.seed_idx])
                 self.seed_idx += 1
