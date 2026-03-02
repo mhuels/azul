@@ -29,7 +29,7 @@ class AdvanceGameRunner:
                  startRound_time_limit=1,
                  warning_limit=3,
                  displayer=None,
-                 players_namelist=["Alice", "Bob"]):
+                 players_namelist: list[str] | None = None):
 
         self.seed = seed
         random.seed(self.seed)
@@ -48,6 +48,8 @@ class AdvanceGameRunner:
 
         self.game_state = GameState(len(player_list))
         self.players = player_list
+        if players_namelist is None:
+            players_namelist = ["Alice", "Bob"]
         self.players_namelist = players_namelist
 
         self.time_limit = time_limit

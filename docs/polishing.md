@@ -33,6 +33,11 @@ make project presentable
 * [X] add end to end tests for each CLI subcommand
 * [ ] clean up critical code (game engine related code)
   * [X] Remove ReplayRunner from advance_model.py after CLI no longer references it
+  * [X] Replace mutable default argument in AdvanceGameRunner constructor (`players_namelist`)
+  * [ ] Replace runtime `assert` checks with explicit exceptions in engine runners
+  * [ ] Remove broad `except AttributeError` around `StartRound` calls
+  * [ ] Rename `_EndGame` parameter `id` to `player_id`
+  * [ ] Remove unused legacy `GameRunner` from engine/model.py
 * [ ] integrate interactive player (accept actions via command line)
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
