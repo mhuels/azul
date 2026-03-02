@@ -4,7 +4,8 @@ import secrets
 from tqdm import tqdm
 
 from azul.config import get_models_dir
-from azul.engine.advance_model import AdvanceGameRunner
+from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
+from azul.players.iplayer import myPlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
@@ -15,8 +16,8 @@ from azul.types import DisplayerMode, PlayerType
 
 
 def run(model: Path | keras.Model | None,
-        red_player: PlayerType = PlayerType.INTERACTIVE,
-        blue_player: PlayerType = PlayerType.DQN,
+        red_player: PlayerType = PlayerType.DQN,
+        blue_player: PlayerType = PlayerType.NAIVE,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
@@ -31,14 +32,16 @@ def run(model: Path | keras.Model | None,
              and a dict of KPIs from the games played
     :rtype: tuple[Sink, dict]
     """
-    if model is None:
-        model = _find_default_model_path()
-    if isinstance(model, Path):
-        model = keras.models.load_model(model)
-    _ = (red_player, blue_player)
+    model_loaded = _resolve_model_if_needed(
+        model=model,
+        red_player=red_player,
+        blue_player=blue_player,
+    )
+    red_base_player = _build_player(player_type=red_player, player_id=0, model=model_loaded, epsilon=epsilon)
+    blue_base_player = _build_player(player_type=blue_player, player_id=1, model=model_loaded, epsilon=epsilon)
     players = [
-        RecordingPlayer(DQNPlayer(0, model=model, epsilon=epsilon), enabled=True, reward_method=reward_method),
-        NaivePlayer(1),
+        RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
+        blue_base_player,
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
     players_names = [type(player).__name__.replace(" ", "_") for player in players]
@@ -110,6 +113,34 @@ def run(model: Path | keras.Model | None,
             .format(num_games, gr.players_namelist[0], r_avg, r_win, r_win_rate, gr.players_namelist[1], b_avg, b_win,
                     b_win_rate, tie))
     return players[0].sink, kpis
+
+
+def _resolve_model_if_needed(
+        model: Path | keras.Model | None,
+        red_player: PlayerType,
+        blue_player: PlayerType) -> keras.Model | None:
+    needs_model = red_player == PlayerType.DQN or blue_player == PlayerType.DQN
+    if not needs_model:
+        return None
+    if model is None:
+        model = _find_default_model_path()
+    if isinstance(model, Path):
+        return keras.models.load_model(model)
+    return model
+
+
+def _build_player(
+        player_type: PlayerType,
+        player_id: int,
+        model: keras.Model | None,
+        epsilon: float) -> AdvancePlayer:
+    if player_type == PlayerType.INTERACTIVE:
+        return myPlayer(player_id)
+    if player_type == PlayerType.NAIVE:
+        return NaivePlayer(player_id)
+    if model is None:
+        raise ValueError("DQN player requested but no model is available.")
+    return DQNPlayer(player_id, model=model, epsilon=epsilon)
 
 
 def _find_default_model_path() -> Path:

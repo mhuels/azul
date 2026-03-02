@@ -44,7 +44,18 @@ def test_azul_play(tmp_path: Path):
     env["AZUL_MODELS_DIR"] = str(models_dir)
 
     result = subprocess.run(
-        [sys.executable, "-m", "azul.cli", "play", "--displayer", "none"],
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--red",
+            "dqn",
+            "--blue",
+            "naive",
+        ],
         capture_output=True,
         text=True,
         env=env,
