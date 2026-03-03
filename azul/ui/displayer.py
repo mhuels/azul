@@ -7,6 +7,15 @@ from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
 
 last_clicked_button = None
+_TILE_INDEX_TO_NAME = {
+    0: "blue",
+    1: "yellow",
+    2: "red",
+    3: "black",
+    4: "white",
+    5: "start",
+    6: "penalty",
+}
 
 
 class GameDisplayer:
@@ -90,7 +99,7 @@ class GUIGameDisplayer(GameDisplayer):
             factory.factory_displayer.grid(row=i, column=0)
             # factory.factory_displayer.grid_propagate(False)
             self._GenerateFactory(factory, i, 5)
-            self._BindFactoryClick(factory.factory_displayer, i)
+            self._BindFactoryClick(factory.factory_displayer, i, None)
             self.board_factories.append(factory)
         self.cf_board = utils.BoardFactory(6)
         self.cf_board.factory_displayer = tkinter.Frame(self.fb_frame,
@@ -99,7 +108,7 @@ class GUIGameDisplayer(GameDisplayer):
                                                         highlightthickness=3)
         self.cf_board.factory_displayer.grid(row=5, column=0)
         self._GenerateFactory(self.cf_board, 5, 6)
-        self._BindFactoryClick(self.cf_board.factory_displayer, "center")
+        self._BindFactoryClick(self.cf_board.factory_displayer, "center", None)
 
         # player board
         self.pb_frame = tkinter.Frame(self.root)
@@ -204,24 +213,31 @@ class GUIGameDisplayer(GameDisplayer):
             m.grid(row=1, column=0)
             num = tkinter.Label(tf, textvariable=self.ft_num[index][j], borderwidth=4, relief=tkinter.SUNKEN)
             num.grid(row=2, column=0)
-            self._BindFactoryClick(tf, index)
-            self._BindFactoryClick(td, index)
-            self._BindFactoryClick(m, index)
-            self._BindFactoryClick(num, index)
+            self._BindFactoryClick(tf, index, j)
+            self._BindFactoryClick(td, index, j)
+            self._BindFactoryClick(m, index, j)
+            self._BindFactoryClick(num, index, j)
 
     def _SetLastClickedButton(self, button_id):
         global last_clicked_button
         last_clicked_button = button_id
         print(f"GUI click: {button_id}", flush=True)
 
-    def _BindFactoryClick(self, widget, factory_id):
-        widget.bind("<Button-1>", lambda _event, fid=factory_id: self._OnFactoryClick(fid))
+    def _BindFactoryClick(self, widget, factory_id, tile_index):
+        widget.bind("<Button-1>", lambda _event, fid=factory_id, tid=tile_index: self._OnFactoryClick(fid, tid))
 
-    def _OnFactoryClick(self, factory_id):
+    def _OnFactoryClick(self, factory_id, tile_index):
+        color_name = _TILE_INDEX_TO_NAME.get(tile_index, "unknown")
         if factory_id == "center" or factory_id == 5:
-            self._SetLastClickedButton("center")
+            if tile_index is None:
+                self._SetLastClickedButton("center")
+            else:
+                self._SetLastClickedButton(f"center_{color_name}")
             return
-        self._SetLastClickedButton(f"factory_{factory_id}")
+        if tile_index is None:
+            self._SetLastClickedButton(f"factory_{factory_id}")
+            return
+        self._SetLastClickedButton(f"factory_{factory_id}_{color_name}")
 
     def _BindPlayerBoardClickRegions(self, player_board):
         canvas = player_board.display_board
