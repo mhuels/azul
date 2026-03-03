@@ -79,6 +79,9 @@ def run(model: Path | keras.Model | None,
 
     try:
         for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
+            set_game_progress = getattr(displayer_, "SetGameProgress", None)
+            if callable(set_game_progress):
+                set_game_progress(i + 1, num_games)
             gr = AdvanceGameRunner(
                 players,
                 seed=seeds[i],

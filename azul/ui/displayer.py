@@ -57,6 +57,12 @@ class GUIGameDisplayer(GameDisplayer):
         self.root = None
         self.keep_console_focus = keep_console_focus
         self._previous_foreground_hwnd = None
+        self.current_game_index = 1
+        self.total_games = 1
+
+    def SetGameProgress(self, current_game_index: int, total_games: int):
+        self.current_game_index = current_game_index
+        self.total_games = total_games
 
     def InitDisplayer(self, runner):
         self.Close()
@@ -502,6 +508,8 @@ class GUIGameDisplayer(GameDisplayer):
                 command=self._OnContinueAfterGame,
             )
             self._continue_button.place(relx=0.5, rely=0.5, anchor=tkinter.CENTER)
+        button_text = "Quit" if self.current_game_index >= self.total_games else "Continue"
+        self._continue_button.config(text=button_text)
         self.root.protocol("WM_DELETE_WINDOW", self._OnContinueAfterGame)
         self._WaitForContinue()
         pass
