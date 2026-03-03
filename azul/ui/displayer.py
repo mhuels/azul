@@ -6,6 +6,8 @@ import tkinter
 from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
 
+last_clicked_button = None
+
 
 class GameDisplayer:
 
@@ -88,8 +90,7 @@ class GUIGameDisplayer(GameDisplayer):
             factory.factory_displayer.grid(row=i, column=0)
             # factory.factory_displayer.grid_propagate(False)
             self._GenerateFactory(factory, i, 5)
-            if i == 0:
-                factory.factory_displayer.bind("<Button-1>", self._OnFirstFactoryClick)
+            self._BindFactoryClick(factory.factory_displayer, i)
             self.board_factories.append(factory)
         self.cf_board = utils.BoardFactory(6)
         self.cf_board.factory_displayer = tkinter.Frame(self.fb_frame,
@@ -98,6 +99,7 @@ class GUIGameDisplayer(GameDisplayer):
                                                         highlightthickness=3)
         self.cf_board.factory_displayer.grid(row=5, column=0)
         self._GenerateFactory(self.cf_board, 5, 6)
+        self._BindFactoryClick(self.cf_board.factory_displayer, "center")
 
         # player board
         self.pb_frame = tkinter.Frame(self.root)
@@ -113,6 +115,7 @@ class GUIGameDisplayer(GameDisplayer):
             pb1.naming.grid(row=i * 2, column=0)
             pb1.display_board.grid(row=i * 2 + 1, column=0)
             pb1.display_board.create_image(0, 0, anchor=tkinter.NW, image=self.player_borad_img)
+            self._BindPlayerBoardClickRegions(pb1)
 
             self.player_board.append(pb1)
 
@@ -201,14 +204,62 @@ class GUIGameDisplayer(GameDisplayer):
             m.grid(row=1, column=0)
             num = tkinter.Label(tf, textvariable=self.ft_num[index][j], borderwidth=4, relief=tkinter.SUNKEN)
             num.grid(row=2, column=0)
-            if index == 0:
-                tf.bind("<Button-1>", self._OnFirstFactoryClick)
-                td.bind("<Button-1>", self._OnFirstFactoryClick)
-                m.bind("<Button-1>", self._OnFirstFactoryClick)
-                num.bind("<Button-1>", self._OnFirstFactoryClick)
+            self._BindFactoryClick(tf, index)
+            self._BindFactoryClick(td, index)
+            self._BindFactoryClick(m, index)
+            self._BindFactoryClick(num, index)
 
-    def _OnFirstFactoryClick(self, _event):
-        print("GUI click: factory 0 selected.", flush=True)
+    def _SetLastClickedButton(self, button_id):
+        global last_clicked_button
+        last_clicked_button = button_id
+        print(f"GUI click: {button_id}", flush=True)
+
+    def _BindFactoryClick(self, widget, factory_id):
+        widget.bind("<Button-1>", lambda _event, fid=factory_id: self._OnFactoryClick(fid))
+
+    def _OnFactoryClick(self, factory_id):
+        if factory_id == "center" or factory_id == 5:
+            self._SetLastClickedButton("center")
+            return
+        self._SetLastClickedButton(f"factory_{factory_id}")
+
+    def _BindPlayerBoardClickRegions(self, player_board):
+        canvas = player_board.display_board
+        for line_idx in range(5):
+            row = player_board.playing_board[line_idx]
+            xs = [tile.x for tile in row.tiles]
+            ys = [tile.y for tile in row.tiles]
+            x1 = min(xs)
+            y1 = min(ys)
+            x2 = max(xs) + 35
+            y2 = max(ys) + 35
+            tag = f"pattern_line_{player_board.player_id}_{line_idx}"
+            canvas.create_rectangle(x1, y1, x2, y2, outline="", fill="", tags=(tag, ))
+            canvas.tag_bind(
+                tag,
+                "<Button-1>",
+                lambda _event, pid=player_board.player_id, lid=line_idx: self._OnPatternLineClick(pid, lid),
+            )
+        floor_row = player_board.playing_board[5]
+        xs = [tile.x for tile in floor_row.tiles]
+        ys = [tile.y for tile in floor_row.tiles]
+        x1 = min(xs)
+        y1 = min(ys)
+        x2 = max(xs) + 35
+        y2 = max(ys) + 35
+        floor_tag = f"floor_line_{player_board.player_id}"
+        canvas.create_rectangle(x1, y1, x2, y2, outline="", fill="", tags=(floor_tag, ))
+        canvas.tag_bind(
+            floor_tag,
+            "<Button-1>",
+            lambda _event, pid=player_board.player_id: self._OnFloorLineClick(pid),
+        )
+
+    def _OnPatternLineClick(self, player_id, line_idx):
+        self._SetLastClickedButton(f"player_{player_id}_pattern_line_{line_idx + 1}")
+
+    def _OnFloorLineClick(self, player_id):
+        self._SetLastClickedButton(f"player_{player_id}_floor_line")
 
     def _UpdateFactory(self, game_state):
         inuses = [False] * 6
