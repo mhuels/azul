@@ -161,7 +161,7 @@ def _run_play(args) -> int:
             displayer=args.displayer,
             delay=args.delay,
             verbose=not args.quiet,
-            show_progress=not args.quiet,
+            show_progress=False,
         )
     except play.InteractiveGameAborted as e:
         print(str(e))
