@@ -466,12 +466,16 @@ class GUIGameDisplayer(GameDisplayer):
         self._RefreshRoot()
 
         if getattr(self, "_continue_button", None) is None or not self._continue_button.winfo_exists():
+            button_parent = self.pb_frame if self.pb_frame.winfo_exists() else self.root
             self._continue_button = tkinter.Button(
-                self.sb_frame,
+                button_parent,
                 text="Continue",
+                font=("TkDefaultFont", 14, "bold"),
+                width=16,
+                height=2,
                 command=self._OnContinueAfterGame,
             )
-            self._continue_button.pack(side=tkinter.BOTTOM, fill=tkinter.X)
+            self._continue_button.place(relx=0.5, rely=0.5, anchor=tkinter.CENTER)
         self.root.protocol("WM_DELETE_WINDOW", self._OnContinueAfterGame)
 
         self.root.mainloop()
