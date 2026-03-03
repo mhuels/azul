@@ -38,6 +38,10 @@ class InteractivePlayer(AdvancePlayer):
         self.show_state_text = show_state_text
         self.ui_pump = ui_pump
 
+    def _raise_if_abort_command(self, value: str) -> None:
+        if value.strip().lower() in ("quit", "q", "exit"):
+            raise InteractiveGameAborted("Game aborted by user (quit).")
+
     def _consume_gui_click(self, step: str | None) -> str | None:
         clicked = ui_displayer.last_clicked_button
         if clicked is None:
@@ -87,12 +91,12 @@ class InteractivePlayer(AdvancePlayer):
         gui_value = self._consume_gui_click(step)
         if gui_value is not None:
             print(gui_value, flush=True)
+            self._raise_if_abort_command(gui_value)
             return gui_value
         if msvcrt is not None and sys.stdin.isatty():
             return self._read_input_windows_nonblocking(step=step)
         value = input()
-        if value.strip().lower() in ("quit", "q", "exit"):
-            raise InteractiveGameAborted("Game aborted by user (quit).")
+        self._raise_if_abort_command(value)
         return value
 
     def _read_input_windows_nonblocking(self, step: str | None = None) -> str:
@@ -101,6 +105,7 @@ class InteractivePlayer(AdvancePlayer):
             gui_value = self._consume_gui_click(step)
             if gui_value is not None:
                 print(gui_value, flush=True)
+                self._raise_if_abort_command(gui_value)
                 return gui_value
             if callable(self.ui_pump):
                 self.ui_pump()
@@ -116,8 +121,7 @@ class InteractivePlayer(AdvancePlayer):
             if key in ("\r", "\n"):
                 print()
                 value = "".join(chars)
-                if value.strip().lower() in ("quit", "q", "exit"):
-                    raise InteractiveGameAborted("Game aborted by user (quit).")
+                self._raise_if_abort_command(value)
                 return value
             if key == "\x08":
                 if chars:
