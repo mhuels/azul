@@ -29,13 +29,18 @@ class GameDisplayer:
     def EndGame(self, game_state):
         pass
 
+    def Close(self):
+        pass
+
 
 class GUIGameDisplayer(GameDisplayer):
 
     def __init__(self, delay=0.1):
         self.delay = delay
+        self.root = None
 
     def InitDisplayer(self, runner):
+        self.Close()
         self.root = tkinter.Tk()
         self.center_token = True
         self.root.title("AZUL assignment ------ COMP90054 AI Planning for Autononmy")
@@ -131,6 +136,12 @@ class GUIGameDisplayer(GameDisplayer):
 
         self.game_state_history = []
         self.round_num = 0
+        self._RefreshRoot()
+
+    def _RefreshRoot(self):
+        if self.root is not None and self.root.winfo_exists():
+            self.root.update_idletasks()
+            self.root.update()
 
     def _InsertState(self, text, game_state):
         text = text.replace("\n ", "")
@@ -260,6 +271,7 @@ class GUIGameDisplayer(GameDisplayer):
 
     def StartRound(self, game_state):
         self._DisplayState(game_state)
+        self._RefreshRoot()
         self.round_num = self.round_num + 1
         self._InsertState("~~~~~~~~~~~~~~~Start of round: " + str(self.round_num) + "~~~~~~~~~~~~~~~", game_state)
         time.sleep(self.delay)
@@ -282,6 +294,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._InsertState(MoveToString(player_id, move), game_state)
 
         self._UpdateFactory(game_state)
+        self._RefreshRoot()
 
         time.sleep(self.delay)
 
@@ -297,6 +310,7 @@ class GUIGameDisplayer(GameDisplayer):
     def EndRound(self, game_state):
         self.center_token = True
         self._DisplayState(game_state)
+        self._RefreshRoot()
         self._InsertState("--------------End of round-------------", game_state)
         for i, plr_state in enumerate(game_state.players):
             self._InsertState("Current score for Player {}: {}".format(i, plr_state.score), game_state)
@@ -340,9 +354,15 @@ class GUIGameDisplayer(GameDisplayer):
         self.move_box.bind('<<ListboxSelect>>', OnHistorySelect)
         self.move_box.bind('<Up>', OnHistoryMove)
         self.move_box.bind('<Down>', OnHistoryMove)
+        self._RefreshRoot()
 
         self.root.mainloop()
         pass
+
+    def Close(self):
+        if self.root is not None and self.root.winfo_exists():
+            self.root.destroy()
+        self.root = None
 
 
 class TextGameDisplayer(GameDisplayer):

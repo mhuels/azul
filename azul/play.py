@@ -73,38 +73,43 @@ def run(model: Path | keras.Model | None,
     else:
         displayer_ = None
 
-    for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
-        gr = AdvanceGameRunner(
-            players,
-            seed=seeds[i],
-            time_limit=move_time_limit,
-            displayer=displayer_,
-            players_namelist=players_names,
-        )
-        game_result = gr.Run()
+    try:
+        for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
+            gr = AdvanceGameRunner(
+                players,
+                seed=seeds[i],
+                time_limit=move_time_limit,
+                displayer=displayer_,
+                players_namelist=players_names,
+            )
+            game_result = gr.Run()
 
-        # fill in s2 using s of next move (except for the last move)
-        # attention: this includes the action of the opponent as well
-        # one could also simulate just the player's own action to get s2
-        players[0].sink.s2_list[:-1] = players[0].sink.s_list[1:].copy()
-        players[0].sink.a2_mask_list[:-1] = players[0].sink.a_mask_list[1:].copy()
-        # fill in s2 and done for the last move
-        players[0].sink.done_list[-1] = True
-        players[0].sink.s2_list[-1] = rl_utils.encode_state(gr.game_state)[0]
-        # last a2_mask can be left as zeros since there are no legal moves after game end
+            # fill in s2 using s of next move (except for the last move)
+            # attention: this includes the action of the opponent as well
+            # one could also simulate just the player's own action to get s2
+            players[0].sink.s2_list[:-1] = players[0].sink.s_list[1:].copy()
+            players[0].sink.a2_mask_list[:-1] = players[0].sink.a_mask_list[1:].copy()
+            # fill in s2 and done for the last move
+            players[0].sink.done_list[-1] = True
+            players[0].sink.s2_list[-1] = rl_utils.encode_state(gr.game_state)[0]
+            # last a2_mask can be left as zeros since there are no legal moves after game end
 
-        _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
-        r_score = game_result[0][0]
-        b_score = game_result[1][0]
-        r_total = r_total + r_score
-        b_total = b_total + b_score
-        if r_score == b_score:
-            tie = tie + 1
-        elif r_score < b_score:
-            b_win = b_win + 1
-        else:
-            r_win = r_win + 1
-        games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
+            _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
+            r_score = game_result[0][0]
+            b_score = game_result[1][0]
+            r_total = r_total + r_score
+            b_total = b_total + b_score
+            if r_score == b_score:
+                tie = tie + 1
+            elif r_score < b_score:
+                b_win = b_win + 1
+            else:
+                r_win = r_win + 1
+            games_results.append((r_score, b_score, r_total, b_total, r_win, b_win, tie))
+    finally:
+        close = getattr(displayer_, "Close", None)
+        if callable(close):
+            close()
 
     _, _, r_total, b_total, r_win, b_win, tie = games_results[len(games_results) - 1]
     r_avg = r_total / num_games
