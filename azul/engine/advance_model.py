@@ -140,7 +140,10 @@ class AdvanceGameRunner:
                 moves_copy = copy.deepcopy(moves)
 
                 try:
-                    selected = func_timeout(self.time_limit, self.players[i].SelectMove, args=(moves_copy, gs_copy))
+                    if self.time_limit is None:
+                        selected = self.players[i].SelectMove(moves_copy, gs_copy)
+                    else:
+                        selected = func_timeout(self.time_limit, self.players[i].SelectMove, args=(moves_copy, gs_copy))
 
                 except FunctionTimedOut:
                     self.warnings[i] += 1

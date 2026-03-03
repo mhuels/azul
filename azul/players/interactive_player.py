@@ -13,6 +13,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
+import sys
+import time
+
+try:
+    import msvcrt
+except ImportError:  # pragma: no cover - non-Windows fallback
+    msvcrt = None
+
 from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import (BoardToString, MoveToString, MoveType, PlayerToString, SameTG, Tile, TileGrab,
                                TileToShortString)
@@ -25,15 +33,46 @@ class InteractiveGameAborted(Exception):
 
 class InteractivePlayer(AdvancePlayer):
 
-    def __init__(self, _id, show_state_text: bool = True):
+    def __init__(self, _id, show_state_text: bool = True, ui_pump=None):
         super().__init__(_id)
         self.show_state_text = show_state_text
+        self.ui_pump = ui_pump
 
     def _read_input(self) -> str:
+        if msvcrt is not None and sys.stdin.isatty():
+            return self._read_input_windows_nonblocking()
         value = input()
         if value.strip().lower() in ("quit", "q", "exit"):
             raise InteractiveGameAborted("Game aborted by user (quit).")
         return value
+
+    def _read_input_windows_nonblocking(self) -> str:
+        chars: list[str] = []
+        while True:
+            if callable(self.ui_pump):
+                self.ui_pump()
+            if not msvcrt.kbhit():
+                time.sleep(0.02)
+                continue
+            key = msvcrt.getwch()
+            if key in ("\x00", "\xe0"):
+                # Consume extended key payload.
+                if msvcrt.kbhit():
+                    msvcrt.getwch()
+                continue
+            if key in ("\r", "\n"):
+                print()
+                value = "".join(chars)
+                if value.strip().lower() in ("quit", "q", "exit"):
+                    raise InteractiveGameAborted("Game aborted by user (quit).")
+                return value
+            if key == "\x08":
+                if chars:
+                    chars.pop()
+                    print("\b \b", end="", flush=True)
+                continue
+            chars.append(key)
+            print(key, end="", flush=True)
 
     def SelectMove(self, moves, game_state):
         plr_state = game_state.players[self.id]

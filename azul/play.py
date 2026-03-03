@@ -32,6 +32,21 @@ def run(model: Path | keras.Model | None,
              and a dict of KPIs from the games played
     :rtype: tuple[Sink, dict]
     """
+    has_interactive_player = (
+        red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE
+    )
+    if has_interactive_player and displayer == DisplayerMode.NONE:
+        raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
+    move_time_limit = None if has_interactive_player else 1
+
+    if displayer is DisplayerMode.GUI:
+        displayer_ = GUIGameDisplayer(delay, keep_console_focus=has_interactive_player)
+    elif displayer is DisplayerMode.TEXT:
+        displayer_ = TextGameDisplayer()
+    else:
+        displayer_ = None
+    ui_pump = getattr(displayer_, "_RefreshRoot", None)
+
     model_loaded = _resolve_model_if_needed(
         model=model,
         red_player=red_player,
@@ -43,6 +58,7 @@ def run(model: Path | keras.Model | None,
         model=model_loaded,
         epsilon=epsilon,
         displayer_mode=displayer,
+        ui_pump=ui_pump,
     )
     blue_base_player = _build_player(
         player_type=blue_player,
@@ -50,6 +66,7 @@ def run(model: Path | keras.Model | None,
         model=model_loaded,
         epsilon=epsilon,
         displayer_mode=displayer,
+        ui_pump=ui_pump,
     )
     players = [
         RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
@@ -59,19 +76,6 @@ def run(model: Path | keras.Model | None,
     players_names = [type(player).__name__.replace(" ", "_") for player in players]
     if seeds is None:
         seeds = [secrets.randbits(64) for _ in range(num_games)]
-    has_interactive_player = (
-        red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE
-    )
-    if has_interactive_player and displayer == DisplayerMode.NONE:
-        raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
-    move_time_limit = 24 * 60 * 60 if has_interactive_player else 1
-
-    if displayer is DisplayerMode.GUI:
-        displayer_ = GUIGameDisplayer(delay, keep_console_focus=has_interactive_player)
-    elif displayer is DisplayerMode.TEXT:
-        displayer_ = TextGameDisplayer()
-    else:
-        displayer_ = None
 
     try:
         for i in tqdm(range(num_games), desc=progress_desc, disable=not show_progress):
@@ -163,9 +167,10 @@ def _build_player(
         player_id: int,
         model: keras.Model | None,
         epsilon: float,
-        displayer_mode: DisplayerMode) -> AdvancePlayer:
+        displayer_mode: DisplayerMode,
+        ui_pump=None) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
-        return InteractivePlayer(player_id, show_state_text=(displayer_mode == DisplayerMode.TEXT))
+        return InteractivePlayer(player_id, show_state_text=(displayer_mode == DisplayerMode.TEXT), ui_pump=ui_pump)
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
     if model is None:

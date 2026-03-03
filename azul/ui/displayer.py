@@ -88,6 +88,8 @@ class GUIGameDisplayer(GameDisplayer):
             factory.factory_displayer.grid(row=i, column=0)
             # factory.factory_displayer.grid_propagate(False)
             self._GenerateFactory(factory, i, 5)
+            if i == 0:
+                factory.factory_displayer.bind("<Button-1>", self._OnFirstFactoryClick)
             self.board_factories.append(factory)
         self.cf_board = utils.BoardFactory(6)
         self.cf_board.factory_displayer = tkinter.Frame(self.fb_frame,
@@ -199,6 +201,14 @@ class GUIGameDisplayer(GameDisplayer):
             m.grid(row=1, column=0)
             num = tkinter.Label(tf, textvariable=self.ft_num[index][j], borderwidth=4, relief=tkinter.SUNKEN)
             num.grid(row=2, column=0)
+            if index == 0:
+                tf.bind("<Button-1>", self._OnFirstFactoryClick)
+                td.bind("<Button-1>", self._OnFirstFactoryClick)
+                m.bind("<Button-1>", self._OnFirstFactoryClick)
+                num.bind("<Button-1>", self._OnFirstFactoryClick)
+
+    def _OnFirstFactoryClick(self, _event):
+        print("GUI click: factory 0 selected.", flush=True)
 
     def _UpdateFactory(self, game_state):
         inuses = [False] * 6
