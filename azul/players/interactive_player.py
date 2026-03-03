@@ -33,11 +33,18 @@ class InteractiveGameAborted(Exception):
 
 class InteractivePlayer(AdvancePlayer):
 
-    def __init__(self, _id, show_state_text: bool = True, ui_pump=None):
+    def __init__(self,
+                 _id,
+                 show_state_text: bool = True,
+                 ui_pump=None,
+                 set_source_highlight=None,
+                 clear_source_highlight=None):
         super().__init__(_id)
         self.show_state_text = show_state_text
         self.ui_pump = ui_pump
         self._queued_source_color: str | None = None
+        self._set_source_highlight = set_source_highlight
+        self._clear_source_highlight = clear_source_highlight
 
     def _raise_if_abort_command(self, value: str) -> None:
         if value.strip().lower() in ("quit", "q", "exit"):
@@ -186,6 +193,8 @@ class InteractivePlayer(AdvancePlayer):
         return f"{source}{color} -> {dest}"
 
     def SelectMove(self, moves, game_state):
+        if callable(self._clear_source_highlight):
+            self._clear_source_highlight()
         if self.show_state_text:
             print("AZUL > Player {} is now in control\n".format(self.id))
             print("------------")
@@ -212,11 +221,15 @@ class InteractivePlayer(AdvancePlayer):
             option_upper = option.upper()
             if option.lower() == "auto":
                 auto_move = NaivePlayer(self.id).SelectMove(moves, game_state)
+                if callable(self._clear_source_highlight):
+                    self._clear_source_highlight()
                 print(f"> Auto selected: {self._format_compact_move(auto_move)}")
                 return auto_move
 
             source_color = self._parse_source_color(option_upper, len(game_state.factories))
             if source_color is None:
+                if callable(self._clear_source_highlight):
+                    self._clear_source_highlight()
                 print("> Invalid source+color input.")
                 continue
 
@@ -226,8 +239,12 @@ class InteractivePlayer(AdvancePlayer):
                 if move[0] == move_type and move[1] == factory_id and move[2].tile_type == tile_type
             ]
             if not matching_moves:
+                if callable(self._clear_source_highlight):
+                    self._clear_source_highlight()
                 print("> No legal move for that source+color.")
                 continue
+            if callable(self._set_source_highlight):
+                self._set_source_highlight(option_upper)
 
             while True:
                 valid_dests = sorted({self._destination_for_move(move) for move in matching_moves})
@@ -237,8 +254,12 @@ class InteractivePlayer(AdvancePlayer):
                 if dest_raw == "__source_changed__":
                     next_source_color = self._queued_source_color
                     self._queued_source_color = None
+                    if callable(self._set_source_highlight) and next_source_color is not None:
+                        self._set_source_highlight(next_source_color.upper())
                     break
                 if dest_raw.lower() == "back":
+                    if callable(self._clear_source_highlight):
+                        self._clear_source_highlight()
                     break
                 if not dest_raw.isdigit():
                     print("> Invalid destination. Enter 0-5.")
@@ -249,5 +270,7 @@ class InteractivePlayer(AdvancePlayer):
                     continue
                 for move in matching_moves:
                     if self._destination_for_move(move) == dest:
+                        if callable(self._clear_source_highlight):
+                            self._clear_source_highlight()
                         return move
                 print("> That destination is not legal for the selected source+color.")

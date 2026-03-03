@@ -21,6 +21,13 @@ _TILE_INDEX_TO_NAME = {
     5: "start",
     6: "penalty",
 }
+_TILE_INDEX_TO_SHORT = {
+    0: "B",
+    1: "Y",
+    2: "R",
+    3: "K",
+    4: "W",
+}
 
 
 class GameDisplayer:
@@ -59,6 +66,8 @@ class GUIGameDisplayer(GameDisplayer):
         self._previous_foreground_hwnd = None
         self.current_game_index = 1
         self.total_games = 1
+        self._source_slot_widgets: dict[str, tkinter.Widget] = {}
+        self._highlighted_source_token: str | None = None
 
     def SetGameProgress(self, current_game_index: int, total_games: int):
         self.current_game_index = current_game_index
@@ -67,6 +76,8 @@ class GUIGameDisplayer(GameDisplayer):
     def InitDisplayer(self, runner):
         self.Close()
         self._continue_button = None
+        self._source_slot_widgets = {}
+        self._highlighted_source_token = None
         self._previous_foreground_hwnd = self._GetForegroundWindowHandle()
         self.root = tkinter.Tk()
         self.center_token = True
@@ -237,11 +248,35 @@ class GUIGameDisplayer(GameDisplayer):
             num = tkinter.Label(tf, textvariable=self.ft_num[index][j], borderwidth=4, relief=tkinter.SUNKEN)
             num.grid(row=2, column=0)
             is_first_player_token_slot = index == 5 and j == 5
+            if index in (0, 1, 2, 3, 4, 5) and j in _TILE_INDEX_TO_SHORT and not is_first_player_token_slot:
+                source = str(index + 1) if index < 5 else "0"
+                token = f"{source}{_TILE_INDEX_TO_SHORT[j]}"
+                self._source_slot_widgets[token] = tf
             if not is_first_player_token_slot:
                 self._BindFactoryClick(tf, index, j)
                 self._BindFactoryClick(td, index, j)
                 self._BindFactoryClick(m, index, j)
                 self._BindFactoryClick(num, index, j)
+
+    def SetSelectedSourceToken(self, token: str):
+        if token == self._highlighted_source_token:
+            return
+        self.ClearSelectedSourceToken()
+        widget = self._source_slot_widgets.get(token)
+        if widget is None:
+            return
+        widget.config(highlightbackground="blue", highlightcolor="blue", highlightthickness=4)
+        self._highlighted_source_token = token
+        self._RefreshRoot()
+
+    def ClearSelectedSourceToken(self):
+        if self._highlighted_source_token is None:
+            return
+        widget = self._source_slot_widgets.get(self._highlighted_source_token)
+        if widget is not None:
+            widget.config(highlightbackground="grey", highlightcolor="grey", highlightthickness=2)
+        self._highlighted_source_token = None
+        self._RefreshRoot()
 
     def _SetLastClickedButton(self, button_id):
         global last_clicked_button
@@ -553,6 +588,8 @@ class GUIGameDisplayer(GameDisplayer):
         self.root = None
         self._previous_foreground_hwnd = None
         self._continue_button = None
+        self._source_slot_widgets = {}
+        self._highlighted_source_token = None
 
 
 class TextGameDisplayer(GameDisplayer):

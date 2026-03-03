@@ -46,6 +46,8 @@ def run(model: Path | keras.Model | None,
     else:
         displayer_ = None
     ui_pump = getattr(displayer_, "_RefreshRoot", None)
+    set_source_highlight = getattr(displayer_, "SetSelectedSourceToken", None)
+    clear_source_highlight = getattr(displayer_, "ClearSelectedSourceToken", None)
 
     model_loaded = _resolve_model_if_needed(
         model=model,
@@ -59,6 +61,8 @@ def run(model: Path | keras.Model | None,
         epsilon=epsilon,
         displayer_mode=displayer,
         ui_pump=ui_pump,
+        set_source_highlight=set_source_highlight,
+        clear_source_highlight=clear_source_highlight,
     )
     blue_base_player = _build_player(
         player_type=blue_player,
@@ -67,6 +71,8 @@ def run(model: Path | keras.Model | None,
         epsilon=epsilon,
         displayer_mode=displayer,
         ui_pump=ui_pump,
+        set_source_highlight=set_source_highlight,
+        clear_source_highlight=clear_source_highlight,
     )
     players = [
         RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
@@ -171,9 +177,17 @@ def _build_player(
         model: keras.Model | None,
         epsilon: float,
         displayer_mode: DisplayerMode,
-        ui_pump=None) -> AdvancePlayer:
+        ui_pump=None,
+        set_source_highlight=None,
+        clear_source_highlight=None) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
-        return InteractivePlayer(player_id, show_state_text=(displayer_mode == DisplayerMode.TEXT), ui_pump=ui_pump)
+        return InteractivePlayer(
+            player_id,
+            show_state_text=(displayer_mode == DisplayerMode.TEXT),
+            ui_pump=ui_pump,
+            set_source_highlight=set_source_highlight,
+            clear_source_highlight=clear_source_highlight,
+        )
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
     if model is None:
