@@ -213,10 +213,12 @@ class GUIGameDisplayer(GameDisplayer):
             m.grid(row=1, column=0)
             num = tkinter.Label(tf, textvariable=self.ft_num[index][j], borderwidth=4, relief=tkinter.SUNKEN)
             num.grid(row=2, column=0)
-            self._BindFactoryClick(tf, index, j)
-            self._BindFactoryClick(td, index, j)
-            self._BindFactoryClick(m, index, j)
-            self._BindFactoryClick(num, index, j)
+            is_first_player_token_slot = index == 5 and j == 5
+            if not is_first_player_token_slot:
+                self._BindFactoryClick(tf, index, j)
+                self._BindFactoryClick(td, index, j)
+                self._BindFactoryClick(m, index, j)
+                self._BindFactoryClick(num, index, j)
 
     def _SetLastClickedButton(self, button_id):
         global last_clicked_button
