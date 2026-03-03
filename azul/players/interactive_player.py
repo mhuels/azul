@@ -25,6 +25,7 @@ from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
 from azul.ui import displayer as ui_displayer
+from azul.ui.click_tokens import source_token_from_click_id
 
 
 class InteractiveGameAborted(Exception):
@@ -51,25 +52,7 @@ class InteractivePlayer(AdvancePlayer):
             raise InteractiveGameAborted("Game aborted by user (quit).")
 
     def _map_click_to_source_color(self, clicked: str) -> str | None:
-        color_to_short = {
-            "blue": "B",
-            "yellow": "Y",
-            "red": "R",
-            "black": "K",
-            "white": "W",
-        }
-        if clicked.startswith("factory_"):
-            parts = clicked.split("_")
-            # Expect factory_<idx>_<color>
-            if len(parts) == 3 and parts[1].isdigit() and parts[2] in color_to_short:
-                return f"{int(parts[1])}{color_to_short[parts[2]]}"
-            return None
-        if clicked.startswith("center_"):
-            parts = clicked.split("_")
-            if len(parts) == 2 and parts[1] in color_to_short:
-                return f"0{color_to_short[parts[1]]}"
-            return None
-        return None
+        return source_token_from_click_id(clicked)
 
     def _consume_gui_click(self, step: str | None) -> str | None:
         clicked = ui_displayer.last_clicked_button

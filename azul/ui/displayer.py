@@ -8,26 +8,11 @@ try:
 except ImportError:  # pragma: no cover - non-Windows fallback
     msvcrt = None
 
+from azul.ui.click_tokens import TILE_INDEX_TO_SHORT, click_id_for_factory_tile
 from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
 
 last_clicked_button = None
-_TILE_INDEX_TO_NAME = {
-    0: "blue",
-    1: "yellow",
-    2: "red",
-    3: "black",
-    4: "white",
-    5: "start",
-    6: "penalty",
-}
-_TILE_INDEX_TO_SHORT = {
-    0: "B",
-    1: "Y",
-    2: "R",
-    3: "K",
-    4: "W",
-}
 
 
 class GameDisplayer:
@@ -293,18 +278,7 @@ class GUIGameDisplayer(GameDisplayer):
         widget.bind("<Button-1>", lambda _event, fid=factory_id, tid=tile_index: self._OnFactoryClick(fid, tid))
 
     def _OnFactoryClick(self, factory_id, tile_index):
-        color_name = _TILE_INDEX_TO_NAME.get(tile_index, "unknown")
-        if factory_id == "center" or factory_id == 5:
-            if tile_index is None:
-                self._SetLastClickedButton("center")
-            else:
-                self._SetLastClickedButton(f"center_{color_name}")
-            return
-        display_factory_id = factory_id + 1
-        if tile_index is None:
-            self._SetLastClickedButton(f"factory_{display_factory_id}")
-            return
-        self._SetLastClickedButton(f"factory_{display_factory_id}_{color_name}")
+        self._SetLastClickedButton(click_id_for_factory_tile(factory_id, tile_index))
 
     def _BindPlayerBoardClickRegions(self, player_board):
         canvas = player_board.display_board
