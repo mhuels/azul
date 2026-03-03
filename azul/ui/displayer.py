@@ -465,8 +465,21 @@ class GUIGameDisplayer(GameDisplayer):
         self.move_box.bind('<Down>', OnHistoryMove)
         self._RefreshRoot()
 
+        if getattr(self, "_continue_button", None) is None or not self._continue_button.winfo_exists():
+            self._continue_button = tkinter.Button(
+                self.sb_frame,
+                text="Continue",
+                command=self._OnContinueAfterGame,
+            )
+            self._continue_button.pack(side=tkinter.BOTTOM, fill=tkinter.X)
+        self.root.protocol("WM_DELETE_WINDOW", self._OnContinueAfterGame)
+
         self.root.mainloop()
         pass
+
+    def _OnContinueAfterGame(self):
+        if self.root is not None and self.root.winfo_exists():
+            self.root.quit()
 
     def Close(self):
         if self.root is not None and self.root.winfo_exists():
