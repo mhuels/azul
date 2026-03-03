@@ -1,4 +1,5 @@
 import copy
+import sys
 import time
 import tkinter
 
@@ -35,12 +36,15 @@ class GameDisplayer:
 
 class GUIGameDisplayer(GameDisplayer):
 
-    def __init__(self, delay=0.1):
+    def __init__(self, delay=0.1, keep_console_focus: bool = False):
         self.delay = delay
         self.root = None
+        self.keep_console_focus = keep_console_focus
+        self._previous_foreground_hwnd = None
 
     def InitDisplayer(self, runner):
         self.Close()
+        self._previous_foreground_hwnd = self._GetForegroundWindowHandle()
         self.root = tkinter.Tk()
         self.center_token = True
         self.root.title("AZUL assignment ------ COMP90054 AI Planning for Autononmy")
@@ -137,11 +141,37 @@ class GUIGameDisplayer(GameDisplayer):
         self.game_state_history = []
         self.round_num = 0
         self._RefreshRoot()
+        self._RestoreConsoleFocus()
 
     def _RefreshRoot(self):
         if self.root is not None and self.root.winfo_exists():
             self.root.update_idletasks()
             self.root.update()
+
+    def _RestoreConsoleFocus(self):
+        if not self.keep_console_focus:
+            return
+        if sys.platform != "win32":
+            return
+        try:
+            import ctypes
+            if self._previous_foreground_hwnd:
+                ctypes.windll.user32.SetForegroundWindow(self._previous_foreground_hwnd)
+                return
+            hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+            if hwnd:
+                ctypes.windll.user32.SetForegroundWindow(hwnd)
+        except Exception:
+            pass
+
+    def _GetForegroundWindowHandle(self):
+        if sys.platform != "win32":
+            return None
+        try:
+            import ctypes
+            return ctypes.windll.user32.GetForegroundWindow()
+        except Exception:
+            return None
 
     def _InsertState(self, text, game_state):
         text = text.replace("\n ", "")
@@ -363,6 +393,7 @@ class GUIGameDisplayer(GameDisplayer):
         if self.root is not None and self.root.winfo_exists():
             self.root.destroy()
         self.root = None
+        self._previous_foreground_hwnd = None
 
 
 class TextGameDisplayer(GameDisplayer):

@@ -67,7 +67,7 @@ def run(model: Path | keras.Model | None,
     move_time_limit = 24 * 60 * 60 if has_interactive_player else 1
 
     if displayer is DisplayerMode.GUI:
-        displayer_ = GUIGameDisplayer(delay)
+        displayer_ = GUIGameDisplayer(delay, keep_console_focus=has_interactive_player)
     elif displayer is DisplayerMode.TEXT:
         displayer_ = TextGameDisplayer()
     else:
