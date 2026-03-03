@@ -22,8 +22,7 @@ except ImportError:  # pragma: no cover - non-Windows fallback
     msvcrt = None
 
 from azul.engine.advance_model import AdvancePlayer
-from azul.engine.utils import (BoardToString, MoveToString, MoveType, PlayerToString, SameTG, Tile, TileGrab,
-                               TileToShortString)
+from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
 
 
@@ -74,9 +73,46 @@ class InteractivePlayer(AdvancePlayer):
             chars.append(key)
             print(key, end="", flush=True)
 
-    def SelectMove(self, moves, game_state):
-        plr_state = game_state.players[self.id]
+    def _format_available_source_colors(self, moves) -> str:
+        options = sorted(
+            {
+                f"{0 if move[0] == MoveType.TAKE_FROM_CENTRE else move[1] + 1}{TileToShortString(move[2].tile_type)}"
+                for move in moves
+            })
+        return " ".join(options)
 
+    def _parse_source_color(self, token: str, num_factories: int) -> tuple[MoveType, int, Tile] | None:
+        value = token.strip().upper()
+        if len(value) < 2:
+            return None
+        source_part = value[:-1]
+        color_part = value[-1]
+        tile_by_short = {
+            "B": Tile.BLUE,
+            "Y": Tile.YELLOW,
+            "R": Tile.RED,
+            "K": Tile.BLACK,
+            "W": Tile.WHITE,
+        }
+        tile_type = tile_by_short.get(color_part)
+        if tile_type is None:
+            return None
+        if not source_part.isdigit():
+            return None
+        source_id = int(source_part)
+        if source_id < 0 or source_id > num_factories:
+            return None
+        if source_id == 0:
+            return (MoveType.TAKE_FROM_CENTRE, -1, tile_type)
+        return (MoveType.TAKE_FROM_FACTORY, source_id - 1, tile_type)
+
+    def _destination_for_move(self, move) -> int:
+        tg = move[2]
+        if tg.num_to_pattern_line > 0:
+            return tg.pattern_line_dest + 1
+        return 0
+
+    def SelectMove(self, moves, game_state):
         if self.show_state_text:
             print("AZUL > Player {} is now in control\n".format(self.id))
             print("------------")
@@ -86,299 +122,51 @@ class InteractivePlayer(AdvancePlayer):
             print("------------")
             print("Player State")
             print("------------")
-            print(PlayerToString(self.id, plr_state))
+            print(PlayerToString(self.id, game_state.players[self.id]))
 
-        move = None
         while True:
-            move = None
-            print("> Select Option ('back' returns to this menu): ")
-            print("(1) See available moves")
-            print("(2) Take tiles from a factory display")
-            print("(3) Take tiles from the centre")
+            print("> Select source+color (e.g. 1B, 0W; 0 means centre):")
+            print(f"> Available: {self._format_available_source_colors(moves)}")
             print("(4) Pick move via naive policy")
             print("(quit) Quit game")
+            print("(back) Repeat prompt")
 
-            option = self._read_input()
+            option = self._read_input().strip()
+            option_upper = option.upper()
+            if option.lower() == "back":
+                continue
+            if option == "4":
+                return NaivePlayer(self.id).SelectMove(moves, game_state)
 
-            if option == "back":
+            source_color = self._parse_source_color(option_upper, len(game_state.factories))
+            if source_color is None:
+                print("> Invalid source+color input. Example: 1B or 0W.")
                 continue
 
-            if not option.isdigit():
-                print("> Option not recognised. Repeating request.")
+            move_type, factory_id, tile_type = source_color
+            matching_moves = [
+                move for move in moves
+                if move[0] == move_type and move[1] == factory_id and move[2].tile_type == tile_type
+            ]
+            if not matching_moves:
+                print("> No legal move for that source+color.")
                 continue
 
-            ioption = int(option)
-
-            cont = False
-            if ioption == 1:
-                # Print Moves
-                for mo in moves:
-                    print(MoveToString(self.id, mo))
-                    print("\n")
-                continue
-
-            elif ioption == 2:
-                # Ask for factory ID and tile type
-                cont = False
-                while True:
-                    cont = False
-                    print("> Factory ID?")
-                    fid = self._read_input()
-
-                    if fid == "back":
-                        cont = True
-                        break
-
-                    if not fid.isdigit():
-                        print("> Invalid input. Repeating request")
-                        continue
-
-                    ifid = int(fid)
-
-                    if ifid < 1 or ifid > len(game_state.factories) + 1:
-                        print("> Invalid factory id. Repeating request.")
-                        continue
-
-                    td = game_state.factories[ifid - 1]
-                    if td.total == 0:
-                        print("> No tiles available in this display")
-                        cont = True
-                        break
-
-                    tiles_avail = ""
-                    for tile in Tile:
-                        if td.tiles[tile] > 0:
-                            tiles_avail += "{}/".format(TileToShortString(tile))
-
-                    tile_type = Tile.BLUE
-                    while True:
-                        print("> Tile type ({})?".format(tiles_avail))
-
-                        tt = self._read_input()
-
-                        if tt == "back":
-                            cont = True
-                            break
-
-                        if tt == "R":
-                            tile_type = Tile.RED
-                        elif tt == "B":
-                            tile_type = Tile.BLUE
-                        elif tt == "W":
-                            tile_type = Tile.WHITE
-                        elif tt == "Y":
-                            tile_type = Tile.YELLOW
-                        elif tt == "K":
-                            tile_type = Tile.BLACK
-                        else:
-                            print("> Invalid tile type. Repeating request")
-                            continue
-
-                        if td.tiles[tile_type] == 0:
-                            print("> No tiles of that type available")
-                            continue
-
-                        break
-
-                    if cont:
-                        break
-
-                    number = td.tiles[tile_type]
-
-                    dest = 0
-                    # Get destination (only display available destinations)
-                    while True:
-                        print("> Destination?")
-                        dests = " (0) Floor line\n"
-
-                        doptions = [0]
-
-                        for i in range(plr_state.GRID_SIZE):
-                            # Does the corresponding grid position already
-                            # have a tile on it?
-                            col = int(plr_state.grid_scheme[i][tile_type])
-                            if plr_state.grid_state[i][col] == 1:
-                                # This tile type cannot be placed in this
-                                # pattern line
-                                continue
-
-                            if (plr_state.lines_tile[i] == -1
-                                    or plr_state.lines_tile[i] == tile_type) and plr_state.lines_number[i] < i + 1:
-                                dests += " ({}) Pattern line {}\n".format(i + 1, i + 1)
-                                doptions.append(i + 1)
-
-                        print(dests)
-
-                        rdest = self._read_input()
-                        if rdest == "back":
-                            cont = True
-                            break
-
-                        if not rdest.isdigit():
-                            print("> Invalid input. Repeating request")
-                            continue
-
-                        idest = int(rdest)
-                        if not (idest in doptions):
-                            print("> Invalid input. Repeating request")
-                            continue
-
-                        dest = idest
-                        break
-
-                    if cont:
-                        break
-
-                    # We have all the information we need to define the move
-                    tgrab = TileGrab()
-                    tgrab.tile_type = tile_type
-                    tgrab.number = number
-
-                    if dest == 0:
-                        tgrab.num_to_floor_line = number
-                    else:
-                        # Compute number of tiles that could be placed
-                        # in the selected pattern line, rest goes to floor
-                        toline = min(dest - plr_state.lines_number[dest - 1], number)
-                        tgrab.pattern_line_dest = dest - 1
-                        tgrab.num_to_pattern_line = toline
-                        tgrab.num_to_floor_line = number - toline
-
-                    move = (MoveType.TAKE_FROM_FACTORY, ifid - 1, tgrab)
+            while True:
+                valid_dests = sorted({self._destination_for_move(move) for move in matching_moves})
+                print(f"> Choose destination line (0=floor, 1-5=pattern line). Available: {valid_dests}")
+                print("(back) Return to source+color prompt")
+                dest_raw = self._read_input().strip()
+                if dest_raw.lower() == "back":
                     break
-
-                if cont:
+                if not dest_raw.isdigit():
+                    print("> Invalid destination. Enter 0-5.")
                     continue
-
-            elif ioption == 3:
-                cont = False
-                # We are taking tiles from the centre pool
-                td = game_state.centre_pool
-                if td.total == 0:
-                    print("> No tiles available in the centre")
-                    cont = True
-                    break
-
-                tiles_avail = ""
-                for tile in Tile:
-                    if td.tiles[tile] > 0:
-                        tiles_avail += "{}/".format(TileToShortString(tile))
-
-                tile_type = Tile.BLUE
-                while True:
-                    print("> Tile type ({})?".format(tiles_avail))
-
-                    tt = self._read_input()
-
-                    if tt == "back":
-                        cont = True
-                        break
-
-                    if tt == "R":
-                        tile_type = Tile.RED
-                    elif tt == "B":
-                        tile_type = Tile.BLUE
-                    elif tt == "W":
-                        tile_type = Tile.WHITE
-                    elif tt == "Y":
-                        tile_type = Tile.YELLOW
-                    elif tt == "K":
-                        tile_type = Tile.BLACK
-                    else:
-                        print("> Invalid tile type. Repeating request")
-                        continue
-
-                    if td.tiles[tile_type] == 0:
-                        print("> No tiles of that type available")
-                        continue
-                    break
-
-                if cont:
+                dest = int(dest_raw)
+                if dest < 0 or dest > 5:
+                    print("> Invalid destination. Enter 0-5.")
                     continue
-
-                number = td.tiles[tile_type]
-
-                dest = 0
-                # Get destination (only display available destinations)
-                while True:
-                    print("> Destination?")
-                    dests = " (0) Floor line\n"
-
-                    doptions = [0]
-
-                    for i in range(plr_state.GRID_SIZE):
-                        # Does the corresponding grid position already
-                        # have a tile on it?
-                        col = int(plr_state.grid_scheme[i][tile_type])
-                        if plr_state.grid_state[i][col] == 1:
-                            # This tile type cannot be placed in this
-                            # pattern line
-                            continue
-
-                        if (plr_state.lines_tile[i] == -1
-                                or plr_state.lines_tile[i] == tile_type) and plr_state.lines_number[i] < i + 1:
-                            dests += " ({}) Pattern line {}\n".format(i + 1, i + 1)
-                            doptions.append(i + 1)
-
-                    print(dests)
-
-                    rdest = self._read_input()
-                    if rdest == "back":
-                        cont = True
-                        break
-
-                    if not rdest.isdigit():
-                        print("> Invalid input. Repeating request")
-                        continue
-
-                    idest = int(rdest)
-                    if not (idest in doptions):
-                        print("> Invalid input. Repeating request")
-                        continue
-
-                    dest = idest
-                    break
-
-                if cont:
-                    continue
-
-                # We have all the information we need to define the move
-                tgrab = TileGrab()
-                tgrab.tile_type = tile_type
-                tgrab.number = number
-
-                if dest == 0:
-                    tgrab.num_to_floor_line = number
-                else:
-                    # Compute number of tiles that could be placed
-                    # in the selected pattern line, rest goes to floor
-                    toline = min(dest - plr_state.lines_number[dest - 1], number)
-                    tgrab.pattern_line_dest = dest - 1
-                    tgrab.num_to_pattern_line = toline
-                    tgrab.num_to_floor_line = number - toline
-
-                move = (MoveType.TAKE_FROM_CENTRE, -1, tgrab)
-                break
-
-            elif ioption == 4:
-                move = NaivePlayer(self.id).SelectMove(moves, game_state)
-                break
-
-            else:
-                cont = True
-                print("Option not recognised. Repeating request.")
-
-            if not cont:
-                break
-
-        # Does the move exist in the available set of moves?
-        found = False
-        for m in moves:
-            if m[0] == move[0] and m[1] == move[1] and SameTG(m[2], move[2]):
-                found = True
-                break
-
-        if not found:
-            raise ValueError("Selected move is not in the legal move set.")
-
-        return move
+                for move in matching_moves:
+                    if self._destination_for_move(move) == dest:
+                        return move
+                print("> That destination is not legal for the selected source+color.")
