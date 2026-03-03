@@ -24,7 +24,6 @@ except ImportError:  # pragma: no cover - non-Windows fallback
 from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
-from azul.ui import displayer as ui_displayer
 from azul.ui.click_tokens import source_token_from_click_id
 
 
@@ -38,11 +37,13 @@ class InteractivePlayer(AdvancePlayer):
                  _id,
                  show_state_text: bool = True,
                  ui_pump=None,
+                 click_event_poll=None,
                  set_source_highlight=None,
                  clear_source_highlight=None):
         super().__init__(_id)
         self.show_state_text = show_state_text
         self.ui_pump = ui_pump
+        self._click_event_poll = click_event_poll
         self._queued_source_color: str | None = None
         self._set_source_highlight = set_source_highlight
         self._clear_source_highlight = clear_source_highlight
@@ -55,11 +56,11 @@ class InteractivePlayer(AdvancePlayer):
         return source_token_from_click_id(clicked)
 
     def _consume_gui_click(self, step: str | None) -> str | None:
-        clicked = ui_displayer.last_clicked_button
+        if not callable(self._click_event_poll):
+            return None
+        clicked = self._click_event_poll()
         if clicked is None:
             return None
-        # Clear once observed so stale clicks do not leak into later prompts.
-        ui_displayer.last_clicked_button = None
         if clicked == "quit_button":
             return "quit"
 

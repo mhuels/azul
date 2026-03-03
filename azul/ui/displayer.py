@@ -9,10 +9,9 @@ except ImportError:  # pragma: no cover - non-Windows fallback
     msvcrt = None
 
 from azul.ui.click_tokens import TILE_INDEX_TO_SHORT, click_id_for_factory_tile
+from azul.ui.click_events import ClickEventBroker
 from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
-
-last_clicked_button = None
 
 
 class GameDisplayer:
@@ -53,6 +52,7 @@ class GUIGameDisplayer(GameDisplayer):
         self.total_games = 1
         self._source_slot_widgets: dict[str, tkinter.Widget] = {}
         self._highlighted_source_token: str | None = None
+        self._click_events = ClickEventBroker()
 
     def SetGameProgress(self, current_game_index: int, total_games: int):
         self.current_game_index = current_game_index
@@ -177,6 +177,9 @@ class GUIGameDisplayer(GameDisplayer):
         self._RefreshRoot()
         self._RestoreConsoleFocus()
 
+    def PollClickEvent(self) -> str | None:
+        return self._click_events.poll()
+
     def _RefreshRoot(self):
         if self.root is None:
             return
@@ -270,8 +273,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._RefreshRoot()
 
     def _SetLastClickedButton(self, button_id):
-        global last_clicked_button
-        last_clicked_button = button_id
+        self._click_events.push(button_id)
         print(f"GUI click: {button_id}", flush=True)
 
     def _BindFactoryClick(self, widget, factory_id, tile_index):
@@ -580,6 +582,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._continue_button = None
         self._source_slot_widgets = {}
         self._highlighted_source_token = None
+        self._click_events.clear()
 
 
 class TextGameDisplayer(GameDisplayer):

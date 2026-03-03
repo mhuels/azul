@@ -46,6 +46,7 @@ def run(model: Path | keras.Model | None,
     else:
         displayer_ = None
     ui_pump = getattr(displayer_, "_RefreshRoot", None)
+    click_event_poll = getattr(displayer_, "PollClickEvent", None)
     set_source_highlight = getattr(displayer_, "SetSelectedSourceToken", None)
     clear_source_highlight = getattr(displayer_, "ClearSelectedSourceToken", None)
 
@@ -61,6 +62,7 @@ def run(model: Path | keras.Model | None,
         epsilon=epsilon,
         displayer_mode=displayer,
         ui_pump=ui_pump,
+        click_event_poll=click_event_poll,
         set_source_highlight=set_source_highlight,
         clear_source_highlight=clear_source_highlight,
     )
@@ -71,6 +73,7 @@ def run(model: Path | keras.Model | None,
         epsilon=epsilon,
         displayer_mode=displayer,
         ui_pump=ui_pump,
+        click_event_poll=click_event_poll,
         set_source_highlight=set_source_highlight,
         clear_source_highlight=clear_source_highlight,
     )
@@ -178,6 +181,7 @@ def _build_player(
         epsilon: float,
         displayer_mode: DisplayerMode,
         ui_pump=None,
+        click_event_poll=None,
         set_source_highlight=None,
         clear_source_highlight=None) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
@@ -185,6 +189,7 @@ def _build_player(
             player_id,
             show_state_text=(displayer_mode == DisplayerMode.TEXT),
             ui_pump=ui_pump,
+            click_event_poll=click_event_poll,
             set_source_highlight=set_source_highlight,
             clear_source_highlight=clear_source_highlight,
         )
