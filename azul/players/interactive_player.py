@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover - non-Windows fallback
 from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
+from azul.ui import displayer as ui_displayer
 
 
 class InteractiveGameAborted(Exception):
@@ -37,17 +38,68 @@ class InteractivePlayer(AdvancePlayer):
         self.show_state_text = show_state_text
         self.ui_pump = ui_pump
 
-    def _read_input(self) -> str:
+    def _consume_gui_click(self, step: str | None) -> str | None:
+        clicked = ui_displayer.last_clicked_button
+        if clicked is None:
+            return None
+        # Clear once observed so stale clicks do not leak into later prompts.
+        ui_displayer.last_clicked_button = None
+
+        color_to_short = {
+            "blue": "B",
+            "yellow": "Y",
+            "red": "R",
+            "black": "K",
+            "white": "W",
+        }
+        if step == "source":
+            if clicked.startswith("factory_"):
+                parts = clicked.split("_")
+                # Expect factory_<idx>_<color>
+                if len(parts) == 3 and parts[1].isdigit() and parts[2] in color_to_short:
+                    return f"{int(parts[1]) + 1}{color_to_short[parts[2]]}"
+                return None
+            if clicked.startswith("center_"):
+                parts = clicked.split("_")
+                if len(parts) == 2 and parts[1] in color_to_short:
+                    return f"0{color_to_short[parts[1]]}"
+                return None
+            return None
+
+        if step == "destination":
+            prefix = f"player_{self.id}_"
+            if not clicked.startswith(prefix):
+                return None
+            if clicked.endswith("_floor_line"):
+                return "0"
+            marker = "_pattern_line_"
+            if marker in clicked:
+                tail = clicked.split(marker)[-1]
+                if tail.isdigit():
+                    return tail
+            return None
+
+        return None
+
+    def _read_input(self, step: str | None = None) -> str:
+        gui_value = self._consume_gui_click(step)
+        if gui_value is not None:
+            print(gui_value, flush=True)
+            return gui_value
         if msvcrt is not None and sys.stdin.isatty():
-            return self._read_input_windows_nonblocking()
+            return self._read_input_windows_nonblocking(step=step)
         value = input()
         if value.strip().lower() in ("quit", "q", "exit"):
             raise InteractiveGameAborted("Game aborted by user (quit).")
         return value
 
-    def _read_input_windows_nonblocking(self) -> str:
+    def _read_input_windows_nonblocking(self, step: str | None = None) -> str:
         chars: list[str] = []
         while True:
+            gui_value = self._consume_gui_click(step)
+            if gui_value is not None:
+                print(gui_value, flush=True)
+                return gui_value
             if callable(self.ui_pump):
                 self.ui_pump()
             if not msvcrt.kbhit():
@@ -130,7 +182,7 @@ class InteractivePlayer(AdvancePlayer):
             print("(quit) Quit game")
             print("(back) Repeat prompt")
 
-            option = self._read_input().strip()
+            option = self._read_input(step="source").strip()
             option_upper = option.upper()
             if option.lower() == "back":
                 continue
@@ -155,7 +207,7 @@ class InteractivePlayer(AdvancePlayer):
                 valid_dests = sorted({self._destination_for_move(move) for move in matching_moves})
                 print(f"> Choose destination line (0=floor, 1-5=pattern line). Available: {valid_dests}")
                 print("(back) Return to source+color prompt")
-                dest_raw = self._read_input().strip()
+                dest_raw = self._read_input(step="destination").strip()
                 if dest_raw.lower() == "back":
                     break
                 if not dest_raw.isdigit():
