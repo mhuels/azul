@@ -37,8 +37,20 @@ def run(model: Path | keras.Model | None,
         red_player=red_player,
         blue_player=blue_player,
     )
-    red_base_player = _build_player(player_type=red_player, player_id=0, model=model_loaded, epsilon=epsilon)
-    blue_base_player = _build_player(player_type=blue_player, player_id=1, model=model_loaded, epsilon=epsilon)
+    red_base_player = _build_player(
+        player_type=red_player,
+        player_id=0,
+        model=model_loaded,
+        epsilon=epsilon,
+        displayer_mode=displayer,
+    )
+    blue_base_player = _build_player(
+        player_type=blue_player,
+        player_id=1,
+        model=model_loaded,
+        epsilon=epsilon,
+        displayer_mode=displayer,
+    )
     players = [
         RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
         blue_base_player,
@@ -50,6 +62,8 @@ def run(model: Path | keras.Model | None,
     has_interactive_player = (
         red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE
     )
+    if has_interactive_player and displayer == DisplayerMode.NONE:
+        raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
     move_time_limit = 24 * 60 * 60 if has_interactive_player else 1
 
     if displayer is DisplayerMode.GUI:
@@ -143,9 +157,10 @@ def _build_player(
         player_type: PlayerType,
         player_id: int,
         model: keras.Model | None,
-        epsilon: float) -> AdvancePlayer:
+        epsilon: float,
+        displayer_mode: DisplayerMode) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
-        return InteractivePlayer(player_id)
+        return InteractivePlayer(player_id, show_state_text=(displayer_mode == DisplayerMode.TEXT))
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
     if model is None:

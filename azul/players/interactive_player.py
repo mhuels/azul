@@ -21,23 +21,23 @@ from azul.players.naive_player import NaivePlayer
 
 class InteractivePlayer(AdvancePlayer):
 
-    def __init__(self, _id):
+    def __init__(self, _id, show_state_text: bool = True):
         super().__init__(_id)
+        self.show_state_text = show_state_text
 
     def SelectMove(self, moves, game_state):
         plr_state = game_state.players[self.id]
 
-        print("AZUL > Player {} is now in control\n".format(self.id))
-
-        print("------------")
-        print("Game State")
-        print("------------")
-        print(BoardToString(game_state))
-
-        print("------------")
-        print("Player State")
-        print("------------")
-        print(PlayerToString(self.id, plr_state))
+        if self.show_state_text:
+            print("AZUL > Player {} is now in control\n".format(self.id))
+            print("------------")
+            print("Game State")
+            print("------------")
+            print(BoardToString(game_state))
+            print("------------")
+            print("Player State")
+            print("------------")
+            print(PlayerToString(self.id, plr_state))
 
         move = None
         while True:

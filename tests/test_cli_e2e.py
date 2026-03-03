@@ -76,7 +76,7 @@ def test_azul_play_interactive_naive_shortcut():
             "azul.cli",
             "play",
             "--displayer",
-            "none",
+            "text",
             "--red",
             "interactive",
             "--blue",
@@ -89,6 +89,31 @@ def test_azul_play_interactive_naive_shortcut():
     )
     output = f"{result.stdout}\n{result.stderr}"
     assert result.returncode == 0, output
+
+
+@pytest.mark.slow
+def test_azul_play_interactive_displayer_none_fails():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--red",
+            "interactive",
+            "--blue",
+            "naive",
+        ],
+        input="4\n",
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode != 0
+    assert "Interactive players require a visible displayer" in output
 
 
 @pytest.mark.slow

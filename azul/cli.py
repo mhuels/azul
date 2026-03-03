@@ -163,7 +163,7 @@ def _run_play(args) -> int:
             verbose=not args.quiet,
             show_progress=not args.quiet,
         )
-    except FileNotFoundError as e:
+    except (FileNotFoundError, ValueError) as e:
         raise SystemExit(str(e))
     return 0
 
