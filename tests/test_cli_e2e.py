@@ -117,6 +117,31 @@ def test_azul_play_interactive_displayer_none_fails():
 
 
 @pytest.mark.slow
+def test_azul_play_interactive_escape_aborts_cleanly():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "text",
+            "--red",
+            "interactive",
+            "--blue",
+            "naive",
+        ],
+        input="\x1b\n",
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+    assert "Game aborted by user (Escape)." in output
+
+
+@pytest.mark.slow
 def test_azul_visualize(tmp_path: Path):
     models_dir = tmp_path / "models"
     models_dir.mkdir(parents=True, exist_ok=True)

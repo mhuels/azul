@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 from azul.config import get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
-from azul.players.interactive_player import InteractivePlayer
+from azul.players.interactive_player import InteractiveGameAborted, InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer

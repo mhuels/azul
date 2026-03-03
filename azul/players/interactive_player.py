@@ -19,11 +19,21 @@ from azul.engine.utils import (BoardToString, MoveToString, MoveType, PlayerToSt
 from azul.players.naive_player import NaivePlayer
 
 
+class InteractiveGameAborted(Exception):
+    pass
+
+
 class InteractivePlayer(AdvancePlayer):
 
     def __init__(self, _id, show_state_text: bool = True):
         super().__init__(_id)
         self.show_state_text = show_state_text
+
+    def _read_input(self) -> str:
+        value = input()
+        if value == "\x1b":  # esc-button
+            raise InteractiveGameAborted("Game aborted by user (Escape).")
+        return value
 
     def SelectMove(self, moves, game_state):
         plr_state = game_state.players[self.id]
@@ -48,7 +58,7 @@ class InteractivePlayer(AdvancePlayer):
             print("(3) Take tiles from the centre")
             print("(4) Pick move via naive policy")
 
-            option = input()
+            option = self._read_input()
 
             if option == "back":
                 continue
@@ -73,7 +83,7 @@ class InteractivePlayer(AdvancePlayer):
                 while True:
                     cont = False
                     print("> Factory ID?")
-                    fid = input()
+                    fid = self._read_input()
 
                     if fid == "back":
                         cont = True
@@ -104,7 +114,7 @@ class InteractivePlayer(AdvancePlayer):
                     while True:
                         print("> Tile type ({})?".format(tiles_avail))
 
-                        tt = input()
+                        tt = self._read_input()
 
                         if tt == "back":
                             cont = True
@@ -159,7 +169,7 @@ class InteractivePlayer(AdvancePlayer):
 
                         print(dests)
 
-                        rdest = input()
+                        rdest = self._read_input()
                         if rdest == "back":
                             cont = True
                             break
@@ -218,7 +228,7 @@ class InteractivePlayer(AdvancePlayer):
                 while True:
                     print("> Tile type ({})?".format(tiles_avail))
 
-                    tt = input()
+                    tt = self._read_input()
 
                     if tt == "back":
                         cont = True
@@ -272,7 +282,7 @@ class InteractivePlayer(AdvancePlayer):
 
                     print(dests)
 
-                    rdest = input()
+                    rdest = self._read_input()
                     if rdest == "back":
                         cont = True
                         break
