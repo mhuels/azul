@@ -231,8 +231,22 @@ class InteractivePlayer(AdvancePlayer):
                 print("(back) Return to source+color prompt")
                 dest_raw = self._read_input(step="destination").strip()
                 if dest_raw == "__source_changed__":
-                    next_source_color = self._queued_source_color
+                    candidate_source = self._queued_source_color
                     self._queued_source_color = None
+                    if candidate_source is None:
+                        continue
+                    parsed_candidate = self._parse_source_color(candidate_source.upper(), len(game_state.factories))
+                    if parsed_candidate is None:
+                        continue
+                    cand_move_type, cand_factory_id, cand_tile_type = parsed_candidate
+                    candidate_moves = [
+                        move for move in moves if move[0] == cand_move_type and move[1] == cand_factory_id
+                        and move[2].tile_type == cand_tile_type
+                    ]
+                    if not candidate_moves:
+                        print("> No legal move for that source+color.")
+                        continue
+                    next_source_color = candidate_source
                     break
                 if dest_raw.lower() == "back":
                     if callable(self._clear_source_highlight):
