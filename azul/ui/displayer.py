@@ -349,6 +349,9 @@ class GUIGameDisplayer(GameDisplayer):
 
     def _OnWindowClose(self):
         self._SetLastClickedButton("quit_button")
+        self._DestroyRootSafely()
+
+    def _DestroyRootSafely(self):
         try:
             if self.root is not None and self.root.winfo_exists():
                 self.root.destroy()
@@ -598,12 +601,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._continue_requested = True
 
     def Close(self):
-        try:
-            if self.root is not None and self.root.winfo_exists():
-                self.root.destroy()
-        except tkinter.TclError:
-            pass
-        self.root = None
+        self._DestroyRootSafely()
         self._previous_foreground_hwnd = None
         self._continue_button = None
         self._source_slot_widgets = {}
