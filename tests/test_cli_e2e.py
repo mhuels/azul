@@ -66,6 +66,32 @@ def test_azul_play(tmp_path: Path):
 
 
 @pytest.mark.slow
+def test_azul_play_interactive_naive_shortcut():
+    # Feed enough "4" inputs so interactive mode can always choose naive policy.
+    user_inputs = "4\n" * 500
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--red",
+            "interactive",
+            "--blue",
+            "naive",
+        ],
+        input=user_inputs,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+
+
+@pytest.mark.slow
 def test_azul_visualize(tmp_path: Path):
     models_dir = tmp_path / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
