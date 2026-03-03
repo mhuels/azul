@@ -228,8 +228,6 @@ class InteractivePlayer(AdvancePlayer):
 
             source_color = self._parse_source_color(option_upper, len(game_state.factories))
             if source_color is None:
-                if callable(self._clear_source_highlight):
-                    self._clear_source_highlight()
                 print("> Invalid source+color input.")
                 continue
 
@@ -239,8 +237,6 @@ class InteractivePlayer(AdvancePlayer):
                 if move[0] == move_type and move[1] == factory_id and move[2].tile_type == tile_type
             ]
             if not matching_moves:
-                if callable(self._clear_source_highlight):
-                    self._clear_source_highlight()
                 print("> No legal move for that source+color.")
                 continue
             if callable(self._set_source_highlight):
@@ -254,8 +250,6 @@ class InteractivePlayer(AdvancePlayer):
                 if dest_raw == "__source_changed__":
                     next_source_color = self._queued_source_color
                     self._queued_source_color = None
-                    if callable(self._set_source_highlight) and next_source_color is not None:
-                        self._set_source_highlight(next_source_color.upper())
                     break
                 if dest_raw.lower() == "back":
                     if callable(self._clear_source_highlight):
