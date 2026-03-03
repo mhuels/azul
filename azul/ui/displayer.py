@@ -239,9 +239,9 @@ class GUIGameDisplayer(GameDisplayer):
             num = tkinter.Label(tf, textvariable=self.ft_num[index][j], borderwidth=4, relief=tkinter.SUNKEN)
             num.grid(row=2, column=0)
             is_first_player_token_slot = index == 5 and j == 5
-            if index in (0, 1, 2, 3, 4, 5) and j in _TILE_INDEX_TO_SHORT and not is_first_player_token_slot:
+            if index in (0, 1, 2, 3, 4, 5) and j in TILE_INDEX_TO_SHORT and not is_first_player_token_slot:
                 source = str(index + 1) if index < 5 else "0"
-                token = f"{source}{_TILE_INDEX_TO_SHORT[j]}"
+                token = f"{source}{TILE_INDEX_TO_SHORT[j]}"
                 self._source_slot_widgets[token] = tf
             if not is_first_player_token_slot:
                 self._BindFactoryClick(tf, index, j)
