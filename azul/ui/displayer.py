@@ -405,19 +405,25 @@ class GUIGameDisplayer(GameDisplayer):
         time.sleep(self.delay)
 
     def ExcuteMove(self, player_id, move, game_state):
-
         movement = move[2]
-        # print(movement.num_to_pattern_line)
+        plr_state = game_state.players[player_id]
         if movement.num_to_pattern_line > 0:
-            self._UpdateLine(movement.num_to_pattern_line, self.player_board[player_id], movement.pattern_line_dest,
-                             movement.tile_type)
+            line_id = movement.pattern_line_dest
+            current_tiles_in_line = plr_state.lines_number[line_id]
+            self._UpdateLine(
+                current_tiles_in_line,
+                self.player_board[player_id],
+                line_id,
+                movement.tile_type,
+            )
 
         if move[0] == 2 and self.center_token:
             self.center_token = False
             self._UpdateLine(1, self.player_board[player_id], 5, 5)
 
         if movement.num_to_floor_line > 0:
-            self._UpdateLine(movement.num_to_floor_line, self.player_board[player_id], 5, 6)
+            floor_tiles = sum(1 for f in plr_state.floor if f == 1)
+            self._UpdateLine(floor_tiles, self.player_board[player_id], 5, 6)
 
         self._InsertState(MoveToString(player_id, move), game_state)
 
