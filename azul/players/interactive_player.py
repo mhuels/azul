@@ -179,6 +179,12 @@ class InteractivePlayer(AdvancePlayer):
             return tg.pattern_line_dest + 1
         return 0
 
+    def _format_compact_move(self, move) -> str:
+        source = 0 if move[0] == MoveType.TAKE_FROM_CENTRE else move[1] + 1
+        color = TileToShortString(move[2].tile_type)
+        dest = self._destination_for_move(move)
+        return f"{source}{color} -> {dest}"
+
     def SelectMove(self, moves, game_state):
         if self.show_state_text:
             print("AZUL > Player {} is now in control\n".format(self.id))
@@ -205,7 +211,9 @@ class InteractivePlayer(AdvancePlayer):
                 print(f"> Selected source+color: {option}")
             option_upper = option.upper()
             if option.lower() == "auto":
-                return NaivePlayer(self.id).SelectMove(moves, game_state)
+                auto_move = NaivePlayer(self.id).SelectMove(moves, game_state)
+                print(f"> Auto selected: {self._format_compact_move(auto_move)}")
+                return auto_move
 
             source_color = self._parse_source_color(option_upper, len(game_state.factories))
             if source_color is None:
