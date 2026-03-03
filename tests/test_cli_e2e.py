@@ -67,8 +67,8 @@ def test_azul_play(tmp_path: Path):
 
 @pytest.mark.slow
 def test_azul_play_interactive_naive_shortcut():
-    # Feed enough "4" inputs so interactive mode can always choose naive policy.
-    user_inputs = "4\n" * 500
+    # Feed enough "auto" inputs so interactive mode can always choose naive policy.
+    user_inputs = "auto\n" * 500
     result = subprocess.run(
         [
             sys.executable,

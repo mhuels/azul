@@ -127,7 +127,7 @@ class InteractivePlayer(AdvancePlayer):
         while True:
             print("> Select source+color (e.g. 1B, 0W; 0 means centre):")
             print(f"> Available: {self._format_available_source_colors(moves)}")
-            print("(4) Pick move via naive policy")
+            print("(auto) Pick move via naive policy")
             print("(quit) Quit game")
             print("(back) Repeat prompt")
 
@@ -135,7 +135,7 @@ class InteractivePlayer(AdvancePlayer):
             option_upper = option.upper()
             if option.lower() == "back":
                 continue
-            if option == "4":
+            if option.lower() == "auto":
                 return NaivePlayer(self.id).SelectMove(moves, game_state)
 
             source_color = self._parse_source_color(option_upper, len(game_state.factories))
