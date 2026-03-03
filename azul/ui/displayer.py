@@ -66,6 +66,7 @@ class GUIGameDisplayer(GameDisplayer):
 
     def InitDisplayer(self, runner):
         self.Close()
+        self._continue_button = None
         self._previous_foreground_hwnd = self._GetForegroundWindowHandle()
         self.root = tkinter.Tk()
         self.center_token = True
@@ -497,7 +498,14 @@ class GUIGameDisplayer(GameDisplayer):
         self._RefreshRoot()
 
         self._continue_requested = False
-        if getattr(self, "_continue_button", None) is None or not self._continue_button.winfo_exists():
+        continue_button = getattr(self, "_continue_button", None)
+        button_is_usable = False
+        if continue_button is not None:
+            try:
+                button_is_usable = bool(continue_button.winfo_exists())
+            except tkinter.TclError:
+                button_is_usable = False
+        if not button_is_usable:
             button_parent = self.pb_frame if self.pb_frame.winfo_exists() else self.root
             self._continue_button = tkinter.Button(
                 button_parent,
@@ -543,6 +551,7 @@ class GUIGameDisplayer(GameDisplayer):
             self.root.destroy()
         self.root = None
         self._previous_foreground_hwnd = None
+        self._continue_button = None
 
 
 class TextGameDisplayer(GameDisplayer):
