@@ -37,10 +37,32 @@ class InteractivePlayer(AdvancePlayer):
         super().__init__(_id)
         self.show_state_text = show_state_text
         self.ui_pump = ui_pump
+        self._queued_source_color: str | None = None
 
     def _raise_if_abort_command(self, value: str) -> None:
         if value.strip().lower() in ("quit", "q", "exit"):
             raise InteractiveGameAborted("Game aborted by user (quit).")
+
+    def _map_click_to_source_color(self, clicked: str) -> str | None:
+        color_to_short = {
+            "blue": "B",
+            "yellow": "Y",
+            "red": "R",
+            "black": "K",
+            "white": "W",
+        }
+        if clicked.startswith("factory_"):
+            parts = clicked.split("_")
+            # Expect factory_<idx>_<color>
+            if len(parts) == 3 and parts[1].isdigit() and parts[2] in color_to_short:
+                return f"{int(parts[1]) + 1}{color_to_short[parts[2]]}"
+            return None
+        if clicked.startswith("center_"):
+            parts = clicked.split("_")
+            if len(parts) == 2 and parts[1] in color_to_short:
+                return f"0{color_to_short[parts[1]]}"
+            return None
+        return None
 
     def _consume_gui_click(self, step: str | None) -> str | None:
         clicked = ui_displayer.last_clicked_button
@@ -51,28 +73,16 @@ class InteractivePlayer(AdvancePlayer):
         if clicked == "quit_button":
             return "quit"
 
-        color_to_short = {
-            "blue": "B",
-            "yellow": "Y",
-            "red": "R",
-            "black": "K",
-            "white": "W",
-        }
+        source_color = self._map_click_to_source_color(clicked)
         if step == "source":
-            if clicked.startswith("factory_"):
-                parts = clicked.split("_")
-                # Expect factory_<idx>_<color>
-                if len(parts) == 3 and parts[1].isdigit() and parts[2] in color_to_short:
-                    return f"{int(parts[1]) + 1}{color_to_short[parts[2]]}"
-                return None
-            if clicked.startswith("center_"):
-                parts = clicked.split("_")
-                if len(parts) == 2 and parts[1] in color_to_short:
-                    return f"0{color_to_short[parts[1]]}"
-                return None
-            return None
+            return source_color
 
         if step == "destination":
+            # Clicking a new source+color during destination selection
+            # restarts selection with that new source.
+            if source_color is not None:
+                self._queued_source_color = source_color
+                return "__source_changed__"
             prefix = f"player_{self.id}_"
             if not clicked.startswith(prefix):
                 return None
@@ -181,14 +191,19 @@ class InteractivePlayer(AdvancePlayer):
             print("------------")
             print(PlayerToString(self.id, game_state.players[self.id]))
 
+        next_source_color: str | None = None
         while True:
-            print("> Select source+color (source: 0=center, 1-5=factory; color: B/Y/R/K/W):")
-            print(f"> Available: {self._format_available_source_colors(moves)}")
-            print("(auto) Pick move via naive policy")
-            print("(quit) Quit game")
-            print("(back) Repeat prompt")
-
-            option = self._read_input(step="source").strip()
+            if next_source_color is None:
+                print("> Select source+color (source: 0=center, 1-5=factory; color: B/Y/R/K/W):")
+                print(f"> Available: {self._format_available_source_colors(moves)}")
+                print("(auto) Pick move via naive policy")
+                print("(quit) Quit game")
+                print("(back) Repeat prompt")
+                option = self._read_input(step="source").strip()
+            else:
+                option = next_source_color
+                next_source_color = None
+                print(f"> Selected source+color: {option}")
             option_upper = option.upper()
             if option.lower() == "back":
                 continue
@@ -214,6 +229,10 @@ class InteractivePlayer(AdvancePlayer):
                 print(f"> Choose destination line (0=floor, 1-5=pattern line). Available: {valid_dests}")
                 print("(back) Return to source+color prompt")
                 dest_raw = self._read_input(step="destination").strip()
+                if dest_raw == "__source_changed__":
+                    next_source_color = self._queued_source_color
+                    self._queued_source_color = None
+                    break
                 if dest_raw.lower() == "back":
                     break
                 if not dest_raw.isdigit():
