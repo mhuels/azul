@@ -117,7 +117,7 @@ def test_azul_play_interactive_displayer_none_fails():
 
 
 @pytest.mark.slow
-def test_azul_play_interactive_escape_aborts_cleanly():
+def test_azul_play_interactive_quit_aborts_cleanly():
     result = subprocess.run(
         [
             sys.executable,
@@ -131,14 +131,14 @@ def test_azul_play_interactive_escape_aborts_cleanly():
             "--blue",
             "naive",
         ],
-        input="\x1b\n",
+        input="quit\n",
         capture_output=True,
         text=True,
         timeout=120,
     )
     output = f"{result.stdout}\n{result.stderr}"
     assert result.returncode == 0, output
-    assert "Game aborted by user (Escape)." in output
+    assert "Game aborted by user (quit)." in output
 
 
 @pytest.mark.slow

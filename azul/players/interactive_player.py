@@ -31,8 +31,8 @@ class InteractivePlayer(AdvancePlayer):
 
     def _read_input(self) -> str:
         value = input()
-        if value == "\x1b":  # esc-button
-            raise InteractiveGameAborted("Game aborted by user (Escape).")
+        if value.strip().lower() in ("quit", "q", "exit"):
+            raise InteractiveGameAborted("Game aborted by user (quit).")
         return value
 
     def SelectMove(self, moves, game_state):
@@ -57,6 +57,7 @@ class InteractivePlayer(AdvancePlayer):
             print("(2) Take tiles from a factory display")
             print("(3) Take tiles from the centre")
             print("(4) Pick move via naive policy")
+            print("(quit) Quit game")
 
             option = self._read_input()
 
