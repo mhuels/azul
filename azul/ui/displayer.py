@@ -137,6 +137,17 @@ class GUIGameDisplayer(GameDisplayer):
         self.sb_frame = tkinter.Frame(self.root)
         self.sb_frame.grid(row=0, column=2, sticky=tkinter.N + tkinter.E)
 
+        self.sb_header = tkinter.Frame(self.sb_frame)
+        self.sb_header.pack(side=tkinter.TOP, fill=tkinter.X)
+        self.quit_button = tkinter.Button(
+            self.sb_header,
+            text="X",
+            font=("TkDefaultFont", 11, "bold"),
+            width=2,
+            command=self._OnQuitButtonClick,
+        )
+        self.quit_button.pack(side=tkinter.RIGHT, padx=6, pady=4)
+
         self.scrollbar = tkinter.Scrollbar(self.sb_frame, orient=tkinter.VERTICAL)
 
         self.move_box = tkinter.Listbox(self.sb_frame,
@@ -283,6 +294,9 @@ class GUIGameDisplayer(GameDisplayer):
 
     def _OnFloorLineClick(self, player_id):
         self._SetLastClickedButton(f"player_{player_id}_floor_line")
+
+    def _OnQuitButtonClick(self):
+        self._SetLastClickedButton("quit_button")
 
     def _UpdateFactory(self, game_state):
         inuses = [False] * 6

@@ -44,6 +44,8 @@ class InteractivePlayer(AdvancePlayer):
             return None
         # Clear once observed so stale clicks do not leak into later prompts.
         ui_displayer.last_clicked_button = None
+        if clicked == "quit_button":
+            return "quit"
 
         color_to_short = {
             "blue": "B",
