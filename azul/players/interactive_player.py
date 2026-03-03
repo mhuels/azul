@@ -55,7 +55,7 @@ class InteractivePlayer(AdvancePlayer):
             parts = clicked.split("_")
             # Expect factory_<idx>_<color>
             if len(parts) == 3 and parts[1].isdigit() and parts[2] in color_to_short:
-                return f"{int(parts[1]) + 1}{color_to_short[parts[2]]}"
+                return f"{int(parts[1])}{color_to_short[parts[2]]}"
             return None
         if clicked.startswith("center_"):
             parts = clicked.split("_")

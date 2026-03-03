@@ -259,10 +259,11 @@ class GUIGameDisplayer(GameDisplayer):
             else:
                 self._SetLastClickedButton(f"center_{color_name}")
             return
+        display_factory_id = factory_id + 1
         if tile_index is None:
-            self._SetLastClickedButton(f"factory_{factory_id}")
+            self._SetLastClickedButton(f"factory_{display_factory_id}")
             return
-        self._SetLastClickedButton(f"factory_{factory_id}_{color_name}")
+        self._SetLastClickedButton(f"factory_{display_factory_id}_{color_name}")
 
     def _BindPlayerBoardClickRegions(self, player_board):
         canvas = player_board.display_board
