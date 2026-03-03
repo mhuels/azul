@@ -74,11 +74,10 @@ class InteractivePlayer(AdvancePlayer):
             print(key, end="", flush=True)
 
     def _format_available_source_colors(self, moves) -> str:
-        options = sorted(
-            {
-                f"{0 if move[0] == MoveType.TAKE_FROM_CENTRE else move[1] + 1}{TileToShortString(move[2].tile_type)}"
-                for move in moves
-            })
+        options = sorted({
+            f"{0 if move[0] == MoveType.TAKE_FROM_CENTRE else move[1] + 1}{TileToShortString(move[2].tile_type)}"
+            for move in moves
+        })
         return " ".join(options)
 
     def _parse_source_color(self, token: str, num_factories: int) -> tuple[MoveType, int, Tile] | None:
@@ -125,7 +124,7 @@ class InteractivePlayer(AdvancePlayer):
             print(PlayerToString(self.id, game_state.players[self.id]))
 
         while True:
-            print("> Select source+color (e.g. 1B, 0W; 0 means centre):")
+            print("> Select source+color (source: 0=center, 1-5=factory; color: B/Y/R/K/W):")
             print(f"> Available: {self._format_available_source_colors(moves)}")
             print("(auto) Pick move via naive policy")
             print("(quit) Quit game")
@@ -140,7 +139,7 @@ class InteractivePlayer(AdvancePlayer):
 
             source_color = self._parse_source_color(option_upper, len(game_state.factories))
             if source_color is None:
-                print("> Invalid source+color input. Example: 1B or 0W.")
+                print("> Invalid source+color input.")
                 continue
 
             move_type, factory_id, tile_type = source_color
