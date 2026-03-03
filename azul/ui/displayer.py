@@ -188,13 +188,19 @@ class GUIGameDisplayer(GameDisplayer):
 
         self.game_state_history = []
         self.round_num = 0
+        self.root.protocol("WM_DELETE_WINDOW", self._OnWindowClose)
         self._RefreshRoot()
         self._RestoreConsoleFocus()
 
     def _RefreshRoot(self):
-        if self.root is not None and self.root.winfo_exists():
-            self.root.update_idletasks()
-            self.root.update()
+        if self.root is None:
+            return
+        try:
+            if self.root.winfo_exists():
+                self.root.update_idletasks()
+                self.root.update()
+        except tkinter.TclError:
+            self.root = None
 
     def _RestoreConsoleFocus(self):
         if not self.keep_console_focus:
@@ -340,6 +346,15 @@ class GUIGameDisplayer(GameDisplayer):
 
     def _OnQuitButtonClick(self):
         self._SetLastClickedButton("quit_button")
+
+    def _OnWindowClose(self):
+        self._SetLastClickedButton("quit_button")
+        try:
+            if self.root is not None and self.root.winfo_exists():
+                self.root.destroy()
+        except tkinter.TclError:
+            pass
+        self.root = None
 
     def _UpdateFactory(self, game_state):
         inuses = [False] * 6
@@ -583,8 +598,11 @@ class GUIGameDisplayer(GameDisplayer):
         self._continue_requested = True
 
     def Close(self):
-        if self.root is not None and self.root.winfo_exists():
-            self.root.destroy()
+        try:
+            if self.root is not None and self.root.winfo_exists():
+                self.root.destroy()
+        except tkinter.TclError:
+            pass
         self.root = None
         self._previous_foreground_hwnd = None
         self._continue_button = None
