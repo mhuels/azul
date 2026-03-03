@@ -3,6 +3,11 @@ import sys
 import time
 import tkinter
 
+try:
+    import msvcrt
+except ImportError:  # pragma: no cover - non-Windows fallback
+    msvcrt = None
+
 from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
 
@@ -465,6 +470,7 @@ class GUIGameDisplayer(GameDisplayer):
         self.move_box.bind('<Down>', OnHistoryMove)
         self._RefreshRoot()
 
+        self._continue_requested = False
         if getattr(self, "_continue_button", None) is None or not self._continue_button.winfo_exists():
             button_parent = self.pb_frame if self.pb_frame.winfo_exists() else self.root
             self._continue_button = tkinter.Button(
@@ -477,13 +483,32 @@ class GUIGameDisplayer(GameDisplayer):
             )
             self._continue_button.place(relx=0.5, rely=0.5, anchor=tkinter.CENTER)
         self.root.protocol("WM_DELETE_WINDOW", self._OnContinueAfterGame)
-
-        self.root.mainloop()
+        self._WaitForContinue()
         pass
 
     def _OnContinueAfterGame(self):
-        if self.root is not None and self.root.winfo_exists():
-            self.root.quit()
+        self._continue_requested = True
+
+    def _WaitForContinue(self):
+        print("To continue, please press <Enter> (or click Continue in the GUI).", flush=True)
+        if msvcrt is not None and sys.stdin.isatty():
+            while not self._continue_requested:
+                self._RefreshRoot()
+                if not msvcrt.kbhit():
+                    time.sleep(0.02)
+                    continue
+                key = msvcrt.getwch()
+                if key in ("\x00", "\xe0"):
+                    if msvcrt.kbhit():
+                        msvcrt.getwch()
+                    continue
+                if key in ("\r", "\n"):
+                    print()
+                    break
+            self._continue_requested = True
+            return
+        input("To continue, please press <Enter>\n")
+        self._continue_requested = True
 
     def Close(self):
         if self.root is not None and self.root.winfo_exists():
