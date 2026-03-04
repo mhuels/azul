@@ -13,7 +13,8 @@ from azul.ui.click_events import ClickEventBroker
 from azul.ui.interactive_io import InteractiveIO
 from azul.ui.interaction_tokens import CLICK_QUIT_BUTTON, floor_line_click_id, pattern_line_click_id
 from azul.ui import utils
-from azul.engine.utils import MoveToString, PlayerToString
+from azul.engine.utils import MoveToString
+from azul.ui.utils import PlayerToString
 
 
 class GameDisplayer:

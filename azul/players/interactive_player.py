@@ -22,7 +22,7 @@ except ImportError:  # pragma: no cover - non-Windows fallback
     msvcrt = None
 
 from azul.engine.advance_model import AdvancePlayer
-from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
+from azul.engine.utils import MoveType, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
 from azul.ui.click_tokens import source_token_from_click_id
 from azul.ui.interactive_io import InteractiveIO
@@ -39,6 +39,7 @@ from azul.ui.interaction_tokens import (
     player_click_prefix,
 )
 from azul.ui.move_selection import parse_destination_token, parse_source_token
+from azul.ui.utils import BoardToString, PlayerToString
 
 
 class InteractiveGameAborted(Exception):

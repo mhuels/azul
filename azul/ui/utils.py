@@ -1,3 +1,6 @@
+from azul.engine.utils import Tile, TileToShortString
+
+
 class BoardTile:
 
     def __init__(self, x, y, index):
@@ -71,3 +74,105 @@ class BoardFactory:
         self.tile_displayer = []
         self.tile_num = []
         self.tile_num_displayer = []
+
+
+def B2S(binary):
+    if binary == 0:
+        return "_"
+    else:
+        return "x"
+
+
+def PlayerToString(player_id, ps):
+    desc = "Player {} score {}\n".format(player_id, ps.score)
+
+    # Add pattern lines states to description
+    for i in range(ps.GRID_SIZE):
+        filled = ""
+        if ps.lines_tile[i] != -1:
+            tt = ps.lines_tile[i]
+            ts = TileToShortString(tt)
+            num = ps.lines_number[i]
+            filled = ""
+            for j in range(num):
+                filled += "{} ".format(ts)
+            for j in range(num, i + 1):
+                filled += "_ "
+
+            for j in range(i + 1, 5):
+                filled += "  "
+
+        else:
+            assert ps.lines_number[i] == 0
+            for j in range(i + 1):
+                filled += "_ "
+            for j in range(i + 1, 5):
+                filled += "  "
+
+        # Add corresponding grid line
+        if i == 0:
+            filled += " {}/B {}/Y {}/R {}/K {}/W\n".format(B2S(ps.grid_state[0][0]), B2S(ps.grid_state[0][1]),
+                                                           B2S(ps.grid_state[0][2]), B2S(ps.grid_state[0][3]),
+                                                           B2S(ps.grid_state[0][4]))
+        elif i == 1:
+            filled += " {}/W {}/B {}/Y {}/R {}/K\n".format(B2S(ps.grid_state[1][0]), B2S(ps.grid_state[1][1]),
+                                                           B2S(ps.grid_state[1][2]), B2S(ps.grid_state[1][3]),
+                                                           B2S(ps.grid_state[1][4]))
+        elif i == 2:
+            filled += " {}/K {}/W {}/B {}/Y {}/R\n".format(B2S(ps.grid_state[2][0]), B2S(ps.grid_state[2][1]),
+                                                           B2S(ps.grid_state[2][2]), B2S(ps.grid_state[2][3]),
+                                                           B2S(ps.grid_state[2][4]))
+        elif i == 3:
+            filled += " {}/R {}/K {}/W {}/B {}/Y\n".format(B2S(ps.grid_state[3][0]), B2S(ps.grid_state[3][1]),
+                                                           B2S(ps.grid_state[3][2]), B2S(ps.grid_state[3][3]),
+                                                           B2S(ps.grid_state[3][4]))
+        elif i == 4:
+            filled += " {}/Y {}/R {}/K {}/W {}/B\n".format(B2S(ps.grid_state[4][0]), B2S(ps.grid_state[4][1]),
+                                                           B2S(ps.grid_state[4][2]), B2S(ps.grid_state[4][3]),
+                                                           B2S(ps.grid_state[4][4]))
+
+        desc += "    Line {} {}\n".format(i + 1, filled)
+    desc += "\n"
+
+    # Add floor state to description
+    floor = "\nFloor line "
+    for i in ps.floor:
+        if i == 1:
+            floor += "x "
+        else:
+            floor += "_ "
+    desc += floor
+    desc += "\n\n"
+
+    return desc
+
+
+def TileDisplayToString(td):
+    if td.total == 0:
+        return "No Tiles"
+
+    res = ""
+    for tile in Tile:
+        if td.tiles[tile] > 0:
+            res += "{}x{} ".format(td.tiles[tile], TileToShortString(tile))
+
+    return res
+
+
+def BoardToString(game_state):
+    # return description of centre pool and factory tiles
+    desc = ""
+    i = 1
+    for fd in game_state.factories:
+        contents = TileDisplayToString(fd)
+        desc += "Factory {} has {}\n".format(i, contents)
+        i += 1
+
+    desc += "Centre has {}".format(TileDisplayToString(game_state.centre_pool))
+
+    if game_state.first_player_taken:
+        desc += "\n"
+    else:
+        desc += " + first player token (-1)\n"
+
+    return desc
