@@ -25,6 +25,7 @@ from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
 from azul.ui.click_tokens import source_token_from_click_id
+from azul.ui.move_selection import parse_destination_token, parse_source_token
 
 
 class InteractiveGameAborted(Exception):
@@ -140,11 +141,10 @@ class InteractivePlayer(AdvancePlayer):
         return " ".join(options)
 
     def _parse_source_color(self, token: str, num_factories: int) -> tuple[MoveType, int, Tile] | None:
-        value = token.strip().upper()
-        if len(value) < 2:
+        parsed = parse_source_token(token, num_factories)
+        if parsed is None:
             return None
-        source_part = value[:-1]
-        color_part = value[-1]
+        source_id, color_part = parsed
         tile_by_short = {
             "B": Tile.BLUE,
             "Y": Tile.YELLOW,
@@ -154,11 +154,6 @@ class InteractivePlayer(AdvancePlayer):
         }
         tile_type = tile_by_short.get(color_part)
         if tile_type is None:
-            return None
-        if not source_part.isdigit():
-            return None
-        source_id = int(source_part)
-        if source_id < 0 or source_id > num_factories:
             return None
         if source_id == 0:
             return (MoveType.TAKE_FROM_CENTRE, -1, tile_type)
@@ -253,11 +248,8 @@ class InteractivePlayer(AdvancePlayer):
                     if callable(self._clear_source_highlight):
                         self._clear_source_highlight()
                     break
-                if not dest_raw.isdigit():
-                    print("> Invalid destination. Enter 0-5.")
-                    continue
-                dest = int(dest_raw)
-                if dest < 0 or dest > 5:
+                dest = parse_destination_token(dest_raw, min_dest=0, max_dest=5)
+                if dest is None:
                     print("> Invalid destination. Enter 0-5.")
                     continue
                 for move in matching_moves:
