@@ -624,7 +624,7 @@ class TextGameDisplayer(GameDisplayer):
         plr_state = game_state.players[i]
         print("\nPlayer {} has chosen the following move:".format(i))
         print(MoveToString(i, move))
-        print("\n")
+        print("")
 
         print("The new player state is:")
         print(PlayerToString(i, plr_state))

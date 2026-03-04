@@ -132,17 +132,16 @@ def PlayerToString(player_id, ps):
                                                            B2S(ps.grid_state[4][4]))
 
         desc += "    Line {} {}\n".format(i + 1, filled)
-    desc += "\n"
 
     # Add floor state to description
-    floor = "\nFloor line "
+    floor = "Floor line "
     for i in ps.floor:
         if i == 1:
             floor += "x "
         else:
             floor += "_ "
     desc += floor
-    desc += "\n\n"
+    desc += "\n"
 
     return desc
 
