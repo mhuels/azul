@@ -65,14 +65,26 @@ class GUIGameDisplayer(GameDisplayer):
         self._source_slot_widgets = {}
         self._highlighted_source_token = None
         self._previous_foreground_hwnd = self._GetForegroundWindowHandle()
+        self._build_root_window()
+        self._load_assets()
+        self._build_factory_panel()
+        self._build_player_boards(runner)
+        self._build_scoreboard()
+        self.game_state_history = []
+        self.round_num = 0
+        self.root.protocol("WM_DELETE_WINDOW", self._OnWindowClose)
+        self._RefreshRoot()
+        self._RestoreConsoleFocus()
+
+    def _build_root_window(self):
         self.root = tkinter.Tk()
         self.center_token = True
         self.root.title("AZUL assignment ------ COMP90054 AI Planning for Autononmy")
-
         self.root.tk.call('wm', 'iconphoto', self.root._w, tkinter.PhotoImage(file='resources/azul_bpj_icon.gif'))
         self.root.geometry("1300x700")
         # self.root.resizable(width=False, height=False)
 
+    def _load_assets(self):
         self.tile_images = []
         self.tile_images.append(tkinter.PhotoImage(file="resources/blue_tile_mini.gif"))
         self.tile_images.append(tkinter.PhotoImage(file="resources/yellow_tile_mini.gif"))
@@ -85,6 +97,7 @@ class GUIGameDisplayer(GameDisplayer):
         self.player_borad_img = tkinter.PhotoImage(file="resources/player_board_mini.gif")
         self.m_img = tkinter.PhotoImage(file="resources/multiplication_mini.gif")
 
+    def _build_factory_panel(self):
         # factory
         self.fb_frame = tkinter.Frame(self.root)
         self.fb_frame.grid(row=0, column=0, sticky=tkinter.W + tkinter.E)
@@ -119,6 +132,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._GenerateFactory(self.cf_board, 5, 6)
         self._BindFactoryClick(self.cf_board.factory_displayer, "center", None)
 
+    def _build_player_boards(self, runner):
         # player board
         self.pb_frame = tkinter.Frame(self.root)
         self.pb_frame.grid(row=0, column=1, sticky=tkinter.W + tkinter.E)
@@ -137,6 +151,7 @@ class GUIGameDisplayer(GameDisplayer):
 
             self.player_board.append(pb1)
 
+    def _build_scoreboard(self):
         # scoreboard
         self.sb_frame = tkinter.Frame(self.root)
         self.sb_frame.grid(row=0, column=2, sticky=tkinter.N + tkinter.E)
@@ -171,12 +186,6 @@ class GUIGameDisplayer(GameDisplayer):
 
         # self.fb_frame.grid_propagate(0)
         # self.root.grid_propagate(0)
-
-        self.game_state_history = []
-        self.round_num = 0
-        self.root.protocol("WM_DELETE_WINDOW", self._OnWindowClose)
-        self._RefreshRoot()
-        self._RestoreConsoleFocus()
 
     def PollClickEvent(self) -> str | None:
         return self._click_events.poll()
