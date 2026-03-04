@@ -68,23 +68,6 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
     parser.set_defaults(func=_run_play)
     return parser
 
-
-def _parse_player_spec(raw: str, option_name: str) -> tuple[PlayerType, Path | None]:
-    dqn_prefix = f"{PlayerType.DQN.value}:"
-    if raw.startswith(dqn_prefix):
-        model_path = raw[len(dqn_prefix):]
-        if model_path.strip() == "":
-            raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
-        return PlayerType.DQN, Path(model_path)
-    try:
-        return PlayerType(raw), None
-    except ValueError as e:
-        raise ValueError(
-            f"Invalid value for {option_name}: '{raw}'. "
-            "Use one of: interactive, naive, dqn, dqn:<path/to/model.keras>."
-        ) from e
-
-
 def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     help_text = "Train a DQN model"
     description = (f"Azul CLI: {help_text}.\n"
@@ -160,11 +143,9 @@ def _run_play(args) -> int:
     from azul import play
     from azul.players.interactive_player import InteractiveGameAborted
     try:
-        p1_type, p1_model_path = _parse_player_spec(args.p1, "--p1")
-        p2_type, p2_model_path = _parse_player_spec(args.p2, "--p2")
         play.run(
-            p1=play.PlayerSpec(player_type=p1_type, model=p1_model_path),
-            p2=play.PlayerSpec(player_type=p2_type, model=p2_model_path),
+            p1=play.PlayerSpec.from_cli(args.p1, "--p1"),
+            p2=play.PlayerSpec.from_cli(args.p2, "--p2"),
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,

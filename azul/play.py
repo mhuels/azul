@@ -21,6 +21,22 @@ class PlayerSpec:
     player_type: PlayerType
     model: Path | keras.Model | None = None
 
+    @classmethod
+    def from_cli(cls, raw: str, option_name: str) -> "PlayerSpec":
+        dqn_prefix = f"{PlayerType.DQN.value}:"
+        if raw.startswith(dqn_prefix):
+            model_path = raw[len(dqn_prefix):]
+            if model_path.strip() == "":
+                raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
+            return cls(player_type=PlayerType.DQN, model=Path(model_path))
+        try:
+            return cls(player_type=PlayerType(raw))
+        except ValueError as e:
+            raise ValueError(
+                f"Invalid value for {option_name}: '{raw}'. "
+                "Use one of: interactive, naive, dqn, dqn:<path/to/model.keras>."
+            ) from e
+
     def resolve_model(self) -> None:
         if self.player_type != PlayerType.DQN:
             self.model = None
