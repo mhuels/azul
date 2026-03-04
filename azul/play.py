@@ -45,19 +45,13 @@ def run(p1_player: PlayerType = PlayerType.DQN,
     else:
         displayer_ = None
 
-    model_cache: dict[Path, keras.Model] = {}
-    default_model_path_cache: list[Path | None] = [None]
     p1_model_loaded = _resolve_player_model(
         player_type=p1_player,
         player_model=p1_model,
-        model_cache=model_cache,
-        default_model_path_cache=default_model_path_cache,
     )
     p2_model_loaded = _resolve_player_model(
         player_type=p2_player,
         player_model=p2_model,
-        model_cache=model_cache,
-        default_model_path_cache=default_model_path_cache,
     )
     p1_base_player = _build_player(
         player_type=p1_player,
@@ -159,21 +153,14 @@ def run(p1_player: PlayerType = PlayerType.DQN,
 def _resolve_player_model(
     player_type: PlayerType,
     player_model: Path | keras.Model | None,
-    model_cache: dict[Path, keras.Model],
-    default_model_path_cache: list[Path | None],
 ) -> keras.Model | None:
     if player_type != PlayerType.DQN:
         return None
     source_model = player_model
     if source_model is None:
-        if default_model_path_cache[0] is None:
-            default_model_path_cache[0] = _find_default_model_path()
-        source_model = default_model_path_cache[0]
+        source_model = _find_default_model_path()
     if isinstance(source_model, Path):
-        path = source_model.expanduser()
-        if path not in model_cache:
-            model_cache[path] = keras.models.load_model(path)
-        return model_cache[path]
+        return keras.models.load_model(source_model.expanduser())
     return source_model
 
 
