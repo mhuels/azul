@@ -16,18 +16,20 @@ from azul.train.custom_imports import keras
 from azul.types import DisplayerMode, PlayerType
 
 
-@dataclass(frozen=True)
+@dataclass
 class PlayerSpec:
     player_type: PlayerType
     model: Path | keras.Model | None = None
 
-    def resolve_model(self) -> keras.Model | None:
+    def resolve_model(self) -> None:
         if self.player_type != PlayerType.DQN:
-            return None
+            self.model = None
+            return
         source_model = self.model if self.model is not None else _find_default_model_path()
         if isinstance(source_model, Path):
-            return keras.models.load_model(source_model.expanduser())
-        return source_model
+            self.model = keras.models.load_model(source_model.expanduser())
+            return
+        self.model = source_model
 
 
 def run(p1: PlayerSpec | None = None,
@@ -63,19 +65,17 @@ def run(p1: PlayerSpec | None = None,
     else:
         displayer_ = None
 
-    p1_model_loaded = p1.resolve_model()
-    p2_model_loaded = p2.resolve_model()
+    p1.resolve_model()
+    p2.resolve_model()
     p1_base_player = _build_player(
-        player_type=p1.player_type,
+        player_spec=p1,
         player_id=0,
-        model=p1_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
     p2_base_player = _build_player(
-        player_type=p2.player_type,
+        player_spec=p2,
         player_id=1,
-        model=p2_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
@@ -162,8 +162,9 @@ def run(p1: PlayerSpec | None = None,
     return players[0].sink, kpis
 
 
-def _build_player(player_type: PlayerType, player_id: int, model: keras.Model | None, epsilon: float,
+def _build_player(player_spec: PlayerSpec, player_id: int, epsilon: float,
                   displayer_) -> AdvancePlayer:
+    player_type = player_spec.player_type
     if player_type == PlayerType.INTERACTIVE:
         if displayer_ is None:
             raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
@@ -174,9 +175,9 @@ def _build_player(player_type: PlayerType, player_id: int, model: keras.Model | 
         )
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
-    if model is None:
+    if player_spec.model is None:
         raise ValueError("DQN player requested but no model is available.")
-    return DQNPlayer(player_id, model=model, epsilon=epsilon)
+    return DQNPlayer(player_id, model=player_spec.model, epsilon=epsilon)
 
 
 def _find_default_model_path() -> Path:
