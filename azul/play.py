@@ -18,6 +18,8 @@ from azul.types import DisplayerMode, PlayerType
 def run(model: Path | keras.Model | None,
         red_player: PlayerType = PlayerType.DQN,
         blue_player: PlayerType = PlayerType.NAIVE,
+        red_model: Path | keras.Model | None = None,
+        blue_model: Path | keras.Model | None = None,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
@@ -44,22 +46,24 @@ def run(model: Path | keras.Model | None,
     else:
         displayer_ = None
 
-    model_loaded = _resolve_model_if_needed(
+    red_model_loaded, blue_model_loaded = _resolve_models_if_needed(
         model=model,
         red_player=red_player,
         blue_player=blue_player,
+        red_model=red_model,
+        blue_model=blue_model,
     )
     red_base_player = _build_player(
         player_type=red_player,
         player_id=0,
-        model=model_loaded,
+        model=red_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
     blue_base_player = _build_player(
         player_type=blue_player,
         player_id=1,
-        model=model_loaded,
+        model=blue_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
@@ -146,16 +150,38 @@ def run(model: Path | keras.Model | None,
     return players[0].sink, kpis
 
 
-def _resolve_model_if_needed(model: Path | keras.Model | None, red_player: PlayerType,
-                             blue_player: PlayerType) -> keras.Model | None:
-    needs_model = red_player == PlayerType.DQN or blue_player == PlayerType.DQN
-    if not needs_model:
-        return None
-    if model is None:
-        model = _find_default_model_path()
-    if isinstance(model, Path):
-        return keras.models.load_model(model)
-    return model
+def _resolve_models_if_needed(
+    model: Path | keras.Model | None,
+    red_player: PlayerType,
+    blue_player: PlayerType,
+    red_model: Path | keras.Model | None,
+    blue_model: Path | keras.Model | None,
+) -> tuple[keras.Model | None, keras.Model | None]:
+    cache: dict[Path, keras.Model] = {}
+    default_model_path: Path | None = None
+
+    def resolve_player_model(player_type: PlayerType, player_model: Path | keras.Model | None) -> keras.Model | None:
+        nonlocal default_model_path
+        if player_type != PlayerType.DQN:
+            return None
+
+        source_model = player_model if player_model is not None else model
+        if source_model is None:
+            if default_model_path is None:
+                default_model_path = _find_default_model_path()
+            source_model = default_model_path
+
+        if isinstance(source_model, Path):
+            path = source_model.expanduser()
+            if path not in cache:
+                cache[path] = keras.models.load_model(path)
+            return cache[path]
+        return source_model
+
+    return (
+        resolve_player_model(red_player, red_model),
+        resolve_player_model(blue_player, blue_model),
+    )
 
 
 def _build_player(player_type: PlayerType, player_id: int, model: keras.Model | None, epsilon: float,
@@ -179,6 +205,8 @@ def _find_default_model_path() -> Path:
     models_dir = get_models_dir()
     model_paths = [path for path in models_dir.glob("*.keras") if path.is_file()]
     if not model_paths:
-        raise FileNotFoundError(f"No model file found in '{models_dir}' (*.keras). "
-                                "Specify one explicitly with --model-path.")
+        raise FileNotFoundError(
+            f"No model file found in '{models_dir}' (*.keras). "
+            "Specify one explicitly using --p1 dqn:<path/to/model.keras> or --p2 dqn:<path/to/model.keras>."
+        )
     return max(model_paths, key=lambda path: path.stat().st_mtime)

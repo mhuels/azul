@@ -39,21 +39,20 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
         epilog=("Examples:\n"
                 "  azul play\n"
                 "  azul play --num-games 10\n"
-                "  azul play --p1 naive --p2 dqn"),
+                "  azul play --p1 naive --p2 dqn\n"
+                "  azul play --p1 dqn:models/p1.keras --p2 dqn:models/p2.keras"),
     )
     parser.add_argument(
         "--p1",
-        type=PlayerType,
-        choices=list(PlayerType),
-        default=PlayerType.INTERACTIVE,
-        help="Player 1 type",
+        type=str,
+        default=PlayerType.INTERACTIVE.value,
+        help="Player 1: interactive, naive, dqn, or dqn:<path/to/model.keras>",
     )
     parser.add_argument(
         "--p2",
-        type=PlayerType,
-        choices=list(PlayerType),
-        default=PlayerType.DQN,
-        help="Player 2 type",
+        type=str,
+        default=PlayerType.DQN.value,
+        help="Player 2: interactive, naive, dqn, or dqn:<path/to/model.keras>",
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument(
@@ -68,6 +67,22 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
     parser.add_argument("--seeds", type=int, nargs="*", default=None, help="Fixed seeds (None means random each)")
     parser.set_defaults(func=_run_play)
     return parser
+
+
+def _parse_player_spec(raw: str, option_name: str) -> tuple[PlayerType, Path | None]:
+    dqn_prefix = f"{PlayerType.DQN.value}:"
+    if raw.startswith(dqn_prefix):
+        model_path = raw[len(dqn_prefix):]
+        if model_path.strip() == "":
+            raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
+        return PlayerType.DQN, Path(model_path)
+    try:
+        return PlayerType(raw), None
+    except ValueError as e:
+        raise ValueError(
+            f"Invalid value for {option_name}: '{raw}'. "
+            "Use one of: interactive, naive, dqn, dqn:<path/to/model.keras>."
+        ) from e
 
 
 def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
@@ -145,10 +160,14 @@ def _run_play(args) -> int:
     from azul import play
     from azul.players.interactive_player import InteractiveGameAborted
     try:
+        p1_type, p1_model_path = _parse_player_spec(args.p1, "--p1")
+        p2_type, p2_model_path = _parse_player_spec(args.p2, "--p2")
         play.run(
             model=None,
-            red_player=args.p1,
-            blue_player=args.p2,
+            red_player=p1_type,
+            blue_player=p2_type,
+            red_model=p1_model_path,
+            blue_model=p2_model_path,
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,

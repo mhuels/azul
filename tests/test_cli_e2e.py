@@ -66,6 +66,86 @@ def test_azul_play(tmp_path: Path):
 
 
 @pytest.mark.slow
+def test_azul_play_with_explicit_p1_dqn_model(tmp_path: Path):
+    source_model = Path("tests/assets/DQN_128x128x128_nrounds=5_20260301-160827.keras")
+    target_model = tmp_path / "p1.keras"
+    shutil.copy2(source_model, target_model)
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--p1",
+            f"dqn:{target_model}",
+            "--p2",
+            "naive",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+
+
+@pytest.mark.slow
+def test_azul_play_with_explicit_models_for_both_players(tmp_path: Path):
+    source_model = Path("tests/assets/DQN_128x128x128_nrounds=5_20260301-160827.keras")
+    p1_model = tmp_path / "p1.keras"
+    p2_model = tmp_path / "p2.keras"
+    shutil.copy2(source_model, p1_model)
+    shutil.copy2(source_model, p2_model)
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--p1",
+            f"dqn:{p1_model}",
+            "--p2",
+            f"dqn:{p2_model}",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+
+
+@pytest.mark.slow
+def test_azul_play_invalid_empty_dqn_path_fails():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--p1",
+            "dqn:",
+            "--p2",
+            "naive",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode != 0
+    assert "requires a non-empty model path" in output
+
+
+@pytest.mark.slow
 def test_azul_play_interactive_naive_shortcut():
     # Feed enough "auto" inputs so interactive mode can always choose naive policy.
     user_inputs = "auto\n" * 500
