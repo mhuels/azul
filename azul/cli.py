@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
 def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
     help_text = "Play Azul games"
     description = (f"Azul CLI: {help_text}.\n"
-                   "Run one or more games using a selected model and display mode.")
+                   "Run one or more games using selected players and display mode.")
     parser = subparsers.add_parser(
         "play",
         help=help_text,
@@ -39,27 +39,21 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
         epilog=("Examples:\n"
                 "  azul play\n"
                 "  azul play --num-games 10\n"
-                "  azul play --model-path models/DQN_128x128_nrounds=5_20260112-183112.keras"),
+                "  azul play --p1 naive --p2 dqn"),
     )
     parser.add_argument(
-        "--model-path",
-        dest="model",
-        type=Path,
-        help="Path to the Keras model file (defaults to newest $AZUL_MODELS_DIR/*.keras)",
-    )
-    parser.add_argument(
-        "--red",
+        "--p1",
         type=PlayerType,
         choices=list(PlayerType),
         default=PlayerType.INTERACTIVE,
-        help="Red player type",
+        help="Player 1 type",
     )
     parser.add_argument(
-        "--blue",
+        "--p2",
         type=PlayerType,
         choices=list(PlayerType),
         default=PlayerType.DQN,
-        help="Blue player type",
+        help="Player 2 type",
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument(
@@ -149,11 +143,12 @@ def build_parser_visualize(subparsers: argparse._SubParsersAction) -> argparse.A
 
 def _run_play(args) -> int:
     from azul import play
+    from azul.players.interactive_player import InteractiveGameAborted
     try:
         play.run(
-            model=args.model,
-            red_player=args.red,
-            blue_player=args.blue,
+            model=None,
+            red_player=args.p1,
+            blue_player=args.p2,
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,
@@ -163,7 +158,7 @@ def _run_play(args) -> int:
             verbose=not args.quiet,
             show_progress=False,
         )
-    except play.InteractiveGameAborted as e:
+    except InteractiveGameAborted as e:
         print(str(e))
         return 0
     except (FileNotFoundError, ValueError) as e:
