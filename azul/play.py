@@ -7,7 +7,6 @@ from azul.config import get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
 from azul.players.interactive_player import InteractiveGameAborted, InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
-from azul.ui.interactive_io import InteractiveIO
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
 from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink
@@ -46,7 +45,6 @@ def run(model: Path | keras.Model | None,
         displayer_ = TextGameDisplayer()
     else:
         displayer_ = None
-    interactive_io = _build_interactive_io(displayer_)
 
     model_loaded = _resolve_model_if_needed(
         model=model,
@@ -58,16 +56,14 @@ def run(model: Path | keras.Model | None,
         player_id=0,
         model=model_loaded,
         epsilon=epsilon,
-        displayer_mode=displayer,
-        interactive_io=interactive_io,
+        displayer_=displayer_,
     )
     blue_base_player = _build_player(
         player_type=blue_player,
         player_id=1,
         model=model_loaded,
         epsilon=epsilon,
-        displayer_mode=displayer,
-        interactive_io=interactive_io,
+        displayer_=displayer_,
     )
     players = [
         RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
@@ -171,13 +167,14 @@ def _build_player(
         player_id: int,
         model: keras.Model | None,
         epsilon: float,
-        displayer_mode: DisplayerMode,
-        interactive_io: InteractiveIO | None = None) -> AdvancePlayer:
+        displayer_) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
+        if displayer_ is None:
+            raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
         return InteractivePlayer(
             player_id,
-            show_state_text=(displayer_mode == DisplayerMode.TEXT),
-            interactive_io=interactive_io,
+            show_state_text=isinstance(displayer_, TextGameDisplayer),
+            interactive_io=displayer_.GetInteractiveIO(),
         )
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
@@ -193,9 +190,3 @@ def _find_default_model_path() -> Path:
         raise FileNotFoundError(f"No model file found in '{models_dir}' (*.keras). "
                                 "Specify one explicitly with --model-path.")
     return max(model_paths, key=lambda path: path.stat().st_mtime)
-
-
-def _build_interactive_io(displayer) -> InteractiveIO:
-    if displayer is None:
-        return InteractiveIO()
-    return displayer.GetInteractiveIO()
