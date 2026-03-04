@@ -7,6 +7,7 @@ from azul.config import get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
 from azul.players.interactive_player import InteractiveGameAborted, InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
+from azul.ui.interactive_io import InteractiveIO
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
 from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink
@@ -45,10 +46,7 @@ def run(model: Path | keras.Model | None,
         displayer_ = TextGameDisplayer()
     else:
         displayer_ = None
-    ui_pump = getattr(displayer_, "_RefreshRoot", None)
-    click_event_poll = getattr(displayer_, "PollClickEvent", None)
-    set_source_highlight = getattr(displayer_, "SetSelectedSourceToken", None)
-    clear_source_highlight = getattr(displayer_, "ClearSelectedSourceToken", None)
+    interactive_io = _build_interactive_io(displayer_)
 
     model_loaded = _resolve_model_if_needed(
         model=model,
@@ -61,10 +59,7 @@ def run(model: Path | keras.Model | None,
         model=model_loaded,
         epsilon=epsilon,
         displayer_mode=displayer,
-        ui_pump=ui_pump,
-        click_event_poll=click_event_poll,
-        set_source_highlight=set_source_highlight,
-        clear_source_highlight=clear_source_highlight,
+        interactive_io=interactive_io,
     )
     blue_base_player = _build_player(
         player_type=blue_player,
@@ -72,10 +67,7 @@ def run(model: Path | keras.Model | None,
         model=model_loaded,
         epsilon=epsilon,
         displayer_mode=displayer,
-        ui_pump=ui_pump,
-        click_event_poll=click_event_poll,
-        set_source_highlight=set_source_highlight,
-        clear_source_highlight=clear_source_highlight,
+        interactive_io=interactive_io,
     )
     players = [
         RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
@@ -180,18 +172,12 @@ def _build_player(
         model: keras.Model | None,
         epsilon: float,
         displayer_mode: DisplayerMode,
-        ui_pump=None,
-        click_event_poll=None,
-        set_source_highlight=None,
-        clear_source_highlight=None) -> AdvancePlayer:
+        interactive_io: InteractiveIO | None = None) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
         return InteractivePlayer(
             player_id,
             show_state_text=(displayer_mode == DisplayerMode.TEXT),
-            ui_pump=ui_pump,
-            click_event_poll=click_event_poll,
-            set_source_highlight=set_source_highlight,
-            clear_source_highlight=clear_source_highlight,
+            interactive_io=interactive_io,
         )
     if player_type == PlayerType.NAIVE:
         return NaivePlayer(player_id)
@@ -207,3 +193,12 @@ def _find_default_model_path() -> Path:
         raise FileNotFoundError(f"No model file found in '{models_dir}' (*.keras). "
                                 "Specify one explicitly with --model-path.")
     return max(model_paths, key=lambda path: path.stat().st_mtime)
+
+
+def _build_interactive_io(displayer) -> InteractiveIO:
+    return InteractiveIO(
+        ui_pump=getattr(displayer, "_RefreshRoot", None),
+        click_event_poll=getattr(displayer, "PollClickEvent", None),
+        set_source_highlight=getattr(displayer, "SetSelectedSourceToken", None),
+        clear_source_highlight=getattr(displayer, "ClearSelectedSourceToken", None),
+    )

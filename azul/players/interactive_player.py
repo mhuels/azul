@@ -25,6 +25,7 @@ from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
 from azul.ui.click_tokens import source_token_from_click_id
+from azul.ui.interactive_io import InteractiveIO
 from azul.ui.interaction_tokens import (
     CLICK_FLOOR_LINE_SUFFIX,
     CLICK_PATTERN_LINE_MARKER,
@@ -49,17 +50,11 @@ class InteractivePlayer(AdvancePlayer):
     def __init__(self,
                  _id,
                  show_state_text: bool = True,
-                 ui_pump=None,
-                 click_event_poll=None,
-                 set_source_highlight=None,
-                 clear_source_highlight=None):
+                 interactive_io: InteractiveIO | None = None):
         super().__init__(_id)
         self.show_state_text = show_state_text
-        self.ui_pump = ui_pump
-        self._click_event_poll = click_event_poll
+        self._interactive_io = interactive_io or InteractiveIO()
         self._queued_source_color: str | None = None
-        self._set_source_highlight = set_source_highlight
-        self._clear_source_highlight = clear_source_highlight
 
     def _raise_if_abort_command(self, value: str) -> None:
         if value.strip().lower() in (INPUT_COMMAND_QUIT, "q", "exit"):
@@ -69,9 +64,9 @@ class InteractivePlayer(AdvancePlayer):
         return source_token_from_click_id(clicked)
 
     def _consume_gui_click(self, step: str | None) -> str | None:
-        if not callable(self._click_event_poll):
+        if not callable(self._interactive_io.click_event_poll):
             return None
-        clicked = self._click_event_poll()
+        clicked = self._interactive_io.click_event_poll()
         if clicked is None:
             return None
         if clicked == CLICK_QUIT_BUTTON:
@@ -121,8 +116,8 @@ class InteractivePlayer(AdvancePlayer):
                 print(gui_value, flush=True)
                 self._raise_if_abort_command(gui_value)
                 return gui_value
-            if callable(self.ui_pump):
-                self.ui_pump()
+            if callable(self._interactive_io.ui_pump):
+                self._interactive_io.ui_pump()
             if not msvcrt.kbhit():
                 time.sleep(0.02)
                 continue
@@ -184,8 +179,8 @@ class InteractivePlayer(AdvancePlayer):
         return f"{source}{color} -> {dest}"
 
     def SelectMove(self, moves, game_state):
-        if callable(self._clear_source_highlight):
-            self._clear_source_highlight()
+        if callable(self._interactive_io.clear_source_highlight):
+            self._interactive_io.clear_source_highlight()
         if self.show_state_text:
             print("AZUL > Player {} is now in control\n".format(self.id))
             print("------------")
@@ -212,8 +207,8 @@ class InteractivePlayer(AdvancePlayer):
             option_upper = option.upper()
             if option.lower() == INPUT_COMMAND_AUTO:
                 auto_move = NaivePlayer(self.id).SelectMove(moves, game_state)
-                if callable(self._clear_source_highlight):
-                    self._clear_source_highlight()
+                if callable(self._interactive_io.clear_source_highlight):
+                    self._interactive_io.clear_source_highlight()
                 print(f"> Auto selected: {self._format_compact_move(auto_move)}")
                 return auto_move
 
@@ -230,8 +225,8 @@ class InteractivePlayer(AdvancePlayer):
             if not matching_moves:
                 print("> No legal move for that source+color.")
                 continue
-            if callable(self._set_source_highlight):
-                self._set_source_highlight(option_upper)
+            if callable(self._interactive_io.set_source_highlight):
+                self._interactive_io.set_source_highlight(option_upper)
 
             while True:
                 valid_dests = sorted({self._destination_for_move(move) for move in matching_moves})
@@ -257,8 +252,8 @@ class InteractivePlayer(AdvancePlayer):
                     next_source_color = candidate_source
                     break
                 if dest_raw.lower() == INPUT_COMMAND_BACK:
-                    if callable(self._clear_source_highlight):
-                        self._clear_source_highlight()
+                    if callable(self._interactive_io.clear_source_highlight):
+                        self._interactive_io.clear_source_highlight()
                     break
                 dest = parse_destination_token(dest_raw, min_dest=0, max_dest=5)
                 if dest is None:
@@ -266,7 +261,7 @@ class InteractivePlayer(AdvancePlayer):
                     continue
                 for move in matching_moves:
                     if self._destination_for_move(move) == dest:
-                        if callable(self._clear_source_highlight):
-                            self._clear_source_highlight()
+                        if callable(self._interactive_io.clear_source_highlight):
+                            self._interactive_io.clear_source_highlight()
                         return move
                 print("> That destination is not legal for the selected source+color.")
