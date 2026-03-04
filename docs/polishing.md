@@ -38,7 +38,7 @@ make project presentable
   * [X] Remove broad `except AttributeError` around `StartRound` calls
   * [X] Rename `_EndGame` parameter `id` to `player_id`
   * [X] Remove unused legacy `GameRunner` from engine/model.py
-* [ ] integrate interactive player (accept actions via command line)
+* [X] integrate interactive player (accept actions via command line)
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
