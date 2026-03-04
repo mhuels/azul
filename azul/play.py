@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 from azul.config import get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
-from azul.players.interactive_player import InteractiveGameAborted, InteractivePlayer
+from azul.players.interactive_player import InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
@@ -32,9 +32,7 @@ def run(model: Path | keras.Model | None,
              and a dict of KPIs from the games played
     :rtype: tuple[Sink, dict]
     """
-    has_interactive_player = (
-        red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE
-    )
+    has_interactive_player = (red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE)
     if has_interactive_player and displayer == DisplayerMode.NONE:
         raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
     move_time_limit = None if has_interactive_player else 1
@@ -148,10 +146,8 @@ def run(model: Path | keras.Model | None,
     return players[0].sink, kpis
 
 
-def _resolve_model_if_needed(
-        model: Path | keras.Model | None,
-        red_player: PlayerType,
-        blue_player: PlayerType) -> keras.Model | None:
+def _resolve_model_if_needed(model: Path | keras.Model | None, red_player: PlayerType,
+                             blue_player: PlayerType) -> keras.Model | None:
     needs_model = red_player == PlayerType.DQN or blue_player == PlayerType.DQN
     if not needs_model:
         return None
@@ -162,12 +158,8 @@ def _resolve_model_if_needed(
     return model
 
 
-def _build_player(
-        player_type: PlayerType,
-        player_id: int,
-        model: keras.Model | None,
-        epsilon: float,
-        displayer_) -> AdvancePlayer:
+def _build_player(player_type: PlayerType, player_id: int, model: keras.Model | None, epsilon: float,
+                  displayer_) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
         if displayer_ is None:
             raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
