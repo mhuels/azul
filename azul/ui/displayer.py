@@ -10,6 +10,7 @@ except ImportError:  # pragma: no cover - non-Windows fallback
 
 from azul.ui.click_tokens import TILE_INDEX_TO_SHORT, click_id_for_factory_tile
 from azul.ui.click_events import ClickEventBroker
+from azul.ui.interactive_io import InteractiveIO
 from azul.ui.interaction_tokens import CLICK_QUIT_BUTTON, floor_line_click_id, pattern_line_click_id
 from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
@@ -40,6 +41,9 @@ class GameDisplayer:
 
     def Close(self):
         pass
+
+    def GetInteractiveIO(self) -> InteractiveIO:
+        return InteractiveIO()
 
 
 class GUIGameDisplayer(GameDisplayer):
@@ -189,6 +193,14 @@ class GUIGameDisplayer(GameDisplayer):
 
     def PollClickEvent(self) -> str | None:
         return self._click_events.poll()
+
+    def GetInteractiveIO(self) -> InteractiveIO:
+        return InteractiveIO(
+            ui_pump=self._RefreshRoot,
+            click_event_poll=self.PollClickEvent,
+            set_source_highlight=self.SetSelectedSourceToken,
+            clear_source_highlight=self.ClearSelectedSourceToken,
+        )
 
     def _RefreshRoot(self):
         if self.root is None:

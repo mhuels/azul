@@ -196,9 +196,6 @@ def _find_default_model_path() -> Path:
 
 
 def _build_interactive_io(displayer) -> InteractiveIO:
-    return InteractiveIO(
-        ui_pump=getattr(displayer, "_RefreshRoot", None),
-        click_event_poll=getattr(displayer, "PollClickEvent", None),
-        set_source_highlight=getattr(displayer, "SetSelectedSourceToken", None),
-        clear_source_highlight=getattr(displayer, "ClearSelectedSourceToken", None),
-    )
+    if displayer is None:
+        return InteractiveIO()
+    return displayer.GetInteractiveIO()
