@@ -619,30 +619,3 @@ class TextGameDisplayer(GameDisplayer):
         print("--------------------------------------------------------------------")
         for plr_state in game_state.players:
             print("Score for Player {}: {}".format(plr_state.id, plr_state.score))
-
-
-class RecordGameDisplayer(GameDisplayer):
-
-    def __init__(self):
-        self.game_states = []
-        pass
-
-    def InitDisplayer(self, runner):
-        pass
-
-    def ExcuteMove(self, i, move, game_state):
-        self.game_states.append((i, copy.deepcopy(game_state)))
-        pass
-
-    def TimeOutWarning(self, runner, id):
-        pass
-
-    def StartRound(self, game_state):
-        self.game_states.append((-1, copy.deepcopy(game_state)))
-        pass
-
-    def EndRound(self, game_state):
-        pass
-
-    def EndGame(self, game_state):
-        pass
