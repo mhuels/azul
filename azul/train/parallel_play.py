@@ -9,7 +9,8 @@ from tqdm import tqdm
 
 from azul.players.recording_player import RewardMethod, Sink
 from azul.train.custom_imports import keras
-from azul.play import DisplayerMode, run
+from azul.play import DisplayerMode, PlayerSpec, run
+from azul.types import PlayerType
 
 _WORKER_MODEL: keras.Model | None = None  # each worker has its own model instance
 
@@ -31,7 +32,7 @@ def _worker_set_weights(weights):
 def _worker_run_game(seed: int, epsilon: float = 0., reward_method: RewardMethod = "immediate"):
     """Run a single game with the given seed."""
     global _WORKER_MODEL
-    return run(p1_model=_WORKER_MODEL,
+    return run(p1=PlayerSpec(player_type=PlayerType.DQN, model=_WORKER_MODEL),
                num_games=1,
                seeds=[seed],
                epsilon=epsilon,

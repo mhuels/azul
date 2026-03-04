@@ -1,5 +1,6 @@
 from pathlib import Path
 import secrets
+from dataclasses import dataclass
 
 from tqdm import tqdm
 
@@ -15,10 +16,22 @@ from azul.train.custom_imports import keras
 from azul.types import DisplayerMode, PlayerType
 
 
-def run(p1_player: PlayerType = PlayerType.DQN,
-        p2_player: PlayerType = PlayerType.NAIVE,
-        p1_model: Path | keras.Model | None = None,
-        p2_model: Path | keras.Model | None = None,
+@dataclass(frozen=True)
+class PlayerSpec:
+    player_type: PlayerType
+    model: Path | keras.Model | None = None
+
+    def resolve_model(self) -> keras.Model | None:
+        if self.player_type != PlayerType.DQN:
+            return None
+        source_model = self.model if self.model is not None else _find_default_model_path()
+        if isinstance(source_model, Path):
+            return keras.models.load_model(source_model.expanduser())
+        return source_model
+
+
+def run(p1: PlayerSpec | None = None,
+        p2: PlayerSpec | None = None,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
@@ -33,7 +46,12 @@ def run(p1_player: PlayerType = PlayerType.DQN,
              and a dict of KPIs from the games played
     :rtype: tuple[Sink, dict]
     """
-    has_interactive_player = (p1_player == PlayerType.INTERACTIVE or p2_player == PlayerType.INTERACTIVE)
+    if p1 is None:
+        p1 = PlayerSpec(player_type=PlayerType.DQN)
+    if p2 is None:
+        p2 = PlayerSpec(player_type=PlayerType.NAIVE)
+
+    has_interactive_player = (p1.player_type == PlayerType.INTERACTIVE or p2.player_type == PlayerType.INTERACTIVE)
     if has_interactive_player and displayer == DisplayerMode.NONE:
         raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
     move_time_limit = None if has_interactive_player else 1
@@ -45,23 +63,17 @@ def run(p1_player: PlayerType = PlayerType.DQN,
     else:
         displayer_ = None
 
-    p1_model_loaded = _resolve_player_model(
-        player_type=p1_player,
-        player_model=p1_model,
-    )
-    p2_model_loaded = _resolve_player_model(
-        player_type=p2_player,
-        player_model=p2_model,
-    )
+    p1_model_loaded = p1.resolve_model()
+    p2_model_loaded = p2.resolve_model()
     p1_base_player = _build_player(
-        player_type=p1_player,
+        player_type=p1.player_type,
         player_id=0,
         model=p1_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
     p2_base_player = _build_player(
-        player_type=p2_player,
+        player_type=p2.player_type,
         player_id=1,
         model=p2_model_loaded,
         epsilon=epsilon,
@@ -150,20 +162,6 @@ def run(p1_player: PlayerType = PlayerType.DQN,
     return players[0].sink, kpis
 
 
-def _resolve_player_model(
-    player_type: PlayerType,
-    player_model: Path | keras.Model | None,
-) -> keras.Model | None:
-    if player_type != PlayerType.DQN:
-        return None
-    source_model = player_model
-    if source_model is None:
-        source_model = _find_default_model_path()
-    if isinstance(source_model, Path):
-        return keras.models.load_model(source_model.expanduser())
-    return source_model
-
-
 def _build_player(player_type: PlayerType, player_id: int, model: keras.Model | None, epsilon: float,
                   displayer_) -> AdvancePlayer:
     if player_type == PlayerType.INTERACTIVE:
@@ -187,6 +185,5 @@ def _find_default_model_path() -> Path:
     if not model_paths:
         raise FileNotFoundError(
             f"No model file found in '{models_dir}' (*.keras). "
-            "Specify one explicitly using --p1 dqn:<path/to/model.keras> or --p2 dqn:<path/to/model.keras>."
-        )
+            "Specify one explicitly using --p1 dqn:<path/to/model.keras> or --p2 dqn:<path/to/model.keras>.")
     return max(model_paths, key=lambda path: path.stat().st_mtime)

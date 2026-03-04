@@ -163,10 +163,8 @@ def _run_play(args) -> int:
         p1_type, p1_model_path = _parse_player_spec(args.p1, "--p1")
         p2_type, p2_model_path = _parse_player_spec(args.p2, "--p2")
         play.run(
-            p1_player=p1_type,
-            p2_player=p2_type,
-            p1_model=p1_model_path,
-            p2_model=p2_model_path,
+            p1=play.PlayerSpec(player_type=p1_type, model=p1_model_path),
+            p2=play.PlayerSpec(player_type=p2_type, model=p2_model_path),
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,
