@@ -25,6 +25,18 @@ from azul.engine.advance_model import AdvancePlayer
 from azul.engine.utils import BoardToString, MoveType, PlayerToString, Tile, TileToShortString
 from azul.players.naive_player import NaivePlayer
 from azul.ui.click_tokens import source_token_from_click_id
+from azul.ui.interaction_tokens import (
+    CLICK_FLOOR_LINE_SUFFIX,
+    CLICK_PATTERN_LINE_MARKER,
+    CLICK_QUIT_BUTTON,
+    INPUT_COMMAND_AUTO,
+    INPUT_COMMAND_BACK,
+    INPUT_COMMAND_QUIT,
+    SOURCE_CHANGED_SENTINEL,
+    STEP_DESTINATION,
+    STEP_SOURCE,
+    player_click_prefix,
+)
 from azul.ui.move_selection import parse_destination_token, parse_source_token
 
 
@@ -50,7 +62,7 @@ class InteractivePlayer(AdvancePlayer):
         self._clear_source_highlight = clear_source_highlight
 
     def _raise_if_abort_command(self, value: str) -> None:
-        if value.strip().lower() in ("quit", "q", "exit"):
+        if value.strip().lower() in (INPUT_COMMAND_QUIT, "q", "exit"):
             raise InteractiveGameAborted("Game aborted by user (quit).")
 
     def _map_click_to_source_color(self, clicked: str) -> str | None:
@@ -62,25 +74,25 @@ class InteractivePlayer(AdvancePlayer):
         clicked = self._click_event_poll()
         if clicked is None:
             return None
-        if clicked == "quit_button":
-            return "quit"
+        if clicked == CLICK_QUIT_BUTTON:
+            return INPUT_COMMAND_QUIT
 
         source_color = self._map_click_to_source_color(clicked)
-        if step == "source":
+        if step == STEP_SOURCE:
             return source_color
 
-        if step == "destination":
+        if step == STEP_DESTINATION:
             # Clicking a new source+color during destination selection
             # restarts selection with that new source.
             if source_color is not None:
                 self._queued_source_color = source_color
-                return "__source_changed__"
-            prefix = f"player_{self.id}_"
+                return SOURCE_CHANGED_SENTINEL
+            prefix = player_click_prefix(self.id)
             if not clicked.startswith(prefix):
                 return None
-            if clicked.endswith("_floor_line"):
+            if clicked.endswith(CLICK_FLOOR_LINE_SUFFIX):
                 return "0"
-            marker = "_pattern_line_"
+            marker = CLICK_PATTERN_LINE_MARKER
             if marker in clicked:
                 tail = clicked.split(marker)[-1]
                 if tail.isdigit():
@@ -192,13 +204,13 @@ class InteractivePlayer(AdvancePlayer):
                 print(f"> Available: {self._format_available_source_colors(moves)}")
                 print("(auto) Pick move via naive policy")
                 print("(quit) Quit game")
-                option = self._read_input(step="source").strip()
+                option = self._read_input(step=STEP_SOURCE).strip()
             else:
                 option = next_source_color
                 next_source_color = None
                 print(f"> Selected source+color: {option}")
             option_upper = option.upper()
-            if option.lower() == "auto":
+            if option.lower() == INPUT_COMMAND_AUTO:
                 auto_move = NaivePlayer(self.id).SelectMove(moves, game_state)
                 if callable(self._clear_source_highlight):
                     self._clear_source_highlight()
@@ -225,8 +237,8 @@ class InteractivePlayer(AdvancePlayer):
                 valid_dests = sorted({self._destination_for_move(move) for move in matching_moves})
                 print(f"> Choose destination line (0=floor, 1-5=pattern line). Available: {valid_dests}")
                 print("(back) Return to source+color prompt")
-                dest_raw = self._read_input(step="destination").strip()
-                if dest_raw == "__source_changed__":
+                dest_raw = self._read_input(step=STEP_DESTINATION).strip()
+                if dest_raw == SOURCE_CHANGED_SENTINEL:
                     candidate_source = self._queued_source_color
                     self._queued_source_color = None
                     if candidate_source is None:
@@ -244,7 +256,7 @@ class InteractivePlayer(AdvancePlayer):
                         continue
                     next_source_color = candidate_source
                     break
-                if dest_raw.lower() == "back":
+                if dest_raw.lower() == INPUT_COMMAND_BACK:
                     if callable(self._clear_source_highlight):
                         self._clear_source_highlight()
                     break

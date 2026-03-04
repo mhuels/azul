@@ -10,6 +10,7 @@ except ImportError:  # pragma: no cover - non-Windows fallback
 
 from azul.ui.click_tokens import TILE_INDEX_TO_SHORT, click_id_for_factory_tile
 from azul.ui.click_events import ClickEventBroker
+from azul.ui.interaction_tokens import CLICK_QUIT_BUTTON, floor_line_click_id, pattern_line_click_id
 from azul.ui import utils
 from azul.engine.utils import MoveToString, PlayerToString
 
@@ -315,16 +316,16 @@ class GUIGameDisplayer(GameDisplayer):
         )
 
     def _OnPatternLineClick(self, player_id, line_idx):
-        self._SetLastClickedButton(f"player_{player_id}_pattern_line_{line_idx + 1}")
+        self._SetLastClickedButton(pattern_line_click_id(player_id, line_idx + 1))
 
     def _OnFloorLineClick(self, player_id):
-        self._SetLastClickedButton(f"player_{player_id}_floor_line")
+        self._SetLastClickedButton(floor_line_click_id(player_id))
 
     def _OnQuitButtonClick(self):
-        self._SetLastClickedButton("quit_button")
+        self._SetLastClickedButton(CLICK_QUIT_BUTTON)
 
     def _OnWindowClose(self):
-        self._SetLastClickedButton("quit_button")
+        self._SetLastClickedButton(CLICK_QUIT_BUTTON)
         self._DestroyRootSafely()
 
     def _DestroyRootSafely(self):
