@@ -15,11 +15,10 @@ from azul.train.custom_imports import keras
 from azul.types import DisplayerMode, PlayerType
 
 
-def run(model: Path | keras.Model | None,
-        red_player: PlayerType = PlayerType.DQN,
-        blue_player: PlayerType = PlayerType.NAIVE,
-        red_model: Path | keras.Model | None = None,
-        blue_model: Path | keras.Model | None = None,
+def run(p1_player: PlayerType = PlayerType.DQN,
+        p2_player: PlayerType = PlayerType.NAIVE,
+        p1_model: Path | keras.Model | None = None,
+        p2_model: Path | keras.Model | None = None,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
@@ -34,7 +33,7 @@ def run(model: Path | keras.Model | None,
              and a dict of KPIs from the games played
     :rtype: tuple[Sink, dict]
     """
-    has_interactive_player = (red_player == PlayerType.INTERACTIVE or blue_player == PlayerType.INTERACTIVE)
+    has_interactive_player = (p1_player == PlayerType.INTERACTIVE or p2_player == PlayerType.INTERACTIVE)
     if has_interactive_player and displayer == DisplayerMode.NONE:
         raise ValueError("Interactive players require a visible displayer (use 'text' or 'gui', not 'none').")
     move_time_limit = None if has_interactive_player else 1
@@ -46,30 +45,37 @@ def run(model: Path | keras.Model | None,
     else:
         displayer_ = None
 
-    red_model_loaded, blue_model_loaded = _resolve_models_if_needed(
-        model=model,
-        red_player=red_player,
-        blue_player=blue_player,
-        red_model=red_model,
-        blue_model=blue_model,
+    model_cache: dict[Path, keras.Model] = {}
+    default_model_path_cache: list[Path | None] = [None]
+    p1_model_loaded = _resolve_player_model(
+        player_type=p1_player,
+        player_model=p1_model,
+        model_cache=model_cache,
+        default_model_path_cache=default_model_path_cache,
     )
-    red_base_player = _build_player(
-        player_type=red_player,
+    p2_model_loaded = _resolve_player_model(
+        player_type=p2_player,
+        player_model=p2_model,
+        model_cache=model_cache,
+        default_model_path_cache=default_model_path_cache,
+    )
+    p1_base_player = _build_player(
+        player_type=p1_player,
         player_id=0,
-        model=red_model_loaded,
+        model=p1_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
-    blue_base_player = _build_player(
-        player_type=blue_player,
+    p2_base_player = _build_player(
+        player_type=p2_player,
         player_id=1,
-        model=blue_model_loaded,
+        model=p2_model_loaded,
         epsilon=epsilon,
         displayer_=displayer_,
     )
     players = [
-        RecordingPlayer(red_base_player, enabled=True, reward_method=reward_method),
-        blue_base_player,
+        RecordingPlayer(p1_base_player, enabled=True, reward_method=reward_method),
+        p2_base_player,
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
     players_names = [type(player).__name__.replace(" ", "_") for player in players]
@@ -150,38 +156,25 @@ def run(model: Path | keras.Model | None,
     return players[0].sink, kpis
 
 
-def _resolve_models_if_needed(
-    model: Path | keras.Model | None,
-    red_player: PlayerType,
-    blue_player: PlayerType,
-    red_model: Path | keras.Model | None,
-    blue_model: Path | keras.Model | None,
-) -> tuple[keras.Model | None, keras.Model | None]:
-    cache: dict[Path, keras.Model] = {}
-    default_model_path: Path | None = None
-
-    def resolve_player_model(player_type: PlayerType, player_model: Path | keras.Model | None) -> keras.Model | None:
-        nonlocal default_model_path
-        if player_type != PlayerType.DQN:
-            return None
-
-        source_model = player_model if player_model is not None else model
-        if source_model is None:
-            if default_model_path is None:
-                default_model_path = _find_default_model_path()
-            source_model = default_model_path
-
-        if isinstance(source_model, Path):
-            path = source_model.expanduser()
-            if path not in cache:
-                cache[path] = keras.models.load_model(path)
-            return cache[path]
-        return source_model
-
-    return (
-        resolve_player_model(red_player, red_model),
-        resolve_player_model(blue_player, blue_model),
-    )
+def _resolve_player_model(
+    player_type: PlayerType,
+    player_model: Path | keras.Model | None,
+    model_cache: dict[Path, keras.Model],
+    default_model_path_cache: list[Path | None],
+) -> keras.Model | None:
+    if player_type != PlayerType.DQN:
+        return None
+    source_model = player_model
+    if source_model is None:
+        if default_model_path_cache[0] is None:
+            default_model_path_cache[0] = _find_default_model_path()
+        source_model = default_model_path_cache[0]
+    if isinstance(source_model, Path):
+        path = source_model.expanduser()
+        if path not in model_cache:
+            model_cache[path] = keras.models.load_model(path)
+        return model_cache[path]
+    return source_model
 
 
 def _build_player(player_type: PlayerType, player_id: int, model: keras.Model | None, epsilon: float,

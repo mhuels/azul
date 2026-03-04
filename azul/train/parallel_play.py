@@ -31,7 +31,7 @@ def _worker_set_weights(weights):
 def _worker_run_game(seed: int, epsilon: float = 0., reward_method: RewardMethod = "immediate"):
     """Run a single game with the given seed."""
     global _WORKER_MODEL
-    return run(model=_WORKER_MODEL,
+    return run(p1_model=_WORKER_MODEL,
                num_games=1,
                seeds=[seed],
                epsilon=epsilon,
