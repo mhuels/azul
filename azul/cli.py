@@ -89,7 +89,11 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
         "--max-processes",
         type=int,
         default=None,
-        help="Maximum number of worker processes for self-play (default: use all available CPUs).",
+        help=(
+            "Maximum number of worker processes for self-play "
+            "(default: use all available CPUs). "
+            "Effective process count is capped by --games-per-round."
+        ),
     )
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
