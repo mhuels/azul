@@ -64,7 +64,7 @@ make project presentable
 ### azul train
 
 * just DQN training
-* parameters via command line arguments (`--num_training_rounds 1000`)
+* parameters via command line arguments (`--training_rounds 1000`)
 * tunable training parameters:
 
 | adjustment frequency  | current parameter name                 | new parameter name             | CLI parameter name               |
@@ -73,16 +73,13 @@ make project presentable
 | very likely           | `learning_rate`                      | `learning_rate`              | `--learning-rate`              |
 | very likely           | `batch_size`                         | `replay_batch_size`          | `--replay-batch-size`          |
 | very likely           | `epsilon`                            | `exploration_epsilon`        | `--exploration-epsilon`        |
-| ---                   | ---                                    | ---                            | ---                              |
 | likely                | `n_epochs_per_round`                 | `num_epochs_per_round`       | `--epochs-per-round`           |
 | likely                | `num_games_per_round`                | `num_games_per_round`        | `--games-per-round`            |
 | likely                | `buffer_size`                        | `replay_buffer_size`         | `--replay-buffer-size`         |
 | likely                | `soft_update_factor`                 | `gradient_scale`             | `--gradient-scale`             |
-| ---                   | ---                                    | ---                            | ---                              |
 | sometimes             | `reward_method`                      | `reward_timing`              | `--reward-timing`              |
 | sometimes             | `update_target_model_every_n_rounds` | `target_model_sync_interval` | `--target-model-sync-interval` |
 | sometimes             | `num_warmup_games`                   | `num_warmup_games`           | `--warmup-games`               |
-| ---                   | ---                                    | ---                            | ---                              |
 | occasional / unlikely | `init_model`                         | `init_model`                 | `--init-model`                 |
 | occasional / unlikely | `num_validation_games`               | `num_validation_games`       | `--validation-games`           |
 
