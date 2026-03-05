@@ -67,22 +67,22 @@ make project presentable
 * parameters via command line arguments (`--num_training_rounds 1000`)
 * tunable training parameters (sorted by likely adjustment frequency):
   * very likely:
-    * `num_training_rounds`
-    * `learning_rate`
-    * `batch_size`
-    * `epsilon`
+    * `num_training_rounds` -> `--num-training-rounds`
+    * `learning_rate` -> `--learning-rate`
+    * `batch_size` -> `--batch-size`
+    * `epsilon` -> `--epsilon`
   * likely:
-    * `n_epochs_per_round`
-    * `num_games_per_round`
-    * `buffer_size`
-    * `soft_update_factor`
+    * `n_epochs_per_round` -> `--epochs-per-round`
+    * `num_games_per_round` -> `--games-per-round`
+    * `buffer_size` -> `--buffer-size`
+    * `soft_update_factor` -> `--soft-update-factor`
   * sometimes:
-    * `reward_method`
-    * `update_target_model_every_n_rounds`
-    * `num_warmup_games`
+    * `reward_method` -> `--reward-method`
+    * `update_target_model_every_n_rounds` -> `--target-update-every-rounds`
+    * `num_warmup_games` -> `--warmup-games`
   * occasional / unlikely:
-    * `init_model_path` (checkpoint continuation use case)
-    * `num_validation_games`
+    * `init_model_path` -> `--init-model` (checkpoint continuation use case)
+    * `num_validation_games` -> `--validation-games`
 
 ### azul visualize
 
