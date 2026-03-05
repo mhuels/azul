@@ -85,6 +85,12 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
                 "  azul train --init-model models/DQN_128x128_nrounds=5_20260112-183112.keras"),
     )
     add_train_cli_arguments(parser)
+    parser.add_argument(
+        "--max-processes",
+        type=int,
+        default=None,
+        help="Maximum number of worker processes for self-play (default: use all available CPUs).",
+    )
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
         "--visualize",
@@ -162,7 +168,12 @@ def _run_play(args) -> int:
 
 def _run_train(args) -> int:
     from azul.train.train import main
-    return main(config=TrainConfig.from_args(args), debug=args.debug, visualize=args.visualize)
+    return main(
+        config=TrainConfig.from_args(args),
+        max_num_processes=args.max_processes,
+        debug=args.debug,
+        visualize=args.visualize,
+    )
 
 
 def _run_visualize(args) -> int:

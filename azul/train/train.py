@@ -28,7 +28,12 @@ def _signal_handler(signum, frame):
     _interrupt_requested = True
 
 
-def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool = False) -> int:
+def main(
+        config: TrainConfig | None = None,
+        max_num_processes: int | None = None,
+        debug: bool = False,
+        visualize: bool = False,
+) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
 
@@ -47,9 +52,6 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
     model_target = deepcopy(model_main)
     model_best = deepcopy(model_main)
 
-    # parameters
-    max_num_processes: int | None = None  # use all available CPUs
-
     if debug:
         print("Debug mode enabled: reducing training parameters for quick run")
         config.replay_buffer_size = 2000
@@ -63,8 +65,16 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
         config.validate()
 
     # determine number of processes to use
+    available_cpus = os.cpu_count() or 1
     if max_num_processes is None:
-        max_num_processes = os.cpu_count() or 1
+        max_num_processes = available_cpus
+    if max_num_processes < 1:
+        raise ValueError(f"max_num_processes must be >= 1, got {max_num_processes}")
+    if max_num_processes > available_cpus:
+        raise ValueError(
+            "max_num_processes must be less than or equal to os.cpu_count() "
+            f"(got {max_num_processes} > {available_cpus})"
+        )
     num_processes = min(config.num_games_per_round, max_num_processes)
     print(f"Using {num_processes} parallel processes for game playing")
 
