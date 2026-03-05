@@ -28,21 +28,21 @@ def _signal_handler(signum, frame):
 
 
 def main(
+        num_training_rounds: int = 500,
+        learning_rate: float = 1e-4,
+        replay_batch_size: int = 1000,
+        exploration_epsilon: float = 0.01,
+        num_epochs_per_round: int = 10,
+        num_games_per_round: int = 10,
+        replay_buffer_size: int = 10000,
+        gradient_scale: float = 0.01,
+        reward_timing: str = "delayed",
+        target_model_sync_interval: int = 5,
+        num_warmup_games: int | None = None,
+        init_model: Path | None = None,
+        num_validation_games: int = 100,
         debug: bool = False,
         visualize: bool = False,
-        init_model: Path | None = None,
-        replay_buffer_size: int = 10000,
-        num_warmup_games: int | None = None,
-        num_games_per_round: int = 10,
-        replay_batch_size: int = 1000,
-        num_epochs_per_round: int = 10,
-        learning_rate: float = 1e-4,
-        gradient_scale: float = 0.01,
-        exploration_epsilon: float = 0.01,
-        reward_timing: str = "delayed",
-        num_training_rounds: int = 500,
-        target_model_sync_interval: int = 5,
-        num_validation_games: int = 100,
 ) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
