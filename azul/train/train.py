@@ -3,7 +3,6 @@ import os
 import signal
 import time
 from copy import deepcopy
-from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -36,75 +35,64 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
     start_time = time.time()
     if config is None:
         config = TrainConfig()
-
-    num_training_rounds = config.num_training_rounds
-    learning_rate = config.learning_rate
-    replay_batch_size = config.replay_batch_size
-    exploration_epsilon = config.exploration_epsilon
-    num_epochs_per_round = config.num_epochs_per_round
-    num_games_per_round = config.num_games_per_round
-    replay_buffer_size = config.replay_buffer_size
-    gradient_scale = config.gradient_scale
-    reward_timing = config.reward_timing
-    target_model_sync_interval = config.target_model_sync_interval
-    num_warmup_games = config.num_warmup_games
-    init_model = config.init_model
-    num_validation_games = config.num_validation_games
+    else:
+        # Isolate caller-owned config from in-function overrides (e.g., debug mode).
+        config = deepcopy(config)
 
     # Initialize model
     model_main = rl_utils.initialize_model()
-    if init_model is not None:
-        load_model_weights(model_main, init_model)
+    if config.init_model is not None:
+        load_model_weights(model_main, config.init_model)
 
     model_target = deepcopy(model_main)
     model_best = deepcopy(model_main)
 
     # parameters
     max_num_processes: int | None = None  # use all available CPUs
-    if num_warmup_games is None:
-        num_warmup_games = min(100, int(replay_buffer_size / 25))  # 1 game ~ 25 decisions
-    approx_num_warmup_decisions = num_warmup_games * 25  # approximate
-    assert (replay_batch_size
+    if config.num_warmup_games is None:
+        config.num_warmup_games = min(100, int(config.replay_buffer_size / 25))  # 1 game ~ 25 decisions
+    approx_num_warmup_decisions = config.num_warmup_games * 25  # approximate
+    assert (config.replay_batch_size
             <= approx_num_warmup_decisions), "Batch size must be less than or equal to number of warm-up decisions"
+
+    if debug:
+        print("Debug mode enabled: reducing training parameters for quick run")
+        config.replay_buffer_size = 2000
+        config.num_warmup_games = 10
+        approx_num_warmup_decisions = config.num_warmup_games * 25
+        config.num_games_per_round = 2
+        config.replay_batch_size = 200
+        config.num_epochs_per_round = 2
+        config.num_training_rounds = 5
+        config.target_model_sync_interval = 2
+        config.num_validation_games = 10
 
     # determine number of processes to use
     if max_num_processes is None:
         max_num_processes = os.cpu_count() or 1
-    num_processes = min(num_games_per_round, max_num_processes)
+    num_processes = min(config.num_games_per_round, max_num_processes)
     print(f"Using {num_processes} parallel processes for game playing")
 
-    if debug:
-        print("Debug mode enabled: reducing training parameters for quick run")
-        replay_buffer_size = 2000
-        num_warmup_games = 10
-        approx_num_warmup_decisions = num_warmup_games * 25
-        num_games_per_round = 2
-        replay_batch_size = 200
-        num_epochs_per_round = 2
-        num_training_rounds = 5
-        target_model_sync_interval = 2
-        num_validation_games = 10
-
-    optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
-    replay_buffer = RingBuffer(max_size=replay_buffer_size)
+    optimizer = keras.optimizers.Adam(learning_rate=config.learning_rate)
+    replay_buffer = RingBuffer(max_size=config.replay_buffer_size)
 
     times: dict[str, float] = {}
 
-    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_timing=reward_timing)
+    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_timing=config.reward_timing)
 
     # warm-up replay buffer
     with measure_time(times, "warm-up-play"):
-        sink_warmup_run, _ = pgr.run_games(num_games=num_warmup_games, progress_desc="Warmup games")
+        sink_warmup_run, _ = pgr.run_games(num_games=config.num_warmup_games, progress_desc="Warmup games")
     for element in sink_warmup_run:
         replay_buffer.add(**element)
 
     # play-train loop
-    all_losses: np.ndarray = np.zeros((num_training_rounds, num_epochs_per_round), dtype=np.float32)
-    all_avg_scores: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
-    all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
-    all_avg_sum_of_rewards: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
-    all_avg_q_chosen: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
-    pbar = tqdm(range(num_training_rounds), desc="Training rounds")
+    all_losses: np.ndarray = np.zeros((config.num_training_rounds, config.num_epochs_per_round), dtype=np.float32)
+    all_avg_scores: np.ndarray = np.zeros((config.num_training_rounds), dtype=np.float32)
+    all_avg_winrates: np.ndarray = np.zeros((config.num_training_rounds), dtype=np.float32)
+    all_avg_sum_of_rewards: np.ndarray = np.zeros((config.num_training_rounds), dtype=np.float32)
+    all_avg_q_chosen: np.ndarray = np.zeros((config.num_training_rounds), dtype=np.float32)
+    pbar = tqdm(range(config.num_training_rounds), desc="Training rounds")
     best_round: int = -1
     completed_rounds: int = 0
 
@@ -115,9 +103,9 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
         # play part
         with measure_time(times, "play"):
             pgr.set_weights(model_main)  # push latest policy to workers
-            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round,
+            sink_curr_run, kpis_curr_run = pgr.run_games(num_games=config.num_games_per_round,
                                                          show_progress=False,
-                                                         epsilon=exploration_epsilon)
+                                                         epsilon=config.exploration_epsilon)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         all_avg_sum_of_rewards[i] = kpis_curr_run["red_avg_sum_of_rewards"]
@@ -129,13 +117,13 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
             best_round = i
 
         # train part
-        batch = replay_buffer.sample_batch(batch_size=replay_batch_size)
+        batch = replay_buffer.sample_batch(batch_size=config.replay_batch_size)
         with measure_time(times, "train"):
             losses = train_model_n_steps(model_main=model_main,
                                          model_target=model_target,
                                          optimizer=optimizer,
-                                         n_epochs=num_epochs_per_round,
-                                         gradient_scale=gradient_scale,
+                                         n_epochs=config.num_epochs_per_round,
+                                         gradient_scale=config.gradient_scale,
                                          show_progress=False,
                                          **batch)
         all_losses[i, :] = losses
@@ -145,12 +133,12 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
                              f"return={all_avg_sum_of_rewards[i]:.2f}, "
                              f"Q={all_avg_q_chosen[i]:.2f}, "
                              f"loss={losses[-1]:.3f})")
-        if (i + 1) % target_model_sync_interval == 0:
+        if (i + 1) % config.target_model_sync_interval == 0:
             model_target.set_weights(model_main.get_weights())
         completed_rounds += 1
 
     if _interrupt_requested:  # print outside of loop to let tqdm finish
-        print(f"Training interrupted by user (round {completed_rounds}/{num_training_rounds}).")
+        print(f"Training interrupted by user (round {completed_rounds}/{config.num_training_rounds}).")
 
     np.set_printoptions(precision=3)
     print(f"Final loss (last round): {all_losses[-1, -1]:.3f}")
@@ -161,8 +149,8 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
     with measure_time(times, "validation-play"):
         pgr.set_weights(model_main)
         sink_validation_run, kpis_validation_run = pgr.run_games(
-            num_games=num_validation_games, progress_desc="Validation games")  # test run with new model
-    validation_buffer = RingBuffer(max_size=num_validation_games * 30)  # 30 instead of 25 decision per game to be safe
+            num_games=config.num_validation_games, progress_desc="Validation games")  # test run with new model
+    validation_buffer = RingBuffer(max_size=config.num_validation_games * 30)  # 30 instead of 25 decision per game to be safe
     for element in sink_validation_run:
         validation_buffer.add(**element)
     validation_loss = float(
@@ -182,7 +170,7 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
     units = [layer.units for layer in model_main.layers[:-1]]
     units_str = "x".join(str(u) for u in units)
     ts = datetime.now().strftime(TIMESTAMP_FORMAT)
-    model_path = get_models_dir() / f"DQN_{units_str}_nrounds={num_training_rounds}_{ts}.keras"
+    model_path = get_models_dir() / f"DQN_{units_str}_nrounds={config.num_training_rounds}_{ts}.keras"
     model_path.parent.mkdir(parents=True, exist_ok=True)
     model_main.save(model_path)
     print(f"Last model trained and saved to {model_path}")
@@ -205,21 +193,7 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
                     "num_units": units,
                 },
                 "training_parameters": {
-                    **asdict(config),
-                    "init_model": str(init_model) if init_model is not None else None,
-                    "reward_timing": str(reward_timing),
-                    "replay_buffer_size": replay_buffer_size,
-                    "num_warmup_games": num_warmup_games,
-                    "approx_num_warmup_decisions": approx_num_warmup_decisions,
-                    "num_games_per_round": num_games_per_round,
-                    "replay_batch_size": replay_batch_size,
-                    "num_epochs_per_round": num_epochs_per_round,
-                    "learning_rate": learning_rate,
-                    "gradient_scale": gradient_scale,
-                    "exploration_epsilon": exploration_epsilon,
-                    "target_model_sync_interval": target_model_sync_interval,
-                    "num_training_rounds": num_training_rounds,
-                    "num_validation_games": num_validation_games,
+                    **config.to_training_parameters(approx_num_warmup_decisions),
                 },
                 "execution_details": {
                     "num_processes": num_processes,

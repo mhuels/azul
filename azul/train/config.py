@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
@@ -118,6 +118,13 @@ class TrainConfig:
     @classmethod
     def from_args(cls, args: Any) -> "TrainConfig":
         return cls(**{cfg_field.name: getattr(args, cfg_field.name) for cfg_field in fields(cls)})
+
+    def to_training_parameters(self, approx_num_warmup_decisions: int) -> dict[str, Any]:
+        data = asdict(self)
+        data["init_model"] = str(self.init_model) if self.init_model is not None else None
+        data["reward_timing"] = self.reward_timing.value
+        data["approx_num_warmup_decisions"] = approx_num_warmup_decisions
+        return data
 
 
 def add_train_cli_arguments(parser: Any) -> None:
