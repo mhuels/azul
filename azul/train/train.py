@@ -29,10 +29,11 @@ def _signal_handler(signum, frame):
 
 
 def main(
-        config: TrainConfig | None = None,
-        max_num_processes: int | None = None,
-        debug: bool = False,
-        visualize: bool = False,
+    config: TrainConfig | None = None,
+    max_num_processes: int | None = None,
+    dry: bool = False,
+    debug: bool = False,
+    visualize: bool = False,
 ) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
@@ -43,14 +44,6 @@ def main(
     else:
         # Isolate caller-owned config from in-function overrides (e.g., debug mode).
         config = deepcopy(config)
-
-    # Initialize model
-    model_main = rl_utils.initialize_model()
-    if config.init_model is not None:
-        load_model_weights(model_main, config.init_model)
-
-    model_target = deepcopy(model_main)
-    model_best = deepcopy(model_main)
 
     if debug:
         print("Debug mode enabled: reducing training parameters for quick run")
@@ -71,12 +64,23 @@ def main(
     if max_num_processes < 1:
         raise ValueError(f"max_num_processes must be >= 1, got {max_num_processes}")
     if max_num_processes > available_cpus:
-        raise ValueError(
-            "max_num_processes must be less than or equal to os.cpu_count() "
-            f"(got {max_num_processes} > {available_cpus})"
-        )
+        raise ValueError("max_num_processes must be less than or equal to os.cpu_count() "
+                         f"(got {max_num_processes} > {available_cpus})")
     num_processes = min(config.num_games_per_round, max_num_processes)
     print(f"Using {num_processes} parallel processes for game playing")
+    print("Training run configuration:")
+    print(json.dumps(config.to_dict(), indent=2))
+    if dry:
+        print("This is a dry run. Remove the --dry option to do an actual training.")
+        return 0
+
+    # Initialize model
+    model_main = rl_utils.initialize_model()
+    if config.init_model is not None:
+        load_model_weights(model_main, config.init_model)
+
+    model_target = deepcopy(model_main)
+    model_best = deepcopy(model_main)
 
     optimizer = keras.optimizers.Adam(learning_rate=config.learning_rate)
     replay_buffer = RingBuffer(max_size=config.replay_buffer_size)

@@ -97,6 +97,11 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
     )
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
+        "--dry",
+        action="store_true",
+        help="Print finalized train config and selected process count, then exit before model initialization.",
+    )
+    parser.add_argument(
         "--visualize",
         action="store_true",
         default=False,
@@ -175,6 +180,7 @@ def _run_train(args) -> int:
     return main(
         config=TrainConfig.from_args(args),
         max_num_processes=args.max_processes,
+        dry=args.dry,
         debug=args.debug,
         visualize=args.visualize,
     )
