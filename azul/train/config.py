@@ -118,6 +118,17 @@ class TrainConfig:
     def __post_init__(self) -> None:
         if self.num_warmup_games is None:
             self.num_warmup_games = min(100, int(self.replay_buffer_size / 25))  # 1 game ~ 25 decisions
+        self.validate()
+
+    def validate(self) -> None:
+        approx_num_warmup_decisions = self.num_warmup_games * 25
+        if self.replay_batch_size > approx_num_warmup_decisions:
+            raise ValueError(
+                "replay_batch_size must be less than or equal to num_warmup_games * 25 "
+                f"(got replay_batch_size={self.replay_batch_size}, "
+                f"num_warmup_games={self.num_warmup_games}, "
+                f"limit={approx_num_warmup_decisions})"
+            )
 
     @classmethod
     def from_args(cls, args: Any) -> "TrainConfig":

@@ -49,21 +49,18 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
 
     # parameters
     max_num_processes: int | None = None  # use all available CPUs
-    approx_num_warmup_decisions = config.num_warmup_games * 25  # approximate
-    assert (config.replay_batch_size
-            <= approx_num_warmup_decisions), "Batch size must be less than or equal to number of warm-up decisions"
 
     if debug:
         print("Debug mode enabled: reducing training parameters for quick run")
         config.replay_buffer_size = 2000
         config.num_warmup_games = 10
-        approx_num_warmup_decisions = config.num_warmup_games * 25
         config.num_games_per_round = 2
         config.replay_batch_size = 200
         config.num_epochs_per_round = 2
         config.num_training_rounds = 5
         config.target_model_sync_interval = 2
         config.num_validation_games = 10
+        config.validate()
 
     # determine number of processes to use
     if max_num_processes is None:
