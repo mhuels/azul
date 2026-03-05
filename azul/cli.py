@@ -165,7 +165,7 @@ def _run_play(args) -> int:
 
 def _run_train(args) -> int:
     from azul.train.train import main
-    return main(debug=args.debug, visualize=args.visualize, init_model_path=args.init_model)
+    return main(debug=args.debug, visualize=args.visualize, init_model=args.init_model)
 
 
 def _run_visualize(args) -> int:

@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -5,6 +6,19 @@ import sys
 from pathlib import Path
 
 import pytest
+
+
+def _dict_key_paths(value, prefix: str = "") -> set[str]:
+    """Collect all dictionary key paths using dot notation."""
+    if not isinstance(value, dict):
+        return set()
+
+    paths: set[str] = set()
+    for key, nested in value.items():
+        key_path = f"{prefix}.{key}" if prefix else key
+        paths.add(key_path)
+        paths.update(_dict_key_paths(nested, key_path))
+    return paths
 
 
 @pytest.mark.slow
@@ -30,6 +44,14 @@ def test_azul_train(tmp_path: Path):
     assert len(keras_files) >= 2  # last + best
     assert any(p.stem.endswith("_best") for p in keras_files)
     assert len(json_files) >= 1
+
+    latest_json_file = max(json_files, key=lambda p: p.stat().st_mtime)
+    expected_json_file = Path("tests/assets/DQN_128x128x128_nrounds=5_20260301-160827.json")
+
+    actual_data = json.loads(latest_json_file.read_text(encoding="utf-8"))
+    expected_data = json.loads(expected_json_file.read_text(encoding="utf-8"))
+
+    assert _dict_key_paths(actual_data) == _dict_key_paths(expected_data)
 
 
 @pytest.mark.slow

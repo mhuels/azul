@@ -8,19 +8,19 @@
         ]
     },
     "training_parameters": {
-        "init_model_path": null,
-        "buffer_size": 2000,
+        "init_model": null,
+        "replay_buffer_size": 2000,
         "num_warmup_games": 10,
         "approx_num_warmup_decisions": 250,
         "num_games_per_round": 2,
-        "batch_size": 200,
-        "n_epochs_per_round": 2,
+        "replay_batch_size": 200,
+        "num_epochs_per_round": 2,
         "learning_rate": 0.0001,
-        "soft_update_factor": 0.01,
-        "epsilon": 0.01,
-        "reward_method": "delayed",
+        "gradient_scale": 0.01,
+        "exploration_epsilon": 0.01,
+        "reward_timing": "delayed",
         "num_training_rounds": 5,
-        "update_target_model_every_n_rounds": 2,
+        "target_model_sync_interval": 2,
         "num_validation_games": 10
     },
     "execution_details": {
