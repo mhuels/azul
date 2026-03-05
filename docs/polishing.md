@@ -65,6 +65,24 @@ make project presentable
 
 * just DQN training
 * parameters via command line arguments (`--num_training_rounds 1000`)
+* tunable training parameters (sorted by likely adjustment frequency):
+  * very likely:
+    * `num_training_rounds`
+    * `learning_rate`
+    * `batch_size`
+    * `epsilon`
+  * likely:
+    * `n_epochs_per_round`
+    * `num_games_per_round`
+    * `buffer_size`
+    * `soft_update_factor`
+  * sometimes:
+    * `reward_method`
+    * `update_target_model_every_n_rounds`
+    * `num_warmup_games`
+  * occasional / unlikely:
+    * `init_model_path` (checkpoint continuation use case)
+    * `num_validation_games`
 
 ### azul visualize
 
