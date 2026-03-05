@@ -29,7 +29,7 @@ def _worker_set_weights(weights):
     return True
 
 
-def _worker_run_game(seed: int, epsilon: float = 0., reward_timing: RewardTiming = "immediate"):
+def _worker_run_game(seed: int, epsilon: float = 0., reward_timing: RewardTiming = RewardTiming.IMMEDIATE):
     """Run a single game with the given seed."""
     global _WORKER_MODEL
     return run(p1=PlayerSpec(player_type=PlayerType.DQN, model=_WORKER_MODEL),
@@ -44,7 +44,12 @@ def _worker_run_game(seed: int, epsilon: float = 0., reward_timing: RewardTiming
 
 class ParallelGameRunner:
 
-    def __init__(self, model: keras.Model, num_processes: int | None = None, reward_timing: RewardTiming = "immediate"):
+    def __init__(
+            self,
+            model: keras.Model,
+            num_processes: int | None = None,
+            reward_timing: RewardTiming = RewardTiming.IMMEDIATE,
+    ):
         if num_processes is None:
             num_processes = os.cpu_count() or 1
         self.num_processes = max(1, num_processes)

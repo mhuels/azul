@@ -36,7 +36,7 @@ def main(
         num_games_per_round: int = 10,
         replay_buffer_size: int = 10000,
         gradient_scale: float = 0.01,
-        reward_timing: RewardTiming = "delayed",
+        reward_timing: RewardTiming = RewardTiming.DELAYED,
         target_model_sync_interval: int = 5,
         num_warmup_games: int | None = None,
         init_model: Path | None = None,

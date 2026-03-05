@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from azul.players.recording_player import RewardTiming
 from azul.types import DisplayerMode, PlayerType
 
 
@@ -149,7 +150,7 @@ def _run_play(args) -> int:
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,
-            reward_timing="delayed",
+            reward_timing=RewardTiming.DELAYED,
             displayer=args.displayer,
             delay=args.delay,
             verbose=not args.quiet,

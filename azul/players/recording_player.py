@@ -1,4 +1,4 @@
-from typing import Literal
+from enum import StrEnum
 
 import h5py
 import numpy as np
@@ -8,7 +8,10 @@ from azul.engine.advance_model import AdvancePlayer
 from azul.engine.model import GameState, Move
 from azul.train import rl_utils
 
-RewardTiming = Literal["immediate", "delayed"]
+
+class RewardTiming(StrEnum):
+    IMMEDIATE = "immediate"
+    DELAYED = "delayed"
 
 
 class Sink:
@@ -183,7 +186,7 @@ class RecordingPlayer:
             self,
             base_player: AdvancePlayer,
             enabled: bool = True,
-            reward_timing: RewardTiming = "immediate",
+            reward_timing: RewardTiming = RewardTiming.IMMEDIATE,
     ):
         self._base = base_player
         self.sink = Sink()
@@ -196,7 +199,7 @@ class RecordingPlayer:
             s, s_labels = rl_utils.encode_state(game_state)
             a = rl_utils.encode_action(move)
             a_mask = rl_utils.encode_legal_mask(moves)
-            if self.reward_timing == "immediate":
+            if self.reward_timing == RewardTiming.IMMEDIATE:
                 R = rl_utils.reward_for_move(game_state=game_state, move=move)
             else:
                 R = 0.0  # delayed reward to be filled later
@@ -222,7 +225,7 @@ class RecordingPlayer:
 
     def accumulate_last_reward(self, score_change: int | float):
         """Accumulate additional reward for the most recent move with actual score change."""
-        if self.enabled and self.reward_timing == "delayed" and len(self.sink.R_list) > 0:
+        if self.enabled and self.reward_timing == RewardTiming.DELAYED and len(self.sink.R_list) > 0:
             self.sink.R_list[-1] += float(score_change)
 
     def __getattr__(self, name):
