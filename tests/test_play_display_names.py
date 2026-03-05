@@ -33,13 +33,33 @@ def test_from_cli_uses_short_model_stem_for_display() -> None:
     assert spec.display_name == "tiny"
 
 
-def test_from_cli_maps_latest_to_resolved_registered_version(tmp_path: Path, monkeypatch) -> None:
+def test_find_latest_registered_model_version_picks_highest(tmp_path: Path, monkeypatch) -> None:
     registered_dir = tmp_path / "models_registered"
     registered_dir.mkdir(parents=True, exist_ok=True)
     (registered_dir / "dqn_v2.keras").write_bytes(b"")
     (registered_dir / "dqn_v7.keras").write_bytes(b"")
     monkeypatch.setattr(play, "REGISTERED_MODELS_DIR", registered_dir)
 
-    spec = PlayerSpec.from_cli("dqn:latest", "--p2")
+    assert play._find_latest_registered_model_version("--p2") == 7
+
+
+def test_find_default_registered_model_path_uses_highest_version(tmp_path: Path, monkeypatch) -> None:
+    registered_dir = tmp_path / "models_registered"
+    registered_dir.mkdir(parents=True, exist_ok=True)
+    (registered_dir / "dqn_v1.keras").write_bytes(b"")
+    (registered_dir / "dqn_v5.keras").write_bytes(b"")
+    monkeypatch.setattr(play, "REGISTERED_MODELS_DIR", registered_dir)
+
+    assert play._find_default_registered_model_path() == registered_dir / "dqn_v5.keras"
+
+
+def test_from_cli_supports_dev_alias_for_local_latest_model(tmp_path: Path, monkeypatch) -> None:
+    models_dir = tmp_path / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    (models_dir / "A.keras").write_bytes(b"")
+    (models_dir / "B.keras").write_bytes(b"")
+    monkeypatch.setenv("AZUL_MODELS_DIR", str(models_dir))
+
+    spec = PlayerSpec.from_cli("dqn:dev", "--p2")
     assert spec.player_type == PlayerType.DQN
-    assert spec.display_name == "dqn:v7"
+    assert spec.display_name == "dqn:dev"

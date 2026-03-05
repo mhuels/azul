@@ -42,20 +42,20 @@ def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.Argume
                 "  azul play --num-games 10\n"
                 "  azul play --p1 naive --p2 dqn\n"
                 "  azul play --p1 interactive --p2 dqn:v5\n"
-                "  azul play --p1 dqn:latest --p2 naive\n"
+                "  azul play --p1 dqn:dev --p2 naive\n"
                 "  azul play --p1 dqn:models/p1.keras --p2 dqn:models/p2.keras"),
     )
     parser.add_argument(
         "--p1",
         type=str,
         default=PlayerType.INTERACTIVE.value,
-        help="Player 1: interactive, naive, dqn, dqn:latest, dqn:vN, or dqn:<path/to/model.keras>",
+        help="Player 1: interactive, naive, dqn, dqn:vN, dqn:dev, or dqn:<path/to/model.keras>",
     )
     parser.add_argument(
         "--p2",
         type=str,
         default=PlayerType.DQN.value,
-        help="Player 2: interactive, naive, dqn, dqn:latest, dqn:vN, or dqn:<path/to/model.keras>",
+        help="Player 2: interactive, naive, dqn, dqn:vN, dqn:dev, or dqn:<path/to/model.keras>",
     )
     parser.add_argument("-m", "--num-games", type=int, default=1, help="Number of games to run")
     parser.add_argument(

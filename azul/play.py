@@ -31,8 +31,6 @@ class PlayerSpec:
             model_ref = raw[len(dqn_prefix):].strip()
             if model_ref == "":
                 raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
-            if model_ref == "latest":
-                model_ref = f"v{_find_latest_registered_model_version(option_name)}"
             resolved_model = _resolve_dqn_model_ref(model_ref, option_name)
             return cls(
                 player_type=PlayerType.DQN,
@@ -44,14 +42,14 @@ class PlayerSpec:
         except ValueError as e:
             raise ValueError(
                 f"Invalid value for {option_name}: '{raw}'. "
-                "Use one of: interactive, naive, dqn, dqn:latest, dqn:vN, dqn:<path/to/model.keras>."
+                "Use one of: interactive, naive, dqn, dqn:vN, dqn:dev, dqn:<path/to/model.keras>."
             ) from e
 
     def resolve_model(self) -> None:
         if self.player_type != PlayerType.DQN:
             self.model = None
             return
-        source_model = self.model if self.model is not None else _find_default_model_path()
+        source_model = self.model if self.model is not None else _find_default_registered_model_path()
         if isinstance(source_model, Path):
             self.model = keras.models.load_model(source_model.expanduser())
             return
@@ -206,7 +204,7 @@ def _build_player(player_spec: PlayerSpec, player_id: int, epsilon: float,
     return DQNPlayer(player_id, model=player_spec.model, epsilon=epsilon)
 
 
-def _find_default_model_path() -> Path:
+def _find_latest_local_model_path() -> Path:
     models_dir = get_models_dir()
     model_paths = [path for path in models_dir.glob("*.keras") if path.is_file()]
     if not model_paths:
@@ -217,6 +215,8 @@ def _find_default_model_path() -> Path:
 
 
 def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
+    if model_ref == "dev":
+        return _find_latest_local_model_path()
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
         alias_path = REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
         if not alias_path.is_file():
@@ -228,6 +228,10 @@ def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
     return Path(model_ref)
 
 
+def _find_default_registered_model_path() -> Path:
+    return REGISTERED_MODELS_DIR / f"dqn_v{_find_latest_registered_model_version('default dqn player')}.keras"
+
+
 def _find_latest_registered_model_version(option_name: str) -> int:
     versions = sorted(
         int(path.stem.replace("dqn_v", "", 1))
@@ -237,12 +241,14 @@ def _find_latest_registered_model_version(option_name: str) -> int:
     if not versions:
         raise FileNotFoundError(
             f"No registered model file found in '{REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
-            f"for value '{PlayerType.DQN.value}:latest' in {option_name}."
+            f"for {option_name}."
         )
     return versions[-1]
 
 
 def _format_dqn_display_name(model_ref: str) -> str:
+    if model_ref == "dev":
+        return f"{PlayerType.DQN.value}:dev"
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
         return f"{PlayerType.DQN.value}:{model_ref}"
     stem = Path(model_ref).stem

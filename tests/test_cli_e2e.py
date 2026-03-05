@@ -167,7 +167,16 @@ def test_azul_play_with_registered_model_alias_v5():
 
 
 @pytest.mark.slow
-def test_azul_play_with_registered_model_alias_latest():
+def test_azul_play_with_dev_model_alias(tmp_path: Path):
+    models_dir = tmp_path / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    source_model = Path("tests/assets/DQN_128x128x128_nrounds=5_20260301-160827.keras")
+    target_model = models_dir / source_model.name
+    shutil.copy2(source_model, target_model)
+
+    env = os.environ.copy()
+    env["AZUL_MODELS_DIR"] = str(models_dir)
+
     result = subprocess.run(
         [
             sys.executable,
@@ -177,12 +186,13 @@ def test_azul_play_with_registered_model_alias_latest():
             "--displayer",
             "none",
             "--p1",
-            "dqn:latest",
+            "dqn:dev",
             "--p2",
             "naive",
         ],
         capture_output=True,
         text=True,
+        env=env,
         timeout=120,
     )
     output = f"{result.stdout}\n{result.stderr}"
