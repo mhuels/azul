@@ -26,21 +26,16 @@ class PlayerSpec:
 
     @classmethod
     def from_cli(cls, raw: str, option_name: str) -> "PlayerSpec":
+        dqn_prefix = f"{PlayerType.DQN.value}:"
         if raw == PlayerType.DQN.value:
             raw = f"{PlayerType.DQN.value}:v{_find_latest_registered_model_version(option_name)}"
-
-        dqn_prefix = f"{PlayerType.DQN.value}:"
+        if raw == f"{PlayerType.DQN.value}:dev":
+            raw = f"{PlayerType.DQN.value}:{_find_latest_local_model_path()}"
         if raw.startswith(dqn_prefix):
             model_ref = raw[len(dqn_prefix):].strip()
             if model_ref == "":
                 raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
             resolved_model = _resolve_dqn_model_ref(model_ref, option_name)
-            if model_ref == "dev":
-                return cls(
-                    player_type=PlayerType.DQN,
-                    model=resolved_model,
-                    display_name=f"{PlayerType.DQN.value}:{resolved_model}",
-                )
             return cls(
                 player_type=PlayerType.DQN,
                 model=resolved_model,
@@ -221,8 +216,6 @@ def _find_latest_local_model_path() -> Path:
 
 
 def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
-    if model_ref == "dev":
-        return _find_latest_local_model_path()
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
         alias_path = REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
         if not alias_path.is_file():
