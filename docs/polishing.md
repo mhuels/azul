@@ -40,7 +40,7 @@ make project presentable
   * [X] Remove unused legacy `GameRunner` from engine/model.py
 * [X] integrate interactive player (accept actions via command line)
 * [X] overhaul `azul train` parameters (add missing ones)
-* [ ] check in currently best performing model (choose as default for --p2)
+* [X] check in currently best performing model (choose as default for --p2)
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
