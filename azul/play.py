@@ -26,24 +26,31 @@ class PlayerSpec:
 
     @classmethod
     def from_cli(cls, raw: str, option_name: str) -> "PlayerSpec":
+        if raw == PlayerType.DQN.value:
+            raw = f"{PlayerType.DQN.value}:v{_find_latest_registered_model_version(option_name)}"
+
         dqn_prefix = f"{PlayerType.DQN.value}:"
         if raw.startswith(dqn_prefix):
             model_ref = raw[len(dqn_prefix):].strip()
             if model_ref == "":
                 raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
             resolved_model = _resolve_dqn_model_ref(model_ref, option_name)
+            if model_ref == "dev":
+                return cls(
+                    player_type=PlayerType.DQN,
+                    model=resolved_model,
+                    display_name=f"{PlayerType.DQN.value}:{resolved_model}",
+                )
             return cls(
                 player_type=PlayerType.DQN,
                 model=resolved_model,
-                display_name=_format_dqn_display_name(model_ref),
+                display_name=_format_dqn_display_name(model_ref, raw),
             )
         try:
             return cls(player_type=PlayerType(raw), display_name=raw)
         except ValueError as e:
-            raise ValueError(
-                f"Invalid value for {option_name}: '{raw}'. "
-                "Use one of: interactive, naive, dqn, dqn:vN, dqn:dev, dqn:<path/to/model.keras>."
-            ) from e
+            raise ValueError(f"Invalid value for {option_name}: '{raw}'. "
+                             "Use one of: interactive, naive, dqn, dqn:vN, dqn:dev, dqn:<path/to/model.keras>.") from e
 
     def resolve_model(self) -> None:
         if self.player_type != PlayerType.DQN:
@@ -186,8 +193,7 @@ def run(p1: PlayerSpec | None = None,
     return players[0].sink, kpis
 
 
-def _build_player(player_spec: PlayerSpec, player_id: int, epsilon: float,
-                  displayer_) -> AdvancePlayer:
+def _build_player(player_spec: PlayerSpec, player_id: int, epsilon: float, displayer_) -> AdvancePlayer:
     player_type = player_spec.player_type
     if player_type == PlayerType.INTERACTIVE:
         if displayer_ is None:
@@ -220,10 +226,8 @@ def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
         alias_path = REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
         if not alias_path.is_file():
-            raise FileNotFoundError(
-                f"Registered model alias '{PlayerType.DQN.value}:{model_ref}' for {option_name} "
-                f"not found (expected file: '{alias_path}')."
-            )
+            raise FileNotFoundError(f"Registered model alias '{PlayerType.DQN.value}:{model_ref}' for {option_name} "
+                                    f"not found (expected file: '{alias_path}').")
         return alias_path
     return Path(model_ref)
 
@@ -234,23 +238,17 @@ def _find_default_registered_model_path() -> Path:
 
 def _find_latest_registered_model_version(option_name: str) -> int:
     versions = sorted(
-        int(path.stem.replace("dqn_v", "", 1))
-        for path in REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
-        if path.is_file() and path.stem.replace("dqn_v", "", 1).isdigit()
-    )
+        int(path.stem.replace("dqn_v", "", 1)) for path in REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
+        if path.is_file() and path.stem.replace("dqn_v", "", 1).isdigit())
     if not versions:
-        raise FileNotFoundError(
-            f"No registered model file found in '{REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
-            f"for {option_name}."
-        )
+        raise FileNotFoundError(f"No registered model file found in '{REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
+                                f"for {option_name}.")
     return versions[-1]
 
 
-def _format_dqn_display_name(model_ref: str) -> str:
-    if model_ref == "dev":
-        return f"{PlayerType.DQN.value}:dev"
+def _format_dqn_display_name(model_ref: str, raw: str) -> str:
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
-        return f"{PlayerType.DQN.value}:{model_ref}"
+        return raw
     stem = Path(model_ref).stem
     if len(stem) > 15:
         return f"{stem[:15]}..."

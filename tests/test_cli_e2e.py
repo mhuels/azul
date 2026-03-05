@@ -74,7 +74,7 @@ def test_azul_play(tmp_path: Path):
             "--displayer",
             "none",
             "--p1",
-            "dqn",
+            "dqn:dev",
             "--p2",
             "naive",
         ],
