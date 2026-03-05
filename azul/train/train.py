@@ -150,7 +150,8 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
         pgr.set_weights(model_main)
         sink_validation_run, kpis_validation_run = pgr.run_games(
             num_games=config.num_validation_games, progress_desc="Validation games")  # test run with new model
-    validation_buffer = RingBuffer(max_size=config.num_validation_games * 30)  # 30 instead of 25 decision per game to be safe
+    validation_buffer = RingBuffer(max_size=config.num_validation_games *
+                                   30)  # 30 instead of 25 decision per game to be safe
     for element in sink_validation_run:
         validation_buffer.add(**element)
     validation_loss = float(
@@ -192,9 +193,7 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
                     "num_layers": len(units),
                     "num_units": units,
                 },
-                "training_parameters": {
-                    **config.to_dict(),
-                },
+                "training_parameters": config.to_dict(),
                 "execution_details": {
                     "num_processes": num_processes,
                     "time_spent": times,
