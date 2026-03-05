@@ -11,7 +11,6 @@
         "init_model": null,
         "replay_buffer_size": 2000,
         "num_warmup_games": 10,
-        "approx_num_warmup_decisions": 250,
         "num_games_per_round": 2,
         "replay_batch_size": 200,
         "num_epochs_per_round": 2,
