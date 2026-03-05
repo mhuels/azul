@@ -22,6 +22,7 @@ REGISTERED_MODELS_DIR = Path("models_registered")
 class PlayerSpec:
     player_type: PlayerType
     model: Path | keras.Model | None = None
+    display_name: str | None = None
 
     @classmethod
     def from_cli(cls, raw: str, option_name: str) -> "PlayerSpec":
@@ -30,9 +31,13 @@ class PlayerSpec:
             model_ref = raw[len(dqn_prefix):].strip()
             if model_ref == "":
                 raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
-            return cls(player_type=PlayerType.DQN, model=_resolve_dqn_model_ref(model_ref, option_name))
+            return cls(
+                player_type=PlayerType.DQN,
+                model=_resolve_dqn_model_ref(model_ref, option_name),
+                display_name=_format_dqn_display_name(model_ref),
+            )
         try:
-            return cls(player_type=PlayerType(raw))
+            return cls(player_type=PlayerType(raw), display_name=raw)
         except ValueError as e:
             raise ValueError(
                 f"Invalid value for {option_name}: '{raw}'. "
@@ -67,9 +72,9 @@ def run(p1: PlayerSpec | None = None,
     :rtype: tuple[Sink, dict]
     """
     if p1 is None:
-        p1 = PlayerSpec(player_type=PlayerType.DQN)
+        p1 = PlayerSpec(player_type=PlayerType.DQN, display_name=PlayerType.DQN.value)
     if p2 is None:
-        p2 = PlayerSpec(player_type=PlayerType.NAIVE)
+        p2 = PlayerSpec(player_type=PlayerType.NAIVE, display_name=PlayerType.NAIVE.value)
 
     has_interactive_player = (p1.player_type == PlayerType.INTERACTIVE or p2.player_type == PlayerType.INTERACTIVE)
     if has_interactive_player and displayer == DisplayerMode.NONE:
@@ -102,7 +107,7 @@ def run(p1: PlayerSpec | None = None,
         p2_base_player,
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]
-    players_names = [type(player).__name__.replace(" ", "_") for player in players]
+    players_names = [p1.display_name or p1.player_type.value, p2.display_name or p2.player_type.value]
     if seeds is None:
         seeds = [secrets.randbits(64) for _ in range(num_games)]
 
@@ -233,3 +238,14 @@ def _find_latest_registered_model_path(option_name: str) -> Path:
             f"for value '{PlayerType.DQN.value}:latest' in {option_name}."
         )
     return candidates[-1]
+
+
+def _format_dqn_display_name(model_ref: str) -> str:
+    if model_ref == "latest":
+        return f"{PlayerType.DQN.value}:latest"
+    if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
+        return f"{PlayerType.DQN.value}:{model_ref}"
+    stem = Path(model_ref).stem
+    if len(stem) > 15:
+        return f"{stem[:15]}..."
+    return stem
