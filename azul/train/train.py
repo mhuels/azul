@@ -3,6 +3,7 @@ import os
 import signal
 import time
 from copy import deepcopy
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from azul.train import visualize as viz
 from azul.train.custom_imports import keras, tf
 from azul.train.parallel_play import ParallelGameRunner
 from azul.train.utils import measure_time
-from azul.types import RewardTiming
+from azul.train.config import TrainConfig
 
 # Global flag for interruption
 _interrupt_requested = False
@@ -28,27 +29,27 @@ def _signal_handler(signum, frame):
     _interrupt_requested = True
 
 
-def main(
-        num_training_rounds: int = 500,
-        learning_rate: float = 1e-4,
-        replay_batch_size: int = 1000,
-        exploration_epsilon: float = 0.01,
-        num_epochs_per_round: int = 10,
-        num_games_per_round: int = 10,
-        replay_buffer_size: int = 10000,
-        gradient_scale: float = 0.01,
-        reward_timing: RewardTiming = RewardTiming.DELAYED,
-        target_model_sync_interval: int = 5,
-        num_warmup_games: int | None = None,
-        init_model: Path | None = None,
-        num_validation_games: int = 100,
-        debug: bool = False,
-        visualize: bool = False,
-) -> int:
+def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool = False) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
 
     start_time = time.time()
+    if config is None:
+        config = TrainConfig()
+
+    num_training_rounds = config.num_training_rounds
+    learning_rate = config.learning_rate
+    replay_batch_size = config.replay_batch_size
+    exploration_epsilon = config.exploration_epsilon
+    num_epochs_per_round = config.num_epochs_per_round
+    num_games_per_round = config.num_games_per_round
+    replay_buffer_size = config.replay_buffer_size
+    gradient_scale = config.gradient_scale
+    reward_timing = config.reward_timing
+    target_model_sync_interval = config.target_model_sync_interval
+    num_warmup_games = config.num_warmup_games
+    init_model = config.init_model
+    num_validation_games = config.num_validation_games
 
     # Initialize model
     model_main = rl_utils.initialize_model()
@@ -204,7 +205,9 @@ def main(
                     "num_units": units,
                 },
                 "training_parameters": {
+                    **asdict(config),
                     "init_model": str(init_model) if init_model is not None else None,
+                    "reward_timing": str(reward_timing),
                     "replay_buffer_size": replay_buffer_size,
                     "num_warmup_games": num_warmup_games,
                     "approx_num_warmup_decisions": approx_num_warmup_decisions,
@@ -214,9 +217,8 @@ def main(
                     "learning_rate": learning_rate,
                     "gradient_scale": gradient_scale,
                     "exploration_epsilon": exploration_epsilon,
-                    "reward_timing": reward_timing,
-                    "num_training_rounds": num_training_rounds,
                     "target_model_sync_interval": target_model_sync_interval,
+                    "num_training_rounds": num_training_rounds,
                     "num_validation_games": num_validation_games,
                 },
                 "execution_details": {

@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from azul.train.config import add_train_cli_arguments, train_config_from_args
 from azul.types import DisplayerMode, PlayerType, RewardTiming
 
 
@@ -83,85 +84,7 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
                 "  azul train --debug\n"
                 "  azul train --init-model models/DQN_128x128_nrounds=5_20260112-183112.keras"),
     )
-    parser.add_argument(
-        "--training-rounds",
-        type=int,
-        default=500,
-        help="Number of training rounds in the play-train loop (default: 500).",
-    )
-    parser.add_argument(
-        "--learning-rate",
-        type=float,
-        default=1e-4,
-        help="Adam optimizer learning rate (default: 1e-4).",
-    )
-    parser.add_argument(
-        "--replay-batch-size",
-        type=int,
-        default=1000,
-        help="Number of replay samples per training update (default: 1000).",
-    )
-    parser.add_argument(
-        "--exploration-epsilon",
-        type=float,
-        default=0.01,
-        help="Epsilon for epsilon-greedy action selection during self-play (default: 0.01).",
-    )
-    parser.add_argument(
-        "--epochs-per-round",
-        type=int,
-        default=10,
-        help="Number of optimizer epochs per training round (default: 10).",
-    )
-    parser.add_argument(
-        "--games-per-round",
-        type=int,
-        default=10,
-        help="Number of self-play games generated per round (default: 10).",
-    )
-    parser.add_argument(
-        "--replay-buffer-size",
-        type=int,
-        default=10000,
-        help="Maximum number of decisions stored in replay buffer (default: 10000).",
-    )
-    parser.add_argument(
-        "--gradient-scale",
-        type=float,
-        default=0.01,
-        help="Scale factor applied to gradients before optimizer step (default: 0.01).",
-    )
-    parser.add_argument(
-        "--reward-timing",
-        type=RewardTiming,
-        choices=list(RewardTiming),
-        default=RewardTiming.DELAYED,
-        help="Reward assignment timing: immediate or delayed (default: delayed).",
-    )
-    parser.add_argument(
-        "--target-model-sync-interval",
-        type=int,
-        default=5,
-        help="Hard-sync main model to target model every N rounds (default: 5).",
-    )
-    parser.add_argument(
-        "--warmup-games",
-        type=int,
-        default=None,
-        help="Number of warmup games before training; if omitted, derived from replay buffer size.",
-    )
-    parser.add_argument(
-        "--init-model",
-        type=Path,
-        default=None,
-        help="Path to a model file to load weights from. The model architecture must match the initialized model.",
-    )
-    parser.add_argument(
-        "--validation-games",
-        type=int,
-        default=100,
-        help="Number of validation games after training (default: 100).",
-    )
+    add_train_cli_arguments(parser)
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
         "--visualize",
@@ -239,23 +162,7 @@ def _run_play(args) -> int:
 
 def _run_train(args) -> int:
     from azul.train.train import main
-    return main(
-        num_training_rounds=args.training_rounds,
-        learning_rate=args.learning_rate,
-        replay_batch_size=args.replay_batch_size,
-        exploration_epsilon=args.exploration_epsilon,
-        num_epochs_per_round=args.epochs_per_round,
-        num_games_per_round=args.games_per_round,
-        replay_buffer_size=args.replay_buffer_size,
-        gradient_scale=args.gradient_scale,
-        reward_timing=args.reward_timing,
-        target_model_sync_interval=args.target_model_sync_interval,
-        num_warmup_games=args.warmup_games,
-        init_model=args.init_model,
-        num_validation_games=args.validation_games,
-        debug=args.debug,
-        visualize=args.visualize,
-    )
+    return main(config=train_config_from_args(args), debug=args.debug, visualize=args.visualize)
 
 
 def _run_visualize(args) -> int:
