@@ -69,19 +69,19 @@ make project presentable
   * very likely:
     * `num_training_rounds` -> `--num-training-rounds`
     * `learning_rate` -> `--learning-rate`
-    * `batch_size` -> `--batch-size`
-    * `epsilon` -> `--epsilon`
+    * `batch_size` -> `replay_batch_size` -> `--replay-batch-size`
+    * `epsilon` -> `exploration_epsilon` -> `--exploration-epsilon`
   * likely:
-    * `n_epochs_per_round` -> `--epochs-per-round`
+    * `n_epochs_per_round` -> `num_epochs_per_round` -> `--epochs-per-round`
     * `num_games_per_round` -> `--games-per-round`
-    * `buffer_size` -> `--buffer-size`
-    * `soft_update_factor` -> `--soft-update-factor`
+    * `buffer_size` -> `replay_buffer_size` -> `--replay-buffer-size`
+    * `soft_update_factor` -> `gradient_scale` -> `--gradient-scale`
   * sometimes:
-    * `reward_method` -> `--reward-method`
-    * `update_target_model_every_n_rounds` -> `--target-update-every-rounds`
+    * `reward_method` -> `reward_timing` -> `--reward-timing`
+    * `update_target_model_every_n_rounds` -> `target_sync_interval_rounds` -> `--target-sync-interval-rounds`
     * `num_warmup_games` -> `--warmup-games`
   * occasional / unlikely:
-    * `init_model_path` -> `--init-model` (checkpoint continuation use case)
+    * `init_model` -> `--init-model` (checkpoint continuation use case)
     * `num_validation_games` -> `--validation-games`
 
 ### azul visualize
