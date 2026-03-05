@@ -7,10 +7,10 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from azul.players.recording_player import RewardTiming, Sink
+from azul.players.recording_player import Sink
 from azul.train.custom_imports import keras
 from azul.play import DisplayerMode, PlayerSpec, run
-from azul.types import PlayerType
+from azul.types import PlayerType, RewardTiming
 
 _WORKER_MODEL: keras.Model | None = None  # each worker has its own model instance
 

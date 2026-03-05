@@ -10,12 +10,13 @@ import numpy as np
 from tqdm import tqdm
 
 from azul.config import TIMESTAMP_FORMAT, get_models_dir
-from azul.players.recording_player import RewardTiming, RingBuffer
+from azul.players.recording_player import RingBuffer
 from azul.train import rl_utils
 from azul.train import visualize as viz
 from azul.train.custom_imports import keras, tf
 from azul.train.parallel_play import ParallelGameRunner
 from azul.train.utils import measure_time
+from azul.types import RewardTiming
 
 # Global flag for interruption
 _interrupt_requested = False

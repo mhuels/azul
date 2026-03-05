@@ -1,8 +1,7 @@
 import argparse
 from pathlib import Path
 
-from azul.players.recording_player import RewardTiming
-from azul.types import DisplayerMode, PlayerType
+from azul.types import DisplayerMode, PlayerType, RewardTiming
 
 
 def main(argv: list[str] | None = None) -> int:

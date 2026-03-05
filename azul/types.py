@@ -11,3 +11,8 @@ class PlayerType(StrEnum):
     INTERACTIVE = "interactive"
     DQN = "dqn"
     NAIVE = "naive"
+
+
+class RewardTiming(StrEnum):
+    IMMEDIATE = "immediate"
+    DELAYED = "delayed"

@@ -1,17 +1,11 @@
-from enum import StrEnum
-
 import h5py
 import numpy as np
 from azul.train.custom_imports import tf
 
 from azul.engine.advance_model import AdvancePlayer
 from azul.engine.model import GameState, Move
+from azul.types import RewardTiming
 from azul.train import rl_utils
-
-
-class RewardTiming(StrEnum):
-    IMMEDIATE = "immediate"
-    DELAYED = "delayed"
 
 
 class Sink:

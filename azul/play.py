@@ -10,10 +10,10 @@ from azul.players.interactive_player import InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
-from azul.players.recording_player import RecordingPlayer, RewardTiming, Sink
+from azul.players.recording_player import RecordingPlayer, Sink
 from azul.train import rl_utils
 from azul.train.custom_imports import keras
-from azul.types import DisplayerMode, PlayerType
+from azul.types import DisplayerMode, PlayerType, RewardTiming
 
 
 @dataclass
