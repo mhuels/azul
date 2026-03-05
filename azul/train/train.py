@@ -27,7 +27,23 @@ def _signal_handler(signum, frame):
     _interrupt_requested = True
 
 
-def main(debug: bool = False, visualize: bool = False, init_model: Path | None = None) -> int:
+def main(
+        debug: bool = False,
+        visualize: bool = False,
+        init_model: Path | None = None,
+        replay_buffer_size: int = 10000,
+        num_warmup_games: int | None = None,
+        num_games_per_round: int = 10,
+        replay_batch_size: int = 1000,
+        num_epochs_per_round: int = 10,
+        learning_rate: float = 1e-4,
+        gradient_scale: float = 0.01,
+        exploration_epsilon: float = 0.01,
+        reward_timing: str = "delayed",
+        num_training_rounds: int = 500,
+        target_model_sync_interval: int = 5,
+        num_validation_games: int = 100,
+) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
 
@@ -43,21 +59,11 @@ def main(debug: bool = False, visualize: bool = False, init_model: Path | None =
 
     # parameters
     max_num_processes: int | None = None  # use all available CPUs
-    replay_buffer_size = 10000  # number of decisions
-    num_warmup_games = min(100, int(replay_buffer_size / 25))  # 1 game ~ 25 decisions
+    if num_warmup_games is None:
+        num_warmup_games = min(100, int(replay_buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
-    num_games_per_round = 10
-    replay_batch_size = 1000  # decisions
     assert (replay_batch_size
             <= approx_num_warmup_decisions), "Batch size must be less than or equal to number of warm-up decisions"
-    num_epochs_per_round = 10
-    learning_rate = 1e-4
-    gradient_scale = 0.01  # set to 1.0 for full gradient step
-    exploration_epsilon = 0.01  # for epsilon-greedy policy in workers, choose 0.0 for greedy
-    reward_timing = "delayed"  # "immediate" or "delayed"
-    num_training_rounds = 500
-    target_model_sync_interval = 5
-    num_validation_games = 100
 
     # determine number of processes to use
     if max_num_processes is None:
