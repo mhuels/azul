@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import azul.play as play
 from azul.play import PlayerSpec
 from azul.types import PlayerType
 
@@ -28,3 +31,15 @@ def test_from_cli_uses_short_model_stem_for_display() -> None:
     spec = PlayerSpec.from_cli("dqn:models/tiny.keras", "--p2")
     assert spec.player_type == PlayerType.DQN
     assert spec.display_name == "tiny"
+
+
+def test_from_cli_maps_latest_to_resolved_registered_version(tmp_path: Path, monkeypatch) -> None:
+    registered_dir = tmp_path / "models_registered"
+    registered_dir.mkdir(parents=True, exist_ok=True)
+    (registered_dir / "dqn_v2.keras").write_bytes(b"")
+    (registered_dir / "dqn_v7.keras").write_bytes(b"")
+    monkeypatch.setattr(play, "REGISTERED_MODELS_DIR", registered_dir)
+
+    spec = PlayerSpec.from_cli("dqn:latest", "--p2")
+    assert spec.player_type == PlayerType.DQN
+    assert spec.display_name == "dqn:v7"

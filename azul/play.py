@@ -31,9 +31,12 @@ class PlayerSpec:
             model_ref = raw[len(dqn_prefix):].strip()
             if model_ref == "":
                 raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
+            if model_ref == "latest":
+                model_ref = f"v{_find_latest_registered_model_version(option_name)}"
+            resolved_model = _resolve_dqn_model_ref(model_ref, option_name)
             return cls(
                 player_type=PlayerType.DQN,
-                model=_resolve_dqn_model_ref(model_ref, option_name),
+                model=resolved_model,
                 display_name=_format_dqn_display_name(model_ref),
             )
         try:
@@ -214,8 +217,6 @@ def _find_default_model_path() -> Path:
 
 
 def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
-    if model_ref == "latest":
-        return _find_latest_registered_model_path(option_name)
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
         alias_path = REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
         if not alias_path.is_file():
@@ -227,22 +228,21 @@ def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
     return Path(model_ref)
 
 
-def _find_latest_registered_model_path(option_name: str) -> Path:
-    candidates = sorted(
-        path for path in REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
+def _find_latest_registered_model_version(option_name: str) -> int:
+    versions = sorted(
+        int(path.stem.replace("dqn_v", "", 1))
+        for path in REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
         if path.is_file() and path.stem.replace("dqn_v", "", 1).isdigit()
     )
-    if not candidates:
+    if not versions:
         raise FileNotFoundError(
             f"No registered model file found in '{REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
             f"for value '{PlayerType.DQN.value}:latest' in {option_name}."
         )
-    return candidates[-1]
+    return versions[-1]
 
 
 def _format_dqn_display_name(model_ref: str) -> str:
-    if model_ref == "latest":
-        return f"{PlayerType.DQN.value}:latest"
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
         return f"{PlayerType.DQN.value}:{model_ref}"
     stem = Path(model_ref).stem
