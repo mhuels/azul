@@ -119,7 +119,7 @@ class TrainConfig:
     def from_args(cls, args: Any) -> "TrainConfig":
         return cls(**{cfg_field.name: getattr(args, cfg_field.name) for cfg_field in fields(cls)})
 
-    def to_training_parameters(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["init_model"] = str(self.init_model) if self.init_model is not None else None
         data["reward_timing"] = self.reward_timing.value

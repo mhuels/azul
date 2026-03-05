@@ -193,7 +193,7 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
                     "num_units": units,
                 },
                 "training_parameters": {
-                    **config.to_training_parameters(),
+                    **config.to_dict(),
                 },
                 "execution_details": {
                     "num_processes": num_processes,
