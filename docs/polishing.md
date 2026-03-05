@@ -39,7 +39,7 @@ make project presentable
   * [X] Rename `_EndGame` parameter `id` to `player_id`
   * [X] Remove unused legacy `GameRunner` from engine/model.py
 * [X] integrate interactive player (accept actions via command line)
-* [ ] overhaul `azul train` parameters (add missing ones)
+* [X] overhaul `azul train` parameters (add missing ones)
 * [ ] check in currently best performing model (choose as default for --p2)
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
