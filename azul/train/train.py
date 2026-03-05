@@ -27,7 +27,7 @@ def _signal_handler(signum, frame):
     _interrupt_requested = True
 
 
-def main(debug: bool = False, visualize: bool = False, init_model_path: Path | None = None) -> int:
+def main(debug: bool = False, visualize: bool = False, init_model: Path | None = None) -> int:
     global _interrupt_requested
     signal.signal(signal.SIGINT, _signal_handler)  # handle Ctrl+C manually
 
@@ -35,28 +35,28 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
 
     # Initialize model
     model_main = rl_utils.initialize_model()
-    if init_model_path is not None:
-        load_model_weights(model_main, init_model_path)
+    if init_model is not None:
+        load_model_weights(model_main, init_model)
 
     model_target = deepcopy(model_main)
     model_best = deepcopy(model_main)
 
     # parameters
     max_num_processes: int | None = None  # use all available CPUs
-    buffer_size = 10000  # number of decisions
-    num_warmup_games = min(100, int(buffer_size / 25))  # 1 game ~ 25 decisions
+    replay_buffer_size = 10000  # number of decisions
+    num_warmup_games = min(100, int(replay_buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = num_warmup_games * 25  # approximate
     num_games_per_round = 10
-    batch_size = 1000  # decisions
-    assert (batch_size
+    replay_batch_size = 1000  # decisions
+    assert (replay_batch_size
             <= approx_num_warmup_decisions), "Batch size must be less than or equal to number of warm-up decisions"
-    n_epochs_per_round = 10
+    num_epochs_per_round = 10
     learning_rate = 1e-4
-    soft_update_factor = 0.01  # set to 1.0 for hard update
-    epsilon = 0.01  # for epsilon-greedy policy in workers, choose 0.0 for greedy
-    reward_method = "delayed"  # "immediate" or "delayed"
+    gradient_scale = 0.01  # set to 1.0 for full gradient step
+    exploration_epsilon = 0.01  # for epsilon-greedy policy in workers, choose 0.0 for greedy
+    reward_timing = "delayed"  # "immediate" or "delayed"
     num_training_rounds = 500
-    update_target_model_every_n_rounds = 5
+    target_model_sync_interval = 5
     num_validation_games = 100
 
     # determine number of processes to use
@@ -67,22 +67,22 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
 
     if debug:
         print("Debug mode enabled: reducing training parameters for quick run")
-        buffer_size = 2000
+        replay_buffer_size = 2000
         num_warmup_games = 10
         approx_num_warmup_decisions = num_warmup_games * 25
         num_games_per_round = 2
-        batch_size = 200
-        n_epochs_per_round = 2
+        replay_batch_size = 200
+        num_epochs_per_round = 2
         num_training_rounds = 5
-        update_target_model_every_n_rounds = 2
+        target_model_sync_interval = 2
         num_validation_games = 10
 
     optimizer = keras.optimizers.Adam(learning_rate=learning_rate)
-    replay_buffer = RingBuffer(max_size=buffer_size)
+    replay_buffer = RingBuffer(max_size=replay_buffer_size)
 
     times: dict[str, float] = {}
 
-    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_method=reward_method)
+    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_method=reward_timing)
 
     # warm-up replay buffer
     with measure_time(times, "warm-up-play"):
@@ -91,7 +91,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
         replay_buffer.add(**element)
 
     # play-train loop
-    all_losses: np.ndarray = np.zeros((num_training_rounds, n_epochs_per_round), dtype=np.float32)
+    all_losses: np.ndarray = np.zeros((num_training_rounds, num_epochs_per_round), dtype=np.float32)
     all_avg_scores: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     all_avg_winrates: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
     all_avg_sum_of_rewards: np.ndarray = np.zeros((num_training_rounds), dtype=np.float32)
@@ -109,7 +109,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
             pgr.set_weights(model_main)  # push latest policy to workers
             sink_curr_run, kpis_curr_run = pgr.run_games(num_games=num_games_per_round,
                                                          show_progress=False,
-                                                         epsilon=epsilon)
+                                                         epsilon=exploration_epsilon)
         all_avg_scores[i] = kpis_curr_run["red_avg_score"]
         all_avg_winrates[i] = kpis_curr_run["red_win_rate"]
         all_avg_sum_of_rewards[i] = kpis_curr_run["red_avg_sum_of_rewards"]
@@ -121,13 +121,13 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
             best_round = i
 
         # train part
-        batch = replay_buffer.sample_batch(batch_size=batch_size)
+        batch = replay_buffer.sample_batch(batch_size=replay_batch_size)
         with measure_time(times, "train"):
             losses = train_model_n_steps(model_main=model_main,
                                          model_target=model_target,
                                          optimizer=optimizer,
-                                         n_epochs=n_epochs_per_round,
-                                         soft_update_factor=soft_update_factor,
+                                         n_epochs=num_epochs_per_round,
+                                         gradient_scale=gradient_scale,
                                          show_progress=False,
                                          **batch)
         all_losses[i, :] = losses
@@ -137,7 +137,7 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
                              f"return={all_avg_sum_of_rewards[i]:.2f}, "
                              f"Q={all_avg_q_chosen[i]:.2f}, "
                              f"loss={losses[-1]:.3f})")
-        if (i + 1) % update_target_model_every_n_rounds == 0:
+        if (i + 1) % target_model_sync_interval == 0:
             model_target.set_weights(model_main.get_weights())
         completed_rounds += 1
 
@@ -197,19 +197,19 @@ def main(debug: bool = False, visualize: bool = False, init_model_path: Path | N
                     "num_units": units,
                 },
                 "training_parameters": {
-                    "init_model_path": str(init_model_path) if init_model_path is not None else None,
-                    "buffer_size": buffer_size,
+                    "init_model": str(init_model) if init_model is not None else None,
+                    "replay_buffer_size": replay_buffer_size,
                     "num_warmup_games": num_warmup_games,
                     "approx_num_warmup_decisions": approx_num_warmup_decisions,
                     "num_games_per_round": num_games_per_round,
-                    "batch_size": batch_size,
-                    "n_epochs_per_round": n_epochs_per_round,
+                    "replay_batch_size": replay_batch_size,
+                    "num_epochs_per_round": num_epochs_per_round,
                     "learning_rate": learning_rate,
-                    "soft_update_factor": soft_update_factor,
-                    "epsilon": epsilon,
-                    "reward_method": reward_method,
+                    "gradient_scale": gradient_scale,
+                    "exploration_epsilon": exploration_epsilon,
+                    "reward_timing": reward_timing,
                     "num_training_rounds": num_training_rounds,
-                    "update_target_model_every_n_rounds": update_target_model_every_n_rounds,
+                    "target_model_sync_interval": target_model_sync_interval,
                     "num_validation_games": num_validation_games,
                 },
                 "execution_details": {
@@ -259,7 +259,7 @@ def train_model_n_steps(
         optimizer: keras.optimizers.Optimizer,
         n_epochs: int = 1,
         gamma: float = 1.,
-        soft_update_factor: float = 0.01,  # set to 1.0 for hard update
+        gradient_scale: float = 0.01,  # set to 1.0 for full gradient step
         show_progress: bool = True,
         **kwargs,  # to ignore extra arguments
 ) -> np.ndarray:
@@ -280,8 +280,8 @@ def train_model_n_steps(
             )
             losses[i] = float(loss)
         grads = tape.gradient(loss, model_main.trainable_variables)
-        # soft update of main model (smaller updates for stability)
-        grads = [g * soft_update_factor if g is not None else None for g in grads]
+        # Scale gradients to reduce update magnitude for stability.
+        grads = [g * gradient_scale if g is not None else None for g in grads]
         optimizer.apply_gradients(zip(grads, model_main.trainable_variables))
     return losses
 
