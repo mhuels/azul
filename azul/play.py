@@ -15,6 +15,8 @@ from azul.train import rl_utils
 from azul.train.custom_imports import keras
 from azul.types import DisplayerMode, PlayerType, RewardTiming
 
+REGISTERED_MODELS_DIR = Path("models_registered")
+
 
 @dataclass
 class PlayerSpec:
@@ -25,16 +27,16 @@ class PlayerSpec:
     def from_cli(cls, raw: str, option_name: str) -> "PlayerSpec":
         dqn_prefix = f"{PlayerType.DQN.value}:"
         if raw.startswith(dqn_prefix):
-            model_path = raw[len(dqn_prefix):]
-            if model_path.strip() == "":
+            model_ref = raw[len(dqn_prefix):].strip()
+            if model_ref == "":
                 raise ValueError(f"Invalid value for {option_name}: 'dqn:' requires a non-empty model path.")
-            return cls(player_type=PlayerType.DQN, model=Path(model_path))
+            return cls(player_type=PlayerType.DQN, model=_resolve_dqn_model_ref(model_ref, option_name))
         try:
             return cls(player_type=PlayerType(raw))
         except ValueError as e:
             raise ValueError(
                 f"Invalid value for {option_name}: '{raw}'. "
-                "Use one of: interactive, naive, dqn, dqn:<path/to/model.keras>."
+                "Use one of: interactive, naive, dqn, dqn:latest, dqn:vN, dqn:<path/to/model.keras>."
             ) from e
 
     def resolve_model(self) -> None:
@@ -204,3 +206,30 @@ def _find_default_model_path() -> Path:
             f"No model file found in '{models_dir}' (*.keras). "
             "Specify one explicitly using --p1 dqn:<path/to/model.keras> or --p2 dqn:<path/to/model.keras>.")
     return max(model_paths, key=lambda path: path.stat().st_mtime)
+
+
+def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
+    if model_ref == "latest":
+        return _find_latest_registered_model_path(option_name)
+    if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
+        alias_path = REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
+        if not alias_path.is_file():
+            raise FileNotFoundError(
+                f"Registered model alias '{PlayerType.DQN.value}:{model_ref}' for {option_name} "
+                f"not found (expected file: '{alias_path}')."
+            )
+        return alias_path
+    return Path(model_ref)
+
+
+def _find_latest_registered_model_path(option_name: str) -> Path:
+    candidates = sorted(
+        path for path in REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
+        if path.is_file() and path.stem.replace("dqn_v", "", 1).isdigit()
+    )
+    if not candidates:
+        raise FileNotFoundError(
+            f"No registered model file found in '{REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
+            f"for value '{PlayerType.DQN.value}:latest' in {option_name}."
+        )
+    return candidates[-1]

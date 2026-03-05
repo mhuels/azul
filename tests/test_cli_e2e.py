@@ -144,6 +144,52 @@ def test_azul_play_with_explicit_models_for_both_players(tmp_path: Path):
 
 
 @pytest.mark.slow
+def test_azul_play_with_registered_model_alias_v5():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--p1",
+            "dqn:v5",
+            "--p2",
+            "naive",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+
+
+@pytest.mark.slow
+def test_azul_play_with_registered_model_alias_latest():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "azul.cli",
+            "play",
+            "--displayer",
+            "none",
+            "--p1",
+            "dqn:latest",
+            "--p2",
+            "naive",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    output = f"{result.stdout}\n{result.stderr}"
+    assert result.returncode == 0, output
+
+
+@pytest.mark.slow
 def test_azul_play_invalid_empty_dqn_path_fails():
     result = subprocess.run(
         [
