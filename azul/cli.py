@@ -149,7 +149,7 @@ def _run_play(args) -> int:
             num_games=args.num_games,
             seeds=args.seeds,
             epsilon=0.0,
-            reward_method="delayed",
+            reward_timing="delayed",
             displayer=args.displayer,
             delay=args.delay,
             verbose=not args.quiet,

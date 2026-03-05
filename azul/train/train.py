@@ -10,7 +10,7 @@ import numpy as np
 from tqdm import tqdm
 
 from azul.config import TIMESTAMP_FORMAT, get_models_dir
-from azul.players.recording_player import RingBuffer
+from azul.players.recording_player import RewardTiming, RingBuffer
 from azul.train import rl_utils
 from azul.train import visualize as viz
 from azul.train.custom_imports import keras, tf
@@ -36,7 +36,7 @@ def main(
         num_games_per_round: int = 10,
         replay_buffer_size: int = 10000,
         gradient_scale: float = 0.01,
-        reward_timing: str = "delayed",
+        reward_timing: RewardTiming = "delayed",
         target_model_sync_interval: int = 5,
         num_warmup_games: int | None = None,
         init_model: Path | None = None,
@@ -88,7 +88,7 @@ def main(
 
     times: dict[str, float] = {}
 
-    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_method=reward_timing)
+    pgr = ParallelGameRunner(model_main, num_processes=num_processes, reward_timing=reward_timing)
 
     # warm-up replay buffer
     with measure_time(times, "warm-up-play"):

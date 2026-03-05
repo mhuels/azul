@@ -10,7 +10,7 @@ from azul.players.interactive_player import InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
 from azul.players.dqn_player import DQNPlayer
 from azul.players.naive_player import NaivePlayer
-from azul.players.recording_player import RecordingPlayer, RewardMethod, Sink
+from azul.players.recording_player import RecordingPlayer, RewardTiming, Sink
 from azul.train import rl_utils
 from azul.train.custom_imports import keras
 from azul.types import DisplayerMode, PlayerType
@@ -53,7 +53,7 @@ def run(p1: PlayerSpec | None = None,
         num_games: int = 1,
         seeds: list[int] | None = None,
         epsilon: float = 0.,
-        reward_method: RewardMethod = "immediate",
+        reward_timing: RewardTiming = "immediate",
         displayer: DisplayerMode = DisplayerMode.GUI,
         delay: float = 0.,
         verbose: bool = False,
@@ -96,7 +96,7 @@ def run(p1: PlayerSpec | None = None,
         displayer_=displayer_,
     )
     players = [
-        RecordingPlayer(p1_base_player, enabled=True, reward_method=reward_method),
+        RecordingPlayer(p1_base_player, enabled=True, reward_timing=reward_timing),
         p2_base_player,
     ]
     games_results = [(0, 0, 0, 0, 0, 0, 0)]

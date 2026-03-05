@@ -8,7 +8,7 @@ from azul.engine.advance_model import AdvancePlayer
 from azul.engine.model import GameState, Move
 from azul.train import rl_utils
 
-RewardMethod = Literal["immediate", "delayed"]
+RewardTiming = Literal["immediate", "delayed"]
 
 
 class Sink:
@@ -179,11 +179,16 @@ class RingBuffer:
 
 class RecordingPlayer:
 
-    def __init__(self, base_player: AdvancePlayer, enabled: bool = True, reward_method: str = "immediate"):
+    def __init__(
+            self,
+            base_player: AdvancePlayer,
+            enabled: bool = True,
+            reward_timing: RewardTiming = "immediate",
+    ):
         self._base = base_player
         self.sink = Sink()
         self.enabled = enabled
-        self.reward_method = reward_method
+        self.reward_timing = reward_timing
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         move = self._base.SelectMove(moves, game_state)
@@ -191,7 +196,7 @@ class RecordingPlayer:
             s, s_labels = rl_utils.encode_state(game_state)
             a = rl_utils.encode_action(move)
             a_mask = rl_utils.encode_legal_mask(moves)
-            if self.reward_method == "immediate":
+            if self.reward_timing == "immediate":
                 R = rl_utils.reward_for_move(game_state=game_state, move=move)
             else:
                 R = 0.0  # delayed reward to be filled later
@@ -217,7 +222,7 @@ class RecordingPlayer:
 
     def accumulate_last_reward(self, score_change: int | float):
         """Accumulate additional reward for the most recent move with actual score change."""
-        if self.enabled and self.reward_method == "delayed" and len(self.sink.R_list) > 0:
+        if self.enabled and self.reward_timing == "delayed" and len(self.sink.R_list) > 0:
             self.sink.R_list[-1] += float(score_change)
 
     def __getattr__(self, name):
