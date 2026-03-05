@@ -115,6 +115,10 @@ class TrainConfig:
         },
     )
 
+    @classmethod
+    def from_args(cls, args: Any) -> "TrainConfig":
+        return cls(**{cfg_field.name: getattr(args, cfg_field.name) for cfg_field in fields(cls)})
+
 
 def add_train_cli_arguments(parser: Any) -> None:
     defaults = TrainConfig()
@@ -132,7 +136,3 @@ def add_train_cli_arguments(parser: Any) -> None:
             default=default_value,
             help=f"{metadata['help']} (default: {default_display}).",
         )
-
-
-def train_config_from_args(args: Any) -> TrainConfig:
-    return TrainConfig(**{cfg_field.name: getattr(args, cfg_field.name) for cfg_field in fields(TrainConfig)})

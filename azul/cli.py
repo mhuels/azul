@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from azul.train.config import add_train_cli_arguments, train_config_from_args
+from azul.train.config import TrainConfig, add_train_cli_arguments
 from azul.types import DisplayerMode, PlayerType, RewardTiming
 
 
@@ -162,7 +162,7 @@ def _run_play(args) -> int:
 
 def _run_train(args) -> int:
     from azul.train.train import main
-    return main(config=train_config_from_args(args), debug=args.debug, visualize=args.visualize)
+    return main(config=TrainConfig.from_args(args), debug=args.debug, visualize=args.visualize)
 
 
 def _run_visualize(args) -> int:
