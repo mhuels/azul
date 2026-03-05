@@ -39,6 +39,8 @@ make project presentable
   * [X] Rename `_EndGame` parameter `id` to `player_id`
   * [X] Remove unused legacy `GameRunner` from engine/model.py
 * [X] integrate interactive player (accept actions via command line)
+* [ ] overhaul `azul train` parameters (add missing ones)
+* [ ] check in currently best performing model (choose as default for --p2)
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
@@ -55,14 +57,14 @@ make project presentable
 * functionality of current runner.py
 * change to argparse.ArgumentParser
 * remove unnecessary options (e.g. replay-related)
-* `--red player_red` (default: interactive)
-* `--blue player_blue` (default: dqn:latest)
+* `--p1 interactive` (default: interactive)
+* `--p2 dqn` (default: dqn:latest)
 * accepts model_path, but also aliases
 
 ### azul train
 
 * just DQN training
-* parameters via command line arguments or environment variables (`--num_training_rounds 1000` vs. `NUM_TRAINING_ROUNDS=1000`)
+* parameters via command line arguments (`--num_training_rounds 1000`)
 
 ### azul visualize
 
