@@ -49,8 +49,6 @@ def main(config: TrainConfig | None = None, debug: bool = False, visualize: bool
 
     # parameters
     max_num_processes: int | None = None  # use all available CPUs
-    if config.num_warmup_games is None:
-        config.num_warmup_games = min(100, int(config.replay_buffer_size / 25))  # 1 game ~ 25 decisions
     approx_num_warmup_decisions = config.num_warmup_games * 25  # approximate
     assert (config.replay_batch_size
             <= approx_num_warmup_decisions), "Batch size must be less than or equal to number of warm-up decisions"

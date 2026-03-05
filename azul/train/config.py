@@ -115,6 +115,10 @@ class TrainConfig:
         },
     )
 
+    def __post_init__(self) -> None:
+        if self.num_warmup_games is None:
+            self.num_warmup_games = min(100, int(self.replay_buffer_size / 25))  # 1 game ~ 25 decisions
+
     @classmethod
     def from_args(cls, args: Any) -> "TrainConfig":
         return cls(**{cfg_field.name: getattr(args, cfg_field.name) for cfg_field in fields(cls)})
