@@ -41,6 +41,10 @@ make project presentable
 * [X] integrate interactive player (accept actions via command line)
 * [X] overhaul `azul train` parameters (add missing ones)
 * [X] check in currently best performing model (choose as default for --p2)
+* [ ] update licensing information
+  * [ ] is LICENSE still up-to-date?
+  * [ ] document modifications in licensing files from Michelle Blom
+  * [ ] optional: add licensing information in relevant files that I wrote
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
