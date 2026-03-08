@@ -56,10 +56,10 @@ Run training with defaults:
 azul train
 ```
 
-Run a shorter debug-style training setup:
+Run a shorter debug-style training setup (to see if your setup works):
 
 ```bash
-azul train --training-rounds 100 --games-per-round 8 --epochs-per-round 5 --debug
+azul train --debug
 ```
 
 Continue training from an existing model:
@@ -88,24 +88,18 @@ Visualize a specific run:
 azul visualize models/DQN_128x128_nrounds=500_20260112-183112.json
 ```
 
-Save plot to PNG:
-
-```bash
-azul visualize models/DQN_128x128_nrounds=500_20260112-183112.json --save --output-png models/run500.png
-```
-
 ## Testing
 
 Run all tests:
 
 ```bash
-pytest -q
+pytest
 ```
 
 Run non-slow tests only:
 
 ```bash
-pytest -q -m "not slow"
+pytest -m "not slow"
 ```
 
 ## Model Progression
