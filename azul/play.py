@@ -5,8 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 Derived from upstream Azul projects in chronological order:
 1) Michelle Blom's AZUL repository.
 2) Guang Hu and Ruihan Zhang's AZUL fork.
+Original upstream path in Guang Hu/Zhang fork: runner.py.
 
 Modified in this repository by Marcel Hülsberg, 2026.
+Summary of local modifications:
+- Replaced legacy script-style CLI runner with typed `run(...)` orchestration API.
+- Added `PlayerSpec` resolution for `interactive`/`naive`/`dqn` player modes.
+- Added registered-model alias resolution, game KPIs, and recording sink integration.
 """
 
 from pathlib import Path

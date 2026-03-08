@@ -15,7 +15,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additional lineage includes Guang Hu and Ruihan Zhang's AZUL fork.
+# Original upstream path in Guang Hu/Zhang fork: iplayer.py.
 # Modified in this repository by Marcel Hülsberg, 2026.
+# Summary of local modifications:
+# - Replaced menu-number flow with source+color and destination prompts.
+# - Added GUI click integration via shared interaction token parsing.
+# - Added non-blocking Windows console input and explicit quit/auto/back handling.
 
 import sys
 import time
