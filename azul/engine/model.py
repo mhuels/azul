@@ -15,6 +15,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Modified in this repository by Marcel Hülsberg, 2026.
+# Summary of local modifications:
+# - Migrated imports and move typing to package-local modules (`azul.engine.utils`).
+# - Added type aliases/annotations and split tile-placement scoring into helper methods.
+# - Added game/player bookkeeping fields (UUID, round/move counters) and removed legacy `GameRunner`.
 
 import random
 import uuid
