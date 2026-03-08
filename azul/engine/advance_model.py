@@ -5,8 +5,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 Derived from upstream Azul projects in chronological order:
 1) Michelle Blom's AZUL repository.
 2) Guang Hu and Ruihan Zhang's AZUL fork.
+Original upstream path in Guang Hu/Zhang fork: advance_model.py.
 
 Modified in this repository by Marcel Hülsberg, 2026.
+Summary of local modifications:
+- Migrated imports to package-local modules and added explicit typing.
+- Replaced assert/broad-except control flow with explicit validation and timeout handling.
+- Removed legacy replay runner and added score-change tracking hook for recording players.
 """
 
 from contextlib import contextmanager
