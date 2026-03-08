@@ -22,6 +22,15 @@ Those changes improved policy quality substantially and produced the current bes
 
 For deeper experiment notes and plots, see [docs/reference/model_performance.md](docs/reference/model_performance.md).
 
+## DQN Approach (At a Glance)
+
+- Learn a Q-function `Q(s, a)` with a neural network and choose actions via `argmax_a Q(s, a)`.
+- Generate replay tuples `(s, a, r, s')` from self-play and train with Bellman-style targets.
+- Use reward signals at decision time; the current best-performing setup uses delayed rewards from real game scores.
+- Iterate play/train rounds, then validate by average score and win rate against baseline opponents.
+
+Early design notes and reward-design history are documented in [docs/reference/DQN.md](docs/reference/DQN.md).
+
 ## Installation
 
 Requires Python 3.11 or newer.
