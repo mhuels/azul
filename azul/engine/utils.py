@@ -15,6 +15,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Modified in this repository by Marcel Hülsberg, 2026.
+# Summary of local modifications:
+# - Renamed `Move` enum to `MoveType` and updated move-string rendering accordingly.
+# - Removed board/player text-rendering helpers from engine utils (now in UI layer).
+# - Applied cleanup/typing-oriented refactors while keeping core move/tile helpers.
 
 from enum import IntEnum
 
