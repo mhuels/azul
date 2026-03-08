@@ -15,7 +15,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additional lineage includes Guang Hu and Ruihan Zhang's AZUL fork.
-# Modified in this repository by Marcel and contributors, 2026.
+# Modified in this repository by Marcel Hülsberg, 2026.
 
 import sys
 import time

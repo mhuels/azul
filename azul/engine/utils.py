@@ -14,7 +14,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Modified in this repository by Marcel and contributors, 2026.
+# Modified in this repository by Marcel Hülsberg, 2026.
 
 from enum import IntEnum
 
