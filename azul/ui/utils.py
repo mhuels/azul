@@ -1,20 +1,16 @@
-"""UI helper utilities for board and player rendering.
-
-SPDX-License-Identifier: GPL-3.0-or-later
-
-Derived from upstream Azul projects in chronological order:
-1) Michelle Blom's AZUL repository.
-2) Guang Hu and Ruihan Zhang's AZUL fork.
-Primary upstream path in Guang Hu/Zhang fork: display_utils.py.
-Additional upstream source in Michelle Blom's repository: utils.py
-(`B2S`, `PlayerToString`, `TileDisplayToString`, `BoardToString`).
-
-Modified in this repository by Marcel Hülsberg, 2026.
-Summary of local modifications:
-- Ported imports to package-local modules (`azul.engine.utils`).
-- Moved text-rendering helpers out of engine utils into this UI module.
-- Kept board geometry/data structures while modernizing Python style.
-"""
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Derived from upstream Azul projects in chronological order:
+# 1) Michelle Blom's AZUL repository.
+# 2) Guang Hu and Ruihan Zhang's AZUL fork.
+# Primary upstream path in Guang Hu/Zhang fork: display_utils.py.
+# Additional upstream source in Michelle Blom's repository: utils.py
+# (`B2S`, `PlayerToString`, `TileDisplayToString`, `BoardToString`).
+# Modified in this repository by Marcel Hülsberg, 2026.
+# Summary of local modifications:
+# - Ported imports to package-local modules (`azul.engine.utils`).
+# - Moved text-rendering helpers out of engine utils into this UI module.
+# - Kept board geometry/data structures while modernizing Python style.
+"""UI helper utilities for board and player rendering."""
 
 from azul.engine.utils import Tile, TileToShortString
 

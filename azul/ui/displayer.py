@@ -1,22 +1,17 @@
-"""UI displayer utilities for Azul.
-
-SPDX-License-Identifier: GPL-3.0-or-later
-
-Derived from upstream projects in chronological order:
-1) Michelle Blom's AZUL repository (core baseline).
-2) Guang Hu and Ruihan Zhang's AZUL fork (GUI/runtime improvements).
-3) Aaron Yau, Alan Ung and Aoqi Zuo's Azul-MCTS-AI fork.
-
-Upstream Yau et al. note:
-- Minor displayer differences and resource format conversion from PNG to GIF.
-
-Modified in this repository by Marcel Hülsberg, 2026.
-Summary of local modifications:
-- Migrated imports and module usage to the current `azul.*` package layout.
-- Added interactive I/O bridge for GUI click events and source/destination selection support.
-- Reworked GUI lifecycle (init/close/continue flow, history navigation, focus handling).
-- Adjusted move/state updates and display refresh behavior for current engine/UI integration.
-"""
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Derived from upstream projects in chronological order:
+# 1) Michelle Blom's AZUL repository (core baseline).
+# 2) Guang Hu and Ruihan Zhang's AZUL fork (GUI/runtime improvements).
+# 3) Aaron Yau, Alan Ung and Aoqi Zuo's Azul-MCTS-AI fork.
+# Upstream Yau et al. note:
+# - Minor displayer differences and resource format conversion from PNG to GIF.
+# Modified in this repository by Marcel Hülsberg, 2026.
+# Summary of local modifications:
+# - Migrated imports and module usage to the current `azul.*` package layout.
+# - Added interactive I/O bridge for GUI click events and source/destination selection support.
+# - Reworked GUI lifecycle (init/close/continue flow, history navigation, focus handling).
+# - Adjusted move/state updates and display refresh behavior for current engine/UI integration.
+"""UI displayer utilities for Azul."""
 
 import copy
 import sys
