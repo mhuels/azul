@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """
 Custom imports module for TensorFlow/Keras with warning suppression.
 This module must be imported before any TensorFlow/Keras code to properly

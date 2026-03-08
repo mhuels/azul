@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 SOURCE_COLOR_SHORTS = frozenset({"B", "Y", "R", "K", "W"})
 
 

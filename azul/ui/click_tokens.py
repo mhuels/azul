@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from typing import Literal
 
 from azul.ui.interaction_tokens import CLICK_CENTER_PREFIX, CLICK_FACTORY_PREFIX

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import h5py
 import numpy as np
 from azul.train.custom_imports import tf

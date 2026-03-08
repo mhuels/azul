@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from azul.engine.advance_model import AdvancePlayer
 from azul.engine.model import GameState, Move
 from azul.train import rl_utils

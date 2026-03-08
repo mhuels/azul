@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 STEP_SOURCE = "source"
 STEP_DESTINATION = "destination"
 
