@@ -56,6 +56,7 @@ make project presentable
     * [X] resources/ -> resources/
     * [X] displayer.py -> ui/displayer.py
   * [X] optional: add licensing information in relevant files that I wrote
+* [X] clean up docs/ folder
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README

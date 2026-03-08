@@ -52,7 +52,7 @@ play time goes down significantly; overhead at higher number of cores as expecte
 
 ## training round convergence
 
-![Training round convergence](dqn_nrounds=6000_converged.png)
+![Training round convergence](images/dqn_nrounds=6000_converged.png)
 
 * converged after ~4000 training rounds
 * at ~3000 training rounds, the policy became unstable (large loss) and stabilized again, but with worse performance
@@ -61,7 +61,7 @@ play time goes down significantly; overhead at higher number of cores as expecte
 
 * [X] improvement idea: the training process should keep a copy of the model with the best performance as well for retrospection (and as later starting point)
 
-![Vertical player](dqn_nrounds=6000_vertical_player.png)
+![Vertical player](images/dqn_nrounds=6000_vertical_player.png)
 
 * peak after ~400 training rounds -> afterwards getting worse again
 * try different reward functions and then epsilon-greedy learning
@@ -96,21 +96,21 @@ play time goes down significantly; overhead at higher number of cores as expecte
 
 **Before bugfix without prepayment**
 
-![Before bugfix without prepayment](dqn_rounds=42000_no_prepayment.png)
+![Before bugfix without prepayment](images/dqn_rounds=42000_no_prepayment.png)
 
 </td>
 <td>
 
 **After bugfix with 50% prepayment**
 
-![After bugfix with 50% prepayment](dqn_rounds=42000_bug_fixed.png)
+![After bugfix with 50% prepayment](images/dqn_rounds=42000_bug_fixed.png)
 
 </td>
 <td>
 
 **After second bugfix with 50% prepayment**
 
-![After second bugfix with 50% prepayment](dqn_rounds=42000_bug_fixed2.png)
+![After second bugfix with 50% prepayment](images/dqn_rounds=42000_bug_fixed2.png)
 
 </td>
 </tr>
@@ -121,7 +121,7 @@ play time goes down significantly; overhead at higher number of cores as expecte
 * use real scores of the game engine as reward 
 * boosts average score from 55 -> 62 (40k training rounds -> score = 58, 50k+ training rounds -> score = 62)
 
-![Real game scores](dqn_rounds=40k_delayed_rewards.png)
+![Real game scores](images/dqn_rounds=40k_delayed_rewards.png)
 
 * play style inspection:
   * prioritizes middle column and row 1+2 then builds row 3 from middle outward (for small points)
