@@ -24,22 +24,22 @@ azul --help
 
 ## How-To: Play
 
-Play one game (interactive vs default DQN model):
+Play one game (interactive vs latest DQN model):
 
 ```bash
 azul play
 ```
 
-Run multiple games without GUI:
+Let a DQN model play against another one (e.g. a naive one):
 
 ```bash
-azul play --num-games 20 --displayer none
+azul play --p1 dqn --p2 naive
 ```
 
-Play naive vs a specific DQN version alias:
+Run multiple games without GUI (useful for model vs model scenarios):
 
 ```bash
-azul play --p1 naive --p2 dqn:v5 --displayer text
+azul play --p1 dqn --p2 naive --num-games 20 --displayer none
 ```
 
 Play with an explicit model file:
