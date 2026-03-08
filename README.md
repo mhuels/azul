@@ -18,7 +18,7 @@ The project now exposes a single CLI with three subcommands:
 ## About This Project
 
 The training pipeline went through several iterations, including interactive training loops, reward-function bug fixes, and a shift to delayed rewards based on real game score.
-Those changes improved policy quality substantially and produced the current best checkpoint (`dqn:v5` in the table below).
+Those changes improved policy quality substantially and produced the current best checkpoint (`dqn:v5` in the [table below](#model-progression)).
 
 For deeper experiment notes and plots, see [docs/reference/model_performance.md](docs/reference/model_performance.md).
 
