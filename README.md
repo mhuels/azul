@@ -52,7 +52,7 @@ Visualize the latest training run:
 azul visualize
 ```
 
-Training artifacts are stored in `models/` by default (or in `AZUL_MODELS_DIR` if set).
+Training artifacts are stored in `models/` by default (or in `AZUL_MODELS_DIR` if set; see [Configuration](#configuration)).
 
 Let the freshly trained model play against another policy (dqn:dev defaults to the newest model):
 
