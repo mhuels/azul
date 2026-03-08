@@ -8,13 +8,19 @@ The project exposes a single CLI with three subcommands:
 - `azul train`
 - `azul visualize`
 
-## Quick Start
+## Installation
 
-Install in editable mode:
+Requires Python 3.11 or newer.
+
+Create and activate a virtual environment, then install the project:
 
 ```bash
+python -m venv .venv
+. .venv/bin/activate
 pip install -e .
 ```
+
+## Quick Start
 
 Show CLI help:
 
