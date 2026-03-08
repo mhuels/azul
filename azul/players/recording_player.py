@@ -192,11 +192,11 @@ class RecordingPlayer:
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
         move = self._base.SelectMove(moves, game_state)
         if self.enabled:
-            s, s_labels = rl_utils.encode_state(game_state)
+            s, s_labels = rl_utils.encode_state(game_state, player_id=self._base.id)
             a = rl_utils.encode_action(move)
             a_mask = rl_utils.encode_legal_mask(moves)
             if self.reward_timing == RewardTiming.IMMEDIATE:
-                R = rl_utils.reward_for_move(game_state=game_state, move=move)
+                R = rl_utils.reward_for_move(game_state=game_state, move=move, player_id=self._base.id)
             else:
                 R = 0.0  # delayed reward to be filled later
             # Get Q-value from DQNPlayer if available

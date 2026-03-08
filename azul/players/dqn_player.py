@@ -18,7 +18,7 @@ class DQNPlayer(AdvancePlayer):
         self.last_q_chosen: float = float('nan')  # Store the Q-value of the last chosen action
 
     def SelectMove(self, moves: list[Move], game_state: GameState) -> Move:
-        s, _ = rl_utils.encode_state(game_state)
+        s, _ = rl_utils.encode_state(game_state, player_id=self.id)
         mask = rl_utils.encode_legal_mask(moves)
         action_idx, self.last_q_chosen = rl_utils.policy(model=self.model, s=s, mask=mask, epsilon=self.epsilon)
         best_move = rl_utils.decode_action(action_idx, moves)

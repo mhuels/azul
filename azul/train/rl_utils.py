@@ -7,7 +7,7 @@ from azul.train.custom_imports import keras, tf
 from azul.engine.utils import MoveType, Tile
 
 
-def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
+def encode_state(game_state: GameState, player_id: int = 0, normalize: bool = True) -> np.ndarray:
     """
     :return: flattened state vector
     :rtype: ndarray (shape=(N,))
@@ -29,24 +29,24 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
         labels["center"][0, color_id] = f"center_color{color_id}"
     matrices["1st_player_taken"] = np.array([1.0 if game_state.first_player_taken else 0.0], dtype=np.float32)
     labels["1st_player_taken"] = np.array(["1st_player_taken"], dtype=object)
-    player1 = game_state.players[0]
-    matrices["pattern_color"] = np.zeros((len(player1.lines_tile), num_colors), dtype=np.float32)
-    labels["pattern_color"] = np.zeros((len(player1.lines_tile), num_colors), dtype=object)
-    for line_idx, tile_type in enumerate(player1.lines_tile):
+    player_state = game_state.players[player_id]
+    matrices["pattern_color"] = np.zeros((len(player_state.lines_tile), num_colors), dtype=np.float32)
+    labels["pattern_color"] = np.zeros((len(player_state.lines_tile), num_colors), dtype=object)
+    for line_idx, tile_type in enumerate(player_state.lines_tile):
         if tile_type != -1:
             matrices["pattern_color"][line_idx, tile_type] = 1.0
         for color_id in range(num_colors):
             labels["pattern_color"][line_idx, color_id] = f"line{line_idx}_color{color_id}"
-    matrices["pattern_fill"] = np.array(player1.lines_number, dtype=np.float32)
-    labels["pattern_fill"] = np.array([f"line{idx}_fill" for idx in range(len(player1.lines_number))], dtype=object)
-    matrices["wall"] = player1.grid_state.astype(np.float32)
+    matrices["pattern_fill"] = np.array(player_state.lines_number, dtype=np.float32)
+    labels["pattern_fill"] = np.array([f"line{idx}_fill" for idx in range(len(player_state.lines_number))], dtype=object)
+    matrices["wall"] = player_state.grid_state.astype(np.float32)
     labels["wall"] = np.zeros((5, 5), dtype=object)
     for line_idx in range(5):
         for col_idx in range(5):
             labels["wall"][line_idx, col_idx] = f"wall_line{line_idx}_col{col_idx}"
-    matrices["floor"] = np.array([player1.floor], dtype=np.float32)
-    labels["floor"] = np.array([f"floor{i}" for i in range(len(player1.floor))], dtype=object)
-    matrices["score"] = np.array([player1.score], dtype=np.float32)
+    matrices["floor"] = np.array([player_state.floor], dtype=np.float32)
+    labels["floor"] = np.array([f"floor{i}" for i in range(len(player_state.floor))], dtype=object)
+    matrices["score"] = np.array([player_state.score], dtype=np.float32)
     labels["score"] = np.array(["score"], dtype=object)
     # TODO: opponent info
     matrices["round_count"] = np.array([game_state.round_count], dtype=np.float32)
@@ -67,12 +67,12 @@ def encode_state(game_state: GameState, normalize: bool = True) -> np.ndarray:
     return s, s_labels
 
 
-def reward_for_move(game_state: GameState, move: Move, prepay_ratio: float = 0.5) -> float:
+def reward_for_move(game_state: GameState, move: Move, player_id: int = 0, prepay_ratio: float = 0.5) -> float:
     assert 0.0 <= prepay_ratio <= 1.0
     reward = 0.
     move_type, fid, tgrab = move
     pline_dest = tgrab.pattern_line_dest  # also row index in wall
-    player_state = game_state.players[0]
+    player_state = game_state.players[player_id]
     col = int(player_state.grid_scheme[pline_dest, tgrab.tile_type])
     expected_reward_for_line_completion = float(
         player_state._score_for_placing_tile(row=pline_dest, col=col) +
