@@ -5,12 +5,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 Derived from upstream Azul projects in chronological order:
 1) Michelle Blom's AZUL repository.
 2) Guang Hu and Ruihan Zhang's AZUL fork.
-Original upstream path in Guang Hu/Zhang fork: display_utils.py.
+Primary upstream path in Guang Hu/Zhang fork: display_utils.py.
+Additional upstream source in Michelle Blom's repository: utils.py
+(`B2S`, `PlayerToString`, `TileDisplayToString`, `BoardToString`).
 
 Modified in this repository by Marcel Hülsberg, 2026.
 Summary of local modifications:
 - Ported imports to package-local modules (`azul.engine.utils`).
-- Added text rendering helpers for board/player/tile displays.
+- Moved text-rendering helpers out of engine utils into this UI module.
 - Kept board geometry/data structures while modernizing Python style.
 """
 
