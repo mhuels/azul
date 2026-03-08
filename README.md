@@ -24,6 +24,8 @@ For deeper experiment notes and plots, see [docs/reference/model_performance.md]
 
 ## DQN Approach (At a Glance)
 
+A DQN (Deep Q-Network) is used as the learning-based policy model in this project.
+
 - Learn a Q-function `Q(s, a)` with a neural network and choose actions via `argmax_a Q(s, a)`.
 - Generate replay tuples `(s, a, r, s')` from self-play and train with Bellman-style targets.
 - Use reward signals at decision time; the current best-performing setup uses delayed rewards from real game scores.
