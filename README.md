@@ -3,7 +3,7 @@
 Azul game engine and reinforcement-learning experiments.
 
 I started this project to apply reinforcement learning to a board game I genuinely like.
-The initial base came from the Azul repository by Yau et al., including earlier forks by Hu et al. and Michelle Blom.
+The initial base came from [Azul-MCTS-AI by Yau et al.](https://github.com/mgsweet/Azul-MCTS-AI), including earlier forks by [Guang Hu and Ruihan Zhang](https://github.com/guanghuhappysf128/AZUL) and [Michelle Blom](https://github.com/michelleblom/AZUL).
 From there, I iterated on the codebase to run my own experiments, fix issues, and improve training behavior.
 
 As model quality improved, the focus expanded from experimentation to usability: a clean command-line interface for training new models, visualizing training progress, and playing games against different policies.
