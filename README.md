@@ -28,7 +28,7 @@ A DQN (Deep Q-Network) is used as the learning-based policy model in this projec
 
 - Learn a Q-function `Q(s, a)` with a neural network and choose actions via `argmax_a Q(s, a)`.
 - Generate replay tuples `(s, a, r, s')` from games against a baseline policy (currently `naive`) and train with Bellman-style targets.
-- Use reward signals at decision time; the current best-performing setup uses delayed rewards from real game scores.
+- Emit a reward signal for every decision; in the delayed-reward setup, many intermediate signals are `0` and non-zero rewards come when real game scoring events occur.
 - Iterate play/train rounds, then validate by average score and win rate against baseline opponents.
 
 Early design notes and reward-design history are documented in [docs/reference/DQN.md](docs/reference/DQN.md).
