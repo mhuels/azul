@@ -11,6 +11,11 @@ Upstream Yau et al. note:
 - Minor displayer differences and resource format conversion from PNG to GIF.
 
 Modified in this repository by Marcel Hülsberg, 2026.
+Summary of local modifications:
+- Migrated imports and module usage to the current `azul.*` package layout.
+- Added interactive I/O bridge for GUI click events and source/destination selection support.
+- Reworked GUI lifecycle (init/close/continue flow, history navigation, focus handling).
+- Adjusted move/state updates and display refresh behavior for current engine/UI integration.
 """
 
 import copy
