@@ -22,14 +22,10 @@ The upstream repositories below are listed in chronological order of influence.
 - Notable upstream delta: minor displayer differences and resource format conversion from PNG to GIF.
 - License: treated as GPL-3.0-or-later-compatible project lineage.
 
-## Files/areas in this repository with explicit third-party lineage
+## Files/areas with third-party lineage
 
-- `azul/ui/displayer.py`:
-  - Derived through the lineage above.
-  - Includes Yau et al. note about minor displayer differences and PNG->GIF resource conversion.
-- `resources/`:
-  - Resource assets include material derived from the upstream lineage above.
-  - Yau et al. fork includes conversion of resources from PNG to GIF.
+- `azul/ui/displayer.py`
+- `resources/`
 
 ## Local modifications
 
