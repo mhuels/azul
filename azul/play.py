@@ -9,9 +9,11 @@ Original upstream path in Guang Hu/Zhang fork: runner.py.
 
 Modified in this repository by Marcel Hülsberg, 2026.
 Summary of local modifications:
-- Replaced legacy script-style CLI runner with typed `run(...)` orchestration API.
+- Replaced legacy script-style runner with typed `run(...)` orchestration.
+- Removed legacy replay/load-agent/log-file code paths and `optparse`-based CLI handling.
 - Added `PlayerSpec` resolution for `interactive`/`naive`/`dqn` player modes.
-- Added registered-model alias resolution, game KPIs, and recording sink integration.
+- Added registered-model alias/default resolution (`dqn:vN`, `dqn:dev`, explicit model paths).
+- Added per-game recording sink updates and aggregated KPI reporting across runs.
 """
 
 from pathlib import Path
