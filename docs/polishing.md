@@ -58,7 +58,7 @@ make project presentable
   * [X] optional: add licensing information in relevant files that I wrote
 * [X] clean up docs/ folder
 * [X] add how-tos to README
-* [ ] create narrative for README (purpose, story via docs/model_performance)
+* [X] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
 
 # Definitions

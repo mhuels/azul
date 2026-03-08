@@ -2,11 +2,24 @@
 
 Azul game engine and reinforcement-learning experiments.
 
-The project exposes a single CLI with three subcommands:
+I started this project to apply reinforcement learning to a board game I genuinely like.
+The initial base came from the Azul repository by Yau et al., including earlier forks by Hu et al. and Michelle Blom.
+From there, I iterated on the codebase to run my own experiments, fix issues, and improve training behavior.
+
+As model quality improved, the focus expanded from experimentation to usability: a clean command-line interface for training new models, visualizing training progress, and playing games against different policies.
+
+The project now exposes a single CLI with three subcommands:
 
 - `azul play`
 - `azul train`
 - `azul visualize`
+
+## About This Project
+
+The training pipeline went through several iterations, including interactive training loops, reward-function bug fixes, and a shift to delayed rewards based on real game score.
+Those changes improved policy quality substantially and produced the current best checkpoint (`dqn:v5` in the table below).
+
+For deeper experiment notes and plots, see [docs/reference/model_performance.md](docs/reference/model_performance.md).
 
 ## Installation
 
