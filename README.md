@@ -2,33 +2,111 @@
 
 Azul game engine and reinforcement-learning experiments.
 
-This repository is currently being polished. The immediate focus is a cleaner public interface for:
+The project exposes a single CLI with three subcommands:
 
-- playing games (`play`)
-- training a DQN agent (`train`)
-- visualizing training runs (`visualize`)
+- `azul play`
+- `azul train`
+- `azul visualize`
 
-## Current Status
+## Quick Start
 
-- Core game engine and DQN training code are present.
-- Legacy scripts and interfaces are being removed/refactored.
-- A unified `azul` CLI and improved documentation are planned next.
+Install in editable mode:
+
+```bash
+pip install -e .
+```
+
+Show CLI help:
+
+```bash
+azul --help
+```
+
+## How-To: Play
+
+Play one game (interactive vs default DQN model):
+
+```bash
+azul play
+```
+
+Run multiple games without GUI:
+
+```bash
+azul play --num-games 20 --displayer none
+```
+
+Play naive vs a specific DQN version alias:
+
+```bash
+azul play --p1 naive --p2 dqn:v5 --displayer text
+```
+
+Play with an explicit model file:
+
+```bash
+azul play --p1 interactive --p2 dqn:models/my_model.keras
+```
+
+## How-To: Train
+
+Run training with defaults:
+
+```bash
+azul train
+```
+
+Run a shorter debug-style training setup:
+
+```bash
+azul train --training-rounds 100 --games-per-round 8 --epochs-per-round 5 --debug
+```
+
+Continue training from an existing model:
+
+```bash
+azul train --init-model models/DQN_128x128_nrounds=500_20260112-183112.keras
+```
+
+Validate config without starting model initialization:
+
+```bash
+azul train --dry
+```
+
+## How-To: Visualize
+
+Visualize the latest training history JSON from `AZUL_MODELS_DIR` (default: `models/`):
+
+```bash
+azul visualize
+```
+
+Visualize a specific run:
+
+```bash
+azul visualize models/DQN_128x128_nrounds=500_20260112-183112.json
+```
+
+Save plot to PNG:
+
+```bash
+azul visualize models/DQN_128x128_nrounds=500_20260112-183112.json --save --output-png models/run500.png
+```
 
 ## Testing
 
 Run all tests:
 
 ```bash
-pytest
+pytest -q
 ```
 
 Run non-slow tests only:
 
 ```bash
-pytest -m "not slow"
+pytest -q -m "not slow"
 ```
-
-More complete usage documentation and project narrative will be added as part of the polishing roadmap in `docs/polishing.md`.
 
 ## Model Progression
 
