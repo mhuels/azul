@@ -1,6 +1,7 @@
 # Azul
 
 Azul game engine and reinforcement-learning experiments.
+The board game itself was developed by Michael Kiesling and released by Plan B Games ([Azul on Wikipedia](https://en.wikipedia.org/wiki/Azul_(board_game))).
 
 I started this project to apply reinforcement learning to a board game I genuinely like.
 The initial base came from [Azul-MCTS-AI by Yau et al.](https://github.com/mgsweet/Azul-MCTS-AI), including earlier forks by [Guang Hu and Ruihan Zhang](https://github.com/guanghuhappysf128/AZUL) and [Michelle Blom](https://github.com/michelleblom/AZUL).
