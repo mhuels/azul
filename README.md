@@ -172,10 +172,13 @@ azul train --debug
 
 - Extend the game state representations (embeddings) to include opponent-aware features.
 - Compare reward variants (for example optional win bonus) against the delayed-score baseline.
+- Extend azul train to support configurable training opponents beyond naive (for example DQN checkpoints and mixed-opponent schedules).
 
 ### Stretch Goals
 
 - Add optional self-play training modes and compare them against naive-opponent training.
+- Add an optional move-evaluation assist mode for interactive players, showing live value estimates for currently legal actions.
+- Add optional GPU-backed DQN training and benchmark it against the current CPU setup.
 
 ## Testing
 
