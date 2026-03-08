@@ -41,7 +41,7 @@ make project presentable
 * [X] integrate interactive player (accept actions via command line)
 * [X] overhaul `azul train` parameters (add missing ones)
 * [X] check in currently best performing model (choose as default for --p2)
-* [ ] update licensing information
+* [X] update licensing information
   * [X] is LICENSE still up-to-date? -> yes
   * [X] document modifications in licensing headers from Michelle Blom's files (https://github.com/michelleblom/AZUL)
     * [X] engine/model.py -> model.py
@@ -55,7 +55,7 @@ make project presentable
   * [X] add licensing headers including modifications in files from Aaron Yau, Alan Ung and Aoqi Zuo (https://github.com/mgsweet/Azul-MCTS-AI)
     * [X] resources/ -> resources/
     * [X] displayer.py -> ui/displayer.py
-  * [ ] optional: add licensing information in relevant files that I wrote
+  * [X] optional: add licensing information in relevant files that I wrote
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
 * [ ] add roadmap to README
