@@ -54,6 +54,12 @@ azul visualize
 
 Training artifacts are stored in `models/` by default (or in `AZUL_MODELS_DIR` if set).
 
+Let the freshly trained model play against another policy (dqn:dev defaults to the newest model):
+
+```bash
+azul play --p1 dqn:dev --p2 dqn
+```
+
 ## How-To: Play
 
 Play one game (interactive vs latest DQN model):
@@ -133,8 +139,6 @@ Example:
 ```bash
 export AZUL_MODELS_DIR=/path/to/azul-models
 azul train --debug
-azul visualize
-azul play --p1 dqn:dev --p2 naive
 ```
 
 ## Testing
