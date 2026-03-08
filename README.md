@@ -28,6 +28,32 @@ Show CLI help:
 azul --help
 ```
 
+Verify subcommand wiring:
+
+```bash
+azul play --help
+```
+
+Run one quick non-interactive game:
+
+```bash
+azul play --p1 dqn --p2 naive --displayer none
+```
+
+Run a small smoke training run:
+
+```bash
+azul train --debug
+```
+
+Visualize the latest training run:
+
+```bash
+azul visualize
+```
+
+Training artifacts are stored in `models/` by default (or in `AZUL_MODELS_DIR` if set).
+
 ## How-To: Play
 
 Play one game (interactive vs latest DQN model):
