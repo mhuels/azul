@@ -14,8 +14,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Modified in this repository by Marcel Hülsberg, 2026.
 # Original upstream path in Guang Hu/Zhang fork: naive_player.py.
+# Modified in this repository by Marcel Hülsberg, 2026.
 # Summary of local modifications: imports/class wiring updated for package layout.
 
 from azul.engine.advance_model import AdvancePlayer
