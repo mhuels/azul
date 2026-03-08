@@ -13,6 +13,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Additional lineage includes Guang Hu and Ruihan Zhang's AZUL fork.
+# Modified in this repository by Marcel and contributors, 2026.
+
 import sys
 import time
 

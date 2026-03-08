@@ -1,3 +1,14 @@
+"""UI helper utilities for board and player rendering.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Derived from upstream Azul projects in chronological order:
+1) Michelle Blom's AZUL repository.
+2) Guang Hu and Ruihan Zhang's AZUL fork.
+
+Modified in this repository by Marcel and contributors, 2026.
+"""
+
 from azul.engine.utils import Tile, TileToShortString
 
 
