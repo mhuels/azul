@@ -41,7 +41,7 @@ Use a stable project area, e.g.:
 - `train`
 - `visualize`
 - `tests`
-- `docs`
+- `readme`
 
 If no single scope fits, omit it:
 - `chore: run formatter on touched files`
