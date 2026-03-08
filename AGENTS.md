@@ -10,17 +10,17 @@
   compat concerns unless explicitly requested).
 
 ## Commit Message Guide
-                                                                           
+
 Format all commit subjects as:
 
-`type(scope): imperative summary`                                                 
+`type(scope): imperative summary`
+
 
 Examples:
 - `cleanup(engine): remove legacy replay code path`
 - `refactor(cli): split parser construction by subcommand`
 - `fix(train): handle missing model path with clear error`
 - `test(cli): add smoke test for azul train`
-- `docs(polishing): mark completed cleanup tasks`
 - `chore(packaging): add pyproject console entrypoint`
 
 ### Types
@@ -36,6 +36,7 @@ Examples:
 ### Scope
 
 Use a stable project area, e.g.:
+
 - `engine`
 - `cli`
 - `train`
@@ -43,7 +44,8 @@ Use a stable project area, e.g.:
 - `tests`
 - `readme`
 
-If no single scope fits, omit it:
+If no single scope fits, omit it. Example:
+
 - `chore: run formatter on touched files`
 
 ### Subject rules
