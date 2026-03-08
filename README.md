@@ -166,6 +166,17 @@ export AZUL_MODELS_DIR=/path/to/azul-models
 azul train --debug
 ```
 
+## Roadmap
+
+### Near-Term
+
+- Extend the game state representations (embeddings) to include opponent-aware features.
+- Compare reward variants (for example optional win bonus) against the delayed-score baseline.
+
+### Stretch Goals
+
+- Add optional self-play training modes and compare them against naive-opponent training.
+
 ## Testing
 
 Run all tests:

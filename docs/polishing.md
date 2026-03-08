@@ -59,7 +59,7 @@ make project presentable
 * [X] clean up docs/ folder
 * [X] add how-tos to README
 * [X] create narrative for README (purpose, story via docs/model_performance)
-* [ ] add roadmap to README
+* [X] add roadmap to README
 
 # Definitions
 
