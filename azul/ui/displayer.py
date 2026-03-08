@@ -10,7 +10,7 @@ Derived from upstream projects in chronological order:
 Upstream Yau et al. note:
 - Minor displayer differences and resource format conversion from PNG to GIF.
 
-Modified in this repository by Marcel Hülsberg.
+Modified in this repository by Marcel Hülsberg, 2026.
 """
 
 import copy

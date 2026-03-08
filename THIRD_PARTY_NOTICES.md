@@ -24,6 +24,13 @@ The upstream repositories below are listed in chronological order of influence.
 
 ## Files/areas with third-party lineage
 
+- `azul/engine/model.py`
+- `azul/engine/utils.py`
+- `azul/engine/advance_model.py`
+- `azul/players/naive_player.py`
+- `azul/players/interactive_player.py`
+- `azul/play.py`
+- `azul/ui/utils.py`
 - `azul/ui/displayer.py`
 - `resources/`
 
