@@ -120,6 +120,23 @@ Visualize a specific run:
 azul visualize models/DQN_128x128_nrounds=500_20260112-183112.json
 ```
 
+## Configuration
+
+### Environment Variables
+
+- `AZUL_MODELS_DIR`: Directory used to read and write model/training artifacts.
+  - default: `models/`
+  - used by: `azul train`, `azul visualize`, and model alias resolution in `azul play` (right now only `dqn:dev`)
+
+Example:
+
+```bash
+export AZUL_MODELS_DIR=/path/to/azul-models
+azul train --debug
+azul visualize
+azul play --p1 dqn:dev --p2 naive
+```
+
 ## Testing
 
 Run all tests:
