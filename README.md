@@ -33,6 +33,14 @@ A DQN (Deep Q-Network) is used as the learning-based policy model in this projec
 
 Early design notes and reward-design history are documented in [docs/reference/DQN.md](docs/reference/DQN.md).
 
+## AI-Assisted Development
+
+This project was developed with AI assistance.
+Early iterations used GitHub Copilot, and later work used Codex CLI.
+
+The repository includes `AGENTS.md`, which documents collaboration instructions for agent-assisted edits in this codebase.
+Final technical decisions, reviews, and acceptance remained with the project maintainer.
+
 ## Installation
 
 Requires Python 3.11 or newer.
