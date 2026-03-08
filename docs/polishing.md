@@ -43,18 +43,18 @@ make project presentable
 * [X] check in currently best performing model (choose as default for --p2)
 * [ ] update licensing information
   * [X] is LICENSE still up-to-date? -> yes
-  * [ ] document modifications in licensing headers from Michelle Blom's files (https://github.com/michelleblom/AZUL)
-    * [ ] engine/model.py -> model.py
-    * [ ] players/naive_player.py -> naive_player.py
-    * [ ] engine/utils.py -> utils.py
-  * [ ] add licensing headers including modifications in files from Guang Hu and Ruihan Zhang (https://github.com/guanghuhappysf128/AZUL)
-    * [ ] engine/advance_model.py -> advance_model.py
-    * [ ] ui/utils.py -> display_utils.py
-    * [ ] players/interactive_player.py -> iplayer.py
-    * [ ] play.py -> runner.py
-  * [ ] add licensing headers including modifications in files from Aaron Yau, Alan Ung and Aoqi Zuo (https://github.com/mgsweet/Azul-MCTS-AI)
-    * [ ] resources/ -> resources/
-    * [ ] displayer.py -> ui/displayer.py
+  * [X] document modifications in licensing headers from Michelle Blom's files (https://github.com/michelleblom/AZUL)
+    * [X] engine/model.py -> model.py
+    * [X] players/naive_player.py -> naive_player.py
+    * [X] engine/utils.py -> utils.py
+  * [X] add licensing headers including modifications in files from Guang Hu and Ruihan Zhang (https://github.com/guanghuhappysf128/AZUL)
+    * [X] engine/advance_model.py -> advance_model.py
+    * [X] ui/utils.py -> display_utils.py
+    * [X] players/interactive_player.py -> iplayer.py
+    * [X] play.py -> runner.py
+  * [X] add licensing headers including modifications in files from Aaron Yau, Alan Ung and Aoqi Zuo (https://github.com/mgsweet/Azul-MCTS-AI)
+    * [X] resources/ -> resources/
+    * [X] displayer.py -> ui/displayer.py
   * [ ] optional: add licensing information in relevant files that I wrote
 * [ ] add how-tos to README
 * [ ] create narrative for README (purpose, story via docs/model_performance)
