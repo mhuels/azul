@@ -1,21 +1,17 @@
-"""Runtime orchestration for the `azul play` command.
-
-SPDX-License-Identifier: GPL-3.0-or-later
-
-Derived from upstream Azul projects in chronological order:
-1) Michelle Blom's AZUL repository.
-2) Guang Hu and Ruihan Zhang's AZUL fork.
-Original upstream path in Guang Hu/Zhang fork: runner.py.
-
-Modified in this repository by Marcel Hülsberg, 2026.
-Summary of local modifications:
-- Replaced legacy script-style runner with typed `run(...)` orchestration.
-- Removed legacy replay/load-agent/log-file code paths and `optparse`-based CLI handling.
-- Added `PlayerSpec` resolution for `interactive`/`naive`/`dqn` player modes.
-- Added registered-model alias/default resolution (`dqn:vN`, `dqn:dev`, explicit model paths).
-- Extended `run(...)` parameters for training/evaluation reuse (e.g. `epsilon`, `reward_timing`).
-- Added per-game recording sink updates and aggregated KPI reporting across runs.
-"""
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Derived from upstream Azul projects in chronological order:
+# 1) Michelle Blom's AZUL repository.
+# 2) Guang Hu and Ruihan Zhang's AZUL fork.
+# Original upstream path in Guang Hu/Zhang fork: runner.py.
+# Modified in this repository by Marcel Hülsberg, 2026.
+# Summary of local modifications:
+# - Replaced legacy script-style runner with typed `run(...)` orchestration.
+# - Removed legacy replay/load-agent/log-file code paths and `optparse`-based CLI handling.
+# - Added `PlayerSpec` resolution for `interactive`/`naive`/`dqn` player modes.
+# - Added registered-model alias/default resolution (`dqn:vN`, `dqn:dev`, explicit model paths).
+# - Extended `run(...)` parameters for training/evaluation reuse (e.g. `epsilon`, `reward_timing`).
+# - Added per-game recording sink updates and aggregated KPI reporting across runs.
+"""Runtime orchestration for the `azul play` command."""
 
 from pathlib import Path
 import secrets
