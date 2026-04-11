@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 from tqdm import tqdm
 
-from azul.config import get_models_dir
+from azul.config import AZUL_REGISTERED_MODELS_DIR, get_models_dir
 from azul.engine.advance_model import AdvanceGameRunner, AdvancePlayer
 from azul.players.interactive_player import InteractivePlayer
 from azul.ui.displayer import GUIGameDisplayer, TextGameDisplayer
@@ -29,9 +29,6 @@ from azul.players.recording_player import RecordingPlayer, Sink
 from azul.train import rl_utils
 from azul.train.custom_imports import keras
 from azul.types import DisplayerMode, PlayerType, RewardTiming
-
-REGISTERED_MODELS_DIR = Path("models_registered")
-
 
 @dataclass
 class PlayerSpec:
@@ -232,7 +229,7 @@ def _find_latest_local_model_path() -> Path:
 
 def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
     if len(model_ref) >= 2 and model_ref.startswith("v") and model_ref[1:].isdigit():
-        alias_path = REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
+        alias_path = AZUL_REGISTERED_MODELS_DIR / f"dqn_{model_ref}.keras"
         if not alias_path.is_file():
             raise FileNotFoundError(f"Registered model alias '{PlayerType.DQN.value}:{model_ref}' for {option_name} "
                                     f"not found (expected file: '{alias_path}').")
@@ -241,16 +238,17 @@ def _resolve_dqn_model_ref(model_ref: str, option_name: str) -> Path:
 
 
 def _find_default_registered_model_path() -> Path:
-    return REGISTERED_MODELS_DIR / f"dqn_v{_find_latest_registered_model_version('default dqn player')}.keras"
+    return AZUL_REGISTERED_MODELS_DIR / f"dqn_v{_find_latest_registered_model_version('default dqn player')}.keras"
 
 
 def _find_latest_registered_model_version(option_name: str) -> int:
     versions = sorted(
-        int(path.stem.replace("dqn_v", "", 1)) for path in REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
+        int(path.stem.replace("dqn_v", "", 1)) for path in AZUL_REGISTERED_MODELS_DIR.glob("dqn_v*.keras")
         if path.is_file() and path.stem.replace("dqn_v", "", 1).isdigit())
     if not versions:
-        raise FileNotFoundError(f"No registered model file found in '{REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
-                                f"for {option_name}.")
+        raise FileNotFoundError(
+            f"No registered model file found in '{AZUL_REGISTERED_MODELS_DIR}' (expected dqn_v*.keras) "
+            f"for {option_name}.")
     return versions[-1]
 
 

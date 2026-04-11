@@ -24,6 +24,7 @@ except ImportError:  # pragma: no cover - non-Windows fallback
     msvcrt = None
 
 from azul.ui.click_tokens import TILE_INDEX_TO_SHORT, click_id_for_factory_tile
+from azul.config import AZUL_RESOURCES_DIR
 from azul.ui.click_events import ClickEventBroker
 from azul.ui.interactive_io import InteractiveIO
 from azul.ui.interaction_tokens import CLICK_QUIT_BUTTON, floor_line_click_id, pattern_line_click_id
@@ -74,6 +75,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._source_slot_widgets: dict[str, tkinter.Widget] = {}
         self._highlighted_source_token: str | None = None
         self._click_events = ClickEventBroker()
+        self._window_icon = None
 
     def SetGameProgress(self, current_game_index: int, total_games: int):
         self.current_game_index = current_game_index
@@ -100,22 +102,23 @@ class GUIGameDisplayer(GameDisplayer):
         self.root = tkinter.Tk()
         self.center_token = True
         self.root.title("AZUL assignment ------ COMP90054 AI Planning for Autononmy")
-        self.root.tk.call('wm', 'iconphoto', self.root._w, tkinter.PhotoImage(file='resources/azul_bpj_icon.gif'))
+        self._window_icon = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "azul_bpj_icon.gif"))
+        self.root.tk.call('wm', 'iconphoto', self.root._w, self._window_icon)
         self.root.geometry("1300x700")
         # self.root.resizable(width=False, height=False)
 
     def _load_assets(self):
         self.tile_images = []
-        self.tile_images.append(tkinter.PhotoImage(file="resources/blue_tile_mini.gif"))
-        self.tile_images.append(tkinter.PhotoImage(file="resources/yellow_tile_mini.gif"))
-        self.tile_images.append(tkinter.PhotoImage(file="resources/red_tile_mini.gif"))
-        self.tile_images.append(tkinter.PhotoImage(file="resources/black_tile_mini.gif"))
-        self.tile_images.append(tkinter.PhotoImage(file="resources/white_tile_mini.gif"))
-        self.tile_images.append(tkinter.PhotoImage(file="resources/start_tile_mini.gif"))
-        self.tile_images.append(tkinter.PhotoImage(file="resources/penalty_tile_mini.gif"))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "blue_tile_mini.gif")))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "yellow_tile_mini.gif")))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "red_tile_mini.gif")))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "black_tile_mini.gif")))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "white_tile_mini.gif")))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "start_tile_mini.gif")))
+        self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "penalty_tile_mini.gif")))
 
-        self.player_borad_img = tkinter.PhotoImage(file="resources/player_board_mini.gif")
-        self.m_img = tkinter.PhotoImage(file="resources/multiplication_mini.gif")
+        self.player_borad_img = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "player_board_mini.gif"))
+        self.m_img = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "multiplication_mini.gif"))
 
     def _build_factory_panel(self):
         # factory
@@ -621,6 +624,7 @@ class GUIGameDisplayer(GameDisplayer):
         self._source_slot_widgets = {}
         self._highlighted_source_token = None
         self._click_events.clear()
+        self._window_icon = None
 
 
 class TextGameDisplayer(GameDisplayer):
