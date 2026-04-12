@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import argparse
+from importlib.metadata import version
 from pathlib import Path
+import tomllib
 
 from azul.train.config import TrainConfig, add_train_cli_arguments
 from azul.types import DisplayerMode, PlayerType, RewardTiming
@@ -23,11 +25,19 @@ def build_parser() -> argparse.ArgumentParser:
                 "  azul train --debug\n"
                 "  azul visualize"),
     )
+    parser.add_argument("--version", "-v", action="version", version=f"%(prog)s {_project_version()}")
     subparsers = parser.add_subparsers(dest="command", required=True)
     build_parser_play(subparsers)
     build_parser_train(subparsers)
     build_parser_visualize(subparsers)
     return parser
+
+
+def _project_version() -> str:
+    pyproject_path = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    if pyproject_path.is_file():
+        return str(tomllib.loads(pyproject_path.read_text())["project"]["version"])
+    return version("azul")
 
 
 def build_parser_play(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParser:
@@ -93,11 +103,9 @@ def build_parser_train(subparsers: argparse._SubParsersAction) -> argparse.Argum
         "--max-processes",
         type=int,
         default=None,
-        help=(
-            "Maximum number of worker processes for self-play "
-            "(default: use all available CPUs). "
-            "Effective process count is capped by --games-per-round."
-        ),
+        help=("Maximum number of worker processes for self-play "
+              "(default: use all available CPUs). "
+              "Effective process count is capped by --games-per-round."),
     )
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
     parser.add_argument(
