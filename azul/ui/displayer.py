@@ -36,6 +36,29 @@ from azul.ui.utils import PlayerBoard, PlayerToString
 FLOOR_LINE_INDEX = 5
 
 
+def _to_rgb(pixel):
+    if isinstance(pixel, tuple):
+        return pixel
+
+    if pixel.startswith("#"):
+        return tuple(int(pixel[i:i + 2], 16) for i in (1, 3, 5))
+
+    return (0, 0, 0)
+
+
+def _make_grayscale_image(image):
+    gray_image = tkinter.PhotoImage(width=image.width(), height=image.height())
+    for x in range(image.width()):
+        for y in range(image.height()):
+            if image.transparency_get(x, y):
+                gray_image.transparency_set(x, y, True)
+                continue
+            red, green, blue = _to_rgb(image.get(x, y))
+            luminance = int(0.299 * red + 0.587 * green + 0.114 * blue)
+            gray_image.put(f"#{luminance:02x}{luminance:02x}{luminance:02x}", (x, y))
+    return gray_image
+
+
 class GameDisplayer:
 
     def __init__(self):
@@ -119,6 +142,7 @@ class GUIGameDisplayer(GameDisplayer):
         self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "white_tile_mini.gif")))
         self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "start_tile_mini.gif")))
         self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "penalty_tile_mini.gif")))
+        self.grayscale_tile_images = [_make_grayscale_image(image) for image in self.tile_images]
 
         self.player_borad_img = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "player_board_mini.gif"))
         self.m_img = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "multiplication_mini.gif"))
@@ -278,7 +302,9 @@ class GUIGameDisplayer(GameDisplayer):
                                height=80)
             tf.grid(row=0, column=j)
             td = tkinter.Canvas(tf, width=35, height=35)
-            td.create_image(0, 0, anchor=tkinter.NW, image=self.tile_images[j])
+            tile_image = self.grayscale_tile_images[j] if j < 5 else self.tile_images[j]
+            tile_image_id = td.create_image(0, 0, anchor=tkinter.NW, image=tile_image)
+            parent.tile_displayer.append((td, tile_image_id))
             td.grid(row=0, column=0)
             m = tkinter.Canvas(tf, width=35, height=15)
             m.create_image(10, 0, anchor=tkinter.NW, image=self.m_img)
@@ -386,11 +412,15 @@ class GUIGameDisplayer(GameDisplayer):
         for i in range(5):
             # tile num by factory
             for j in range(5):
-                self.ft_num[j][i].set(str(game_state.factories[j].tiles[i]))
-                if game_state.factories[j].tiles[i] > 0:
+                tile_count = game_state.factories[j].tiles[i]
+                self.ft_num[j][i].set(str(tile_count))
+                self._SetFactoryTileImage(self.board_factories[j], i, tile_count > 0)
+                if tile_count > 0:
                     inuses[j] = True
-            self.ft_num[5][i].set(str(game_state.centre_pool.tiles[i]))
-            if game_state.centre_pool.tiles[i] > 0:
+            centre_tile_count = game_state.centre_pool.tiles[i]
+            self.ft_num[5][i].set(str(centre_tile_count))
+            self._SetFactoryTileImage(self.cf_board, i, centre_tile_count > 0)
+            if centre_tile_count > 0:
                 inuses[-1] = True
 
         if game_state.next_first_player != -1:
@@ -408,6 +438,11 @@ class GUIGameDisplayer(GameDisplayer):
             self.cf_board.factory_displayer.config(highlightbackground="red")
         else:
             self.cf_board.factory_displayer.config(highlightbackground="black")
+
+    def _SetFactoryTileImage(self, factory, tile_index: int, in_stock: bool) -> None:
+        tile_canvas, tile_image_id = factory.tile_displayer[tile_index]
+        image = self.tile_images[tile_index] if in_stock else self.grayscale_tile_images[tile_index]
+        tile_canvas.itemconfig(tile_image_id, image=image)
 
     def _UpdateLine(self, tile_num: int, play_board: PlayerBoard, line_id: int, tile_id: int) -> None:
 
