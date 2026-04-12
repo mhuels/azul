@@ -29,7 +29,7 @@ from azul.ui.click_events import ClickEventBroker
 from azul.ui.interactive_io import InteractiveIO
 from azul.ui.interaction_tokens import CLICK_QUIT_BUTTON, floor_line_click_id, pattern_line_click_id
 from azul.ui import utils
-from azul.engine.utils import MoveToString
+from azul.engine.utils import MoveToString, MoveType
 from azul.ui.utils import PlayerToString
 
 
@@ -420,6 +420,23 @@ class GUIGameDisplayer(GameDisplayer):
                                                                      image=self.tile_images[tile_id])
                 play_board.display_board.update()
 
+    def _UpdateFloorLine(self, plr_state, play_board):
+        for i, tile in enumerate(play_board.playing_board[5].tiles):
+            if not tile.empty:
+                play_board.display_board.delete(tile.content)
+                tile.empty = True
+            if plr_state.floor[i] == 0:
+                continue
+            tile.empty = False
+            tile_id = 5 if plr_state.first_player_token_floor_index == i else 6
+            tile.content = play_board.display_board.create_image(
+                tile.x,
+                tile.y,
+                anchor=tkinter.NW,
+                image=self.tile_images[tile_id],
+            )
+        play_board.display_board.update()
+
     def _UpdateScoringLine(self, play_board, index, cells):
         tt = 0
         cc = 17  # circle center
@@ -455,17 +472,7 @@ class GUIGameDisplayer(GameDisplayer):
             for line_num in range(ps.GRID_SIZE):
                 self._UpdateLine(ps.lines_number[line_num], pb, line_num, ps.lines_tile[line_num])
 
-            # update floor line
-            if game_state.next_first_player != -1:
-                self._UpdateLine(1, pb, 5, 5)
-            else:
-                self._UpdateLine(0, pb, 5, 5)
-
-            penalty = 0
-            for i in ps.floor:
-                if i == 1:
-                    penalty = penalty + 1
-            self._UpdateLine(penalty, pb, 5, 6)
+            self._UpdateFloorLine(ps, pb)
 
             # update the scoring board
 
@@ -495,13 +502,11 @@ class GUIGameDisplayer(GameDisplayer):
                 movement.tile_type,
             )
 
-        if move[0] == 2 and self.center_token:
+        if move[0] == MoveType.TAKE_FROM_CENTRE and self.center_token:
             self.center_token = False
-            self._UpdateLine(1, self.player_board[player_id], 5, 5)
 
-        if movement.num_to_floor_line > 0:
-            floor_tiles = sum(1 for f in plr_state.floor if f == 1)
-            self._UpdateLine(floor_tiles, self.player_board[player_id], 5, 6)
+        if move[0] == MoveType.TAKE_FROM_CENTRE or movement.num_to_floor_line > 0:
+            self._UpdateFloorLine(plr_state, self.player_board[player_id])
 
         self._InsertState(MoveToString(player_id, move), game_state)
 

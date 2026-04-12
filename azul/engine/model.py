@@ -128,6 +128,7 @@ class PlayerState:
         # a tile sitting in that position in their floor line.
         self.floor = [0, 0, 0, 0, 0, 0, 0]
         self.floor_tiles = []
+        self.first_player_token_floor_index: int | None = None
 
         # Record of the number of tiles of each colour the player
         # has placed in their grid (useful for end-game scoring)
@@ -167,6 +168,7 @@ class PlayerState:
         for i in range(len(self.floor)):
             if self.floor[i] == 0:
                 self.floor[i] = 1
+                self.first_player_token_floor_index = i
                 break
 
     # Compute number of completed rows in the player's grid
@@ -355,6 +357,7 @@ class PlayerState:
 
         used_tiles.extend(self.floor_tiles)
         self.floor_tiles = []
+        self.first_player_token_floor_index = None
 
         # Players cannot be assigned a negative score in any round.
         score_change = score_inc + penalties
