@@ -49,7 +49,8 @@ Create and activate a virtual environment, then install the project:
 
 ```bash
 python -m venv .venv
-. .venv/bin/activate
+. .venv/bin/activate  # Bash (Linux, Unix)
+# .venv/Scripts/Activate.ps1  # Powershell (Windows)
 pip install -e .
 ```
 
