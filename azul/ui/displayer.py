@@ -434,8 +434,10 @@ class GUIGameDisplayer(GameDisplayer):
 
         if game_state.next_first_player != -1:
             self.ft_num[5][5].set("0")
+            self._SetFactoryTileImage(self.cf_board, 5, False)
         else:
             self.ft_num[5][5].set("1")
+            self._SetFactoryTileImage(self.cf_board, 5, True)
 
         for i, inuse in enumerate(inuses[:-1]):
             if inuse:
