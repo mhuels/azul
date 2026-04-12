@@ -22,8 +22,17 @@ dependencies = [
 [project.scripts]
 azul = "azul.cli:main"
 
-[tool.setuptools]
-packages = ["azul"]
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["azul*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+azul = [
+  "models_registered/*.json",
+  "models_registered/*.keras",
+  "resources/*.gif",
+]
 
 [tool.pytest.ini_options]
 markers = [
