@@ -33,6 +33,8 @@ from azul.ui import utils
 from azul.engine.utils import MoveToString, MoveType
 from azul.ui.utils import PlayerBoard, PlayerToString
 
+FLOOR_LINE_INDEX = 5
+
 
 class GameDisplayer:
 
@@ -341,7 +343,7 @@ class GUIGameDisplayer(GameDisplayer):
                 "<Button-1>",
                 lambda _event, pid=player_board.player_id, lid=line_idx: self._OnPatternLineClick(pid, lid),
             )
-        floor_row = player_board.playing_board[5]
+        floor_row = player_board.playing_board[FLOOR_LINE_INDEX]
         xs = [tile.x for tile in floor_row.tiles]
         ys = [tile.y for tile in floor_row.tiles]
         x1 = min(xs)
@@ -423,7 +425,7 @@ class GUIGameDisplayer(GameDisplayer):
 
     def _UpdateFloorLine(self, plr_state: PlayerState, play_board: PlayerBoard) -> None:
         floor_tiles = iter(plr_state.floor_tiles)
-        for i, tile in enumerate(play_board.playing_board[5].tiles):
+        for i, tile in enumerate(play_board.playing_board[FLOOR_LINE_INDEX].tiles):
             if not tile.empty:
                 play_board.display_board.delete(tile.content)
                 tile.empty = True
