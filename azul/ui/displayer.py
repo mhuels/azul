@@ -421,6 +421,7 @@ class GUIGameDisplayer(GameDisplayer):
                 play_board.display_board.update()
 
     def _UpdateFloorLine(self, plr_state, play_board):
+        floor_tiles = iter(plr_state.floor_tiles)
         for i, tile in enumerate(play_board.playing_board[5].tiles):
             if not tile.empty:
                 play_board.display_board.delete(tile.content)
@@ -428,7 +429,7 @@ class GUIGameDisplayer(GameDisplayer):
             if plr_state.floor[i] == 0:
                 continue
             tile.empty = False
-            tile_id = 5 if plr_state.first_player_token_floor_index == i else 6
+            tile_id = 5 if plr_state.first_player_token_floor_index == i else int(next(floor_tiles))
             tile.content = play_board.display_board.create_image(
                 tile.x,
                 tile.y,
