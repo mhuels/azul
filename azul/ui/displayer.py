@@ -34,6 +34,7 @@ from azul.engine.utils import MoveToString, MoveType
 from azul.ui.utils import PlayerBoard, PlayerToString
 
 FLOOR_LINE_INDEX = 5
+EMPTY_FACTORY_TILE_GRAYSCALE_STRENGTH = 0.5
 
 
 def _to_rgb(pixel):
@@ -46,7 +47,9 @@ def _to_rgb(pixel):
     return (0, 0, 0)
 
 
-def _make_grayscale_image(image):
+def _make_grayscale_image(image, grayscale_strength: float = 1.0):
+    """Return a grayscale copy faded toward white as strength approaches 0."""
+    grayscale_strength = max(0.0, min(1.0, grayscale_strength))
     gray_image = tkinter.PhotoImage(width=image.width(), height=image.height())
     for x in range(image.width()):
         for y in range(image.height()):
@@ -55,7 +58,11 @@ def _make_grayscale_image(image):
                 continue
             red, green, blue = _to_rgb(image.get(x, y))
             luminance = int(0.299 * red + 0.587 * green + 0.114 * blue)
-            gray_image.put(f"#{luminance:02x}{luminance:02x}{luminance:02x}", (x, y))
+            visible_luminance = round(255 + (luminance - 255) * grayscale_strength)
+            gray_image.put(
+                f"#{visible_luminance:02x}{visible_luminance:02x}{visible_luminance:02x}",
+                (x, y),
+            )
     return gray_image
 
 
@@ -142,7 +149,9 @@ class GUIGameDisplayer(GameDisplayer):
         self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "white_tile_mini.gif")))
         self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "start_tile_mini.gif")))
         self.tile_images.append(tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "penalty_tile_mini.gif")))
-        self.grayscale_tile_images = [_make_grayscale_image(image) for image in self.tile_images]
+        self.grayscale_tile_images = [
+            _make_grayscale_image(image, EMPTY_FACTORY_TILE_GRAYSCALE_STRENGTH) for image in self.tile_images
+        ]
 
         self.player_borad_img = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "player_board_mini.gif"))
         self.m_img = tkinter.PhotoImage(file=str(AZUL_RESOURCES_DIR / "multiplication_mini.gif"))
