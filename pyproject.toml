@@ -8,6 +8,16 @@ version = "0.1.0"
 description = "Azul game engine and reinforcement-learning experiments"
 readme = "README.md"
 requires-python = ">=3.11"
+dependencies = [
+  "func-timeout",
+  "h5py",
+  "keras",
+  "matplotlib",
+  "numpy",
+  "pytest",
+  "tensorflow",
+  "tqdm",
+]
 
 [project.scripts]
 azul = "azul.cli:main"
