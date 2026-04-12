@@ -8,12 +8,18 @@ import os
 import logging
 import warnings
 
+
+class _TensorFlowGpuWarningFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not record.getMessage().startswith("TensorFlow GPU support is not available on native Windows")
+
+
 # Set TensorFlow logging level before importing
 os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '1')  # 0=all, 1=no INFO, 2=no INFO+WARNING, 3=no INFO+WARNING+ERROR
 # Disable oneDNN by default to suppress its startup notice
 os.environ.setdefault('TF_ENABLE_ONEDNN_OPTS', '0')
-# Suppress known non-actionable native-Windows GPU warning.
-logging.getLogger('tensorflow').setLevel(logging.ERROR)
+# Suppress known non-actionable native-Windows GPU warning without hiding other TensorFlow warnings.
+logging.getLogger('tensorflow').addFilter(_TensorFlowGpuWarningFilter())
 
 # Filter specific Keras FutureWarning about np.object
 warnings.filterwarnings('ignore',
