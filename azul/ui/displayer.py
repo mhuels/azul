@@ -23,6 +23,7 @@ try:
 except ImportError:  # pragma: no cover - non-Windows fallback
     msvcrt = None
 
+from azul.engine.model import PlayerState
 from azul.ui.click_tokens import TILE_INDEX_TO_SHORT, click_id_for_factory_tile
 from azul.config import AZUL_RESOURCES_DIR
 from azul.ui.click_events import ClickEventBroker
@@ -30,7 +31,7 @@ from azul.ui.interactive_io import InteractiveIO
 from azul.ui.interaction_tokens import CLICK_QUIT_BUTTON, floor_line_click_id, pattern_line_click_id
 from azul.ui import utils
 from azul.engine.utils import MoveToString, MoveType
-from azul.ui.utils import PlayerToString
+from azul.ui.utils import PlayerBoard, PlayerToString
 
 
 class GameDisplayer:
@@ -406,7 +407,7 @@ class GUIGameDisplayer(GameDisplayer):
         else:
             self.cf_board.factory_displayer.config(highlightbackground="black")
 
-    def _UpdateLine(self, tile_num, play_board, line_id, tile_id):
+    def _UpdateLine(self, tile_num: int, play_board: PlayerBoard, line_id: int, tile_id: int) -> None:
 
         for i, tile in enumerate(play_board.playing_board[line_id].tiles):
             if not tile.empty:
@@ -420,7 +421,7 @@ class GUIGameDisplayer(GameDisplayer):
                                                                      image=self.tile_images[tile_id])
                 play_board.display_board.update()
 
-    def _UpdateFloorLine(self, plr_state, play_board):
+    def _UpdateFloorLine(self, plr_state: PlayerState, play_board: PlayerBoard) -> None:
         floor_tiles = iter(plr_state.floor_tiles)
         for i, tile in enumerate(play_board.playing_board[5].tiles):
             if not tile.empty:
