@@ -173,9 +173,6 @@ class GUIGameDisplayer(GameDisplayer):
         for i in range(5):
             factory = utils.BoardFactory(i)
             factory.factory_displayer = tkinter.Frame(self.fb_frame,
-                                                      highlightbackground="black",
-                                                      highlightcolor="black",
-                                                      highlightthickness=3,
                                                       borderwidth=2)
             factory.factory_displayer.grid(row=i, column=0)
             # factory.factory_displayer.grid_propagate(False)
@@ -183,10 +180,7 @@ class GUIGameDisplayer(GameDisplayer):
             self._BindFactoryClick(factory.factory_displayer, i, None)
             self.board_factories.append(factory)
         self.cf_board = utils.BoardFactory(6)
-        self.cf_board.factory_displayer = tkinter.Frame(self.fb_frame,
-                                                        highlightbackground="black",
-                                                        highlightcolor="black",
-                                                        highlightthickness=3)
+        self.cf_board.factory_displayer = tkinter.Frame(self.fb_frame)
         self.cf_board.factory_displayer.grid(row=5, column=0)
         self._GenerateFactory(self.cf_board, 5, 6)
         self._BindFactoryClick(self.cf_board.factory_displayer, "center", None)
@@ -415,8 +409,6 @@ class GUIGameDisplayer(GameDisplayer):
         self.root = None
 
     def _UpdateFactory(self, game_state):
-        inuses = [False] * 6
-
         # color
         for i in range(5):
             # tile num by factory
@@ -424,13 +416,9 @@ class GUIGameDisplayer(GameDisplayer):
                 tile_count = game_state.factories[j].tiles[i]
                 self.ft_num[j][i].set(str(tile_count))
                 self._SetFactoryTileImage(self.board_factories[j], i, tile_count > 0)
-                if tile_count > 0:
-                    inuses[j] = True
             centre_tile_count = game_state.centre_pool.tiles[i]
             self.ft_num[5][i].set(str(centre_tile_count))
             self._SetFactoryTileImage(self.cf_board, i, centre_tile_count > 0)
-            if centre_tile_count > 0:
-                inuses[-1] = True
 
         if game_state.next_first_player != -1:
             self.ft_num[5][5].set("0")
@@ -438,17 +426,6 @@ class GUIGameDisplayer(GameDisplayer):
         else:
             self.ft_num[5][5].set("1")
             self._SetFactoryTileImage(self.cf_board, 5, True)
-
-        for i, inuse in enumerate(inuses[:-1]):
-            if inuse:
-                self.board_factories[i].factory_displayer.config(highlightbackground="red")
-            else:
-                self.board_factories[i].factory_displayer.config(highlightbackground="black")
-
-        if inuses[-1]:
-            self.cf_board.factory_displayer.config(highlightbackground="red")
-        else:
-            self.cf_board.factory_displayer.config(highlightbackground="black")
 
     def _SetFactoryTileImage(self, factory, tile_index: int, in_stock: bool) -> None:
         tile_canvas, tile_image_id = factory.tile_displayer[tile_index]
